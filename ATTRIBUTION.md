@@ -41,7 +41,7 @@ ODbL-derived `track.json` waypoint databases remain under ODbL 1.0. See `docs/li
 
 ## Track Expansion 02 (Batches 1 and 2)
 
-All 59 additional estimated circuits (36 from Batch 1 and 23 from Batch 2) from `Diao-Motorsport-Track-Expansion-02` are stored under `public/models/tracks-expansion-02`. Full catalog metadata is in `Catalog.json`, `Catalog.csv`, and `Series_Index.json`. Rally stage catalog metadata is retained for later batches. See `docs/licenses/track-expansion-02/Sources.md`.
+All 59 additional estimated circuits (36 from Batch 1 and 23 from Batch 2) from `Diao-Motorsport-Track-Expansion-02` are stored under `public/models/tracks-expansion-02`. Full catalog metadata is in `Catalog.json`, `Catalog.csv`, and `Series_Index.json`. Rally batch A adds 40 playable point-to-point stages under the same directory; metadata for the remaining rally stages is retained for later batches. See `docs/licenses/track-expansion-02/Sources.md`.
 
 ## Coordinate transform
 

@@ -32,7 +32,7 @@ export function drawTrackMinimap(canvas: HTMLCanvasElement, track: TrackLayout):
     else ctx.lineTo(p.x, p.y);
   });
   const first = project(track.samples[0].position.x, track.samples[0].position.y);
-  ctx.lineTo(first.x, first.y);
+  if (track.closed !== false) ctx.lineTo(first.x, first.y);
   ctx.stroke();
 
   ctx.strokeStyle = "#e07a3d";
@@ -43,7 +43,7 @@ export function drawTrackMinimap(canvas: HTMLCanvasElement, track: TrackLayout):
     if (index === 0) ctx.moveTo(p.x, p.y);
     else ctx.lineTo(p.x, p.y);
   });
-  ctx.lineTo(first.x, first.y);
+  if (track.closed !== false) ctx.lineTo(first.x, first.y);
   ctx.stroke();
 
   const start = project(track.checkpoints[0].position.x, track.checkpoints[0].position.y);

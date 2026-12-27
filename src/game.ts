@@ -287,7 +287,8 @@ export class Game {
   private reset(): void {
     this.env = this.makeEnvironment();
     this.realroad = createRealRoadState(this.track.lengthM, this.selection.weather);
-    const playerSlot = 0;
+    const openStage = this.track.closed === false;
+    const playerSlot = openStage ? this.selection.aiCount : 0;
     const pose = gridPose(this.track, playerSlot);
     this.vehicle = createVehicleState(this.track, this.params, {
       compound: this.selection.compound,
@@ -302,8 +303,10 @@ export class Game {
     this.session = createSessionControl({
       mode: this.selection.sessionMode,
       startType: this.selection.startType,
-      raceLaps: this.selection.raceLaps,
-      qualifyingTimeS: this.selection.sessionMode === "practice" ? 240 : 180,
+      raceLaps: openStage ? 1 : this.selection.raceLaps,
+      qualifyingTimeS: openStage
+        ? Math.max(240, Math.ceil(this.track.lengthM / 5))
+        : this.selection.sessionMode === "practice" ? 240 : 180,
     });
     this.pit = createPitStopState(this.params, this.selection.compound, this.selection.autoPitLimiter);
     this.limits = createTrackLimitsState();
@@ -314,7 +317,7 @@ export class Game {
     const aiCars = this.pickAiCars();
     this.renderer.setOpponents(aiCars.map((car) => car.visualId));
     this.field = aiCars.map((params, index) => {
-      const slot = gridPose(this.track, index + 1);
+      const slot = gridPose(this.track, openStage ? aiCars.length - 1 - index : index + 1);
       const vehicle = createVehicleState(this.track, params, {
         compound: this.selection.compound,
         pose: slot,
@@ -427,7 +430,7 @@ export class Game {
         totalTimeS: this.session.sessionTimeS,
         bestLapTimeS: this.race.bestLapTimeS,
         lastLapTimeS: this.race.lastLapTimeS,
-        finished: this.session.phase === "finished" || this.race.finishedLaps >= this.selection.raceLaps,
+        finished: this.session.phase === "finished" || this.race.finishedLaps >= (this.track.closed === false ? 1 : this.selection.raceLaps),
         penaltyTimeS: totalTimePenaltyS(this.penalties),
       },
       ...this.field.map((car) => {
@@ -597,6 +600,7 @@ export class Game {
   }
 
   private stepPit(dtS: number): void {
+    if (this.track.closed === false) return;
     const pitQuery = queryPitLane(this.track, this.pitLane, { x: this.vehicle.xM, y: this.vehicle.yM });
     if (this.pit.autoLimiter && pitQuery.inEntry) this.pit.limiterActive = true;
     if (!pitQuery.inLane && this.pit.phase !== "servicing" && this.pit.autoLimiter) {
@@ -739,7 +743,8 @@ export class Game {
         this.vehicle = { ...this.vehicle, uMs: Math.max(this.vehicle.uMs, this.session.rollingSpeedMS) };
       }
       const after = queryTrack(this.track, { x: this.vehicle.xM, y: this.vehicle.yM });
-      const limitStep = stepTrackLimits(this.limits, after.surface, dtS, this.selection.sessionMode);
+      const limitSurface = this.track.closed === false && after.onRoad ? "asphalt" : after.surface;
+      const limitStep = stepTrackLimits(this.limits, limitSurface, dtS, this.selection.sessionMode);
       this.limits = limitStep.state;
       if (limitStep.invalidateLap) this.race = { ...this.race, lapValid: false };
       if (limitStep.issued === "time_s" || limitStep.issued === "drive_through" || limitStep.issued === "warning") {
@@ -750,6 +755,9 @@ export class Game {
       const lapBefore = this.race.finishedLaps;
       this.race = updateRace(this.race, this.track, before, { x: this.vehicle.xM, y: this.vehicle.yM }, dtS);
       if (this.race.finishedLaps > lapBefore) this.limits = resetLapTrackLimits(this.limits);
+      if (this.track.closed === false && this.race.finishedLaps >= 1) {
+        this.session = { ...this.session, phase: "finished", holdCars: true };
+      }
 
       const neighbors: AiNeighbor[] = [
         {
@@ -785,7 +793,7 @@ export class Game {
           hold: this.session.holdCars,
           rollingSpeedMS: this.session.rollingSpeedMS,
           dtS,
-          raceLaps: this.selection.sessionMode === "race" ? this.selection.raceLaps : 999,
+          raceLaps: this.track.closed === false ? 1 : this.selection.sessionMode === "race" ? this.selection.raceLaps : 999,
           finishedLaps: car.race.finishedLaps,
         });
         const race = updateRace(
@@ -801,7 +809,7 @@ export class Game {
           previous: car.vehicle,
           vehicle: stepped.vehicle,
           race,
-          finished: stepped.finished || (this.selection.sessionMode === "race" && race.finishedLaps >= this.selection.raceLaps),
+          finished: stepped.finished || (this.track.closed === false && race.finishedLaps >= 1) || (this.selection.sessionMode === "race" && race.finishedLaps >= this.selection.raceLaps),
         };
       });
       this.separateField();
@@ -888,7 +896,7 @@ export class Game {
         mfdPage: this.mfd.page,
         mfdVisible: this.mfd.visible,
         gamepadConnected: this.input.gamepadConnected,
-        lapTarget: this.selection.sessionMode === "race" ? this.selection.raceLaps : this.race.lap,
+        lapTarget: this.track.closed === false ? 1 : this.selection.sessionMode === "race" ? this.selection.raceLaps : this.race.lap,
         flag: this.flag,
         standings: this.standings,
         pit: this.pit,

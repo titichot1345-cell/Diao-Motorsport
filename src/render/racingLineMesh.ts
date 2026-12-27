@@ -8,7 +8,7 @@ export function buildRacingLineMesh(track: TrackLayout): THREE.Group {
   const group = new THREE.Group();
   group.name = "racing_line";
   const half = 0.18;
-  for (let i = 0; i < line.points.length; i += 1) {
+  for (let i = 0; i < line.points.length - (track.closed === false ? 1 : 0); i += 1) {
     const a = line.points[i];
     const b = line.points[(i + 1) % line.points.length];
     const dx = b.xM - a.xM;

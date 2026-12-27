@@ -1,7 +1,7 @@
 /**
  * Diao-Motorsport-Track-Expansion-02 registry.
- * Batch 1 ships the circuits present in the first four zips.
- * Later batches can drop more X* circuits and rally/R* stages into the same loader.
+ * Ships all expansion circuits and the available point-to-point rally stages.
+ * Later batches can drop more rally/R* stages into the same loader.
  */
 
 import expansionPack from "../data/tracks/expansion-02-catalog.json";
@@ -29,6 +29,8 @@ export interface ExpansionTrackMeta {
   layoutType: string;
   closed: boolean;
   kind: "circuit" | "rally";
+  event?: string;
+  surface?: string;
 }
 
 export interface RallyStageMeta {

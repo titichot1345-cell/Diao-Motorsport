@@ -144,7 +144,7 @@ export class CameraRig {
     if (this.track) {
       const query = queryTrack(this.track, { x: state.xM, y: state.yM });
       const zone = Math.floor(query.s / 180);
-      const lookS = (query.s + 35) % this.track.lengthM;
+      const lookS = this.track.closed === false ? Math.min(this.track.lengthM, query.s + 35) : (query.s + 35) % this.track.lengthM;
       const sample = this.track.samples[Math.min(this.track.samples.length - 1, Math.floor((lookS / this.track.lengthM) * this.track.samples.length))];
       const side = zone % 2 === 0 ? 1 : -1;
       const lat = this.track.barrierOffsetM + 4.2;

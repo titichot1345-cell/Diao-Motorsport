@@ -90,7 +90,72 @@ export function classifySurface(track: TrackLayout, lateralM: number, kerb: bool
   return "barrier";
 }
 
+export function stationIndex(track: TrackLayout, s: number): number {
+  let lo = 0;
+  let hi = track.samples.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (track.samples[mid].s <= s) lo = mid;
+    else hi = mid - 1;
+  }
+  return lo;
+}
+
+function queryOpenTrack(track: TrackLayout, point: Vec2): TrackQuery {
+  const samples = track.samples;
+  const guess = nearestSampleIndex(track, point);
+  let bestIndex = Math.max(0, Math.min(samples.length - 2, guess));
+  let bestT = 0;
+  let bestD = Infinity;
+  for (let i = Math.max(0, guess - 2); i <= Math.min(samples.length - 2, guess + 2); i += 1) {
+    const a = samples[i].position;
+    const b = samples[i + 1].position;
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const lenSq = dx * dx + dy * dy;
+    const t = lenSq > 1e-12 ? Math.min(1, Math.max(0, ((point.x - a.x) * dx + (point.y - a.y) * dy) / lenSq)) : 0;
+    const d = distSq(point, { x: a.x + dx * t, y: a.y + dy * t });
+    if (d < bestD) {
+      bestD = d;
+      bestIndex = i;
+      bestT = t;
+    }
+  }
+  const a = samples[bestIndex];
+  const b = samples[bestIndex + 1];
+  const t = bestT;
+  const tangent = normalize(sub(b.position, a.position));
+  const normal = leftNormal(tangent);
+  const nearest = { x: a.position.x + (b.position.x - a.position.x) * t, y: a.position.y + (b.position.y - a.position.y) * t };
+  const lateralM = dot(sub(point, nearest), normal);
+  const halfWidthM = (a.halfWidthM ?? track.roadHalfWidthM) * (1 - t) + (b.halfWidthM ?? track.roadHalfWidthM) * t;
+  const onRoad = Math.abs(lateralM) <= halfWidthM + 0.05;
+  const surface = onRoad ? (track.defaultSurface ?? "gravel") : classifySurface(track, lateralM, false, halfWidthM);
+  const span = Math.max(1e-9, b.s - a.s);
+  const bankSlope = (a.bankSlope ?? 0) + ((b.bankSlope ?? 0) - (a.bankSlope ?? 0)) * t;
+  const elevationM = a.elevationM + (b.elevationM - a.elevationM) * t;
+  const grade = (b.elevationM - a.elevationM) / span;
+  const nx = -tangent.x * grade + normal.x * bankSlope;
+  const nz = normal.y * bankSlope + tangent.y * grade;
+  const nLen = Math.hypot(nx, 1, nz) || 1;
+  return {
+    s: a.s + (b.s - a.s) * t,
+    lateralM,
+    surface,
+    onRoad,
+    headingRad: Math.atan2(tangent.y, tangent.x),
+    nearest,
+    tangent,
+    normal,
+    elevationM: elevationM + lateralM * bankSlope,
+    bankSlope,
+    normal3: { x: nx / nLen, y: 1 / nLen, z: nz / nLen },
+    halfWidthM,
+  };
+}
+
 export function queryTrack(track: TrackLayout, point: Vec2): TrackQuery {
+  if (track.closed === false) return queryOpenTrack(track, point);
   const n = track.samples.length;
   const guess = nearestSampleIndex(track, point);
   let best = projectOnSegment(

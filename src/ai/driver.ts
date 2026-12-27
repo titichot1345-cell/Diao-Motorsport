@@ -7,7 +7,7 @@
 import { clamp, wrapAngle } from "../core/units";
 import type { UiClassGroup, VehicleParams } from "../physics/params";
 import type { VehicleState } from "../physics/types";
-import { queryTrack } from "../track/query";
+import { queryTrack, stationIndex } from "../track/query";
 import { generateRacingLine } from "../track/racingLine";
 import type { TrackLayout } from "../track/types";
 import { pitLanePose, type PitLaneSpec } from "../track/pitLane";
@@ -58,6 +58,13 @@ function wrapDeltaS(from: number, to: number, lengthM: number): number {
 }
 
 function sampleAtS(track: TrackLayout, sM: number) {
+  if (track.closed === false) {
+    const s = Math.min(track.lengthM, Math.max(0, sM));
+    const i = stationIndex(track, s);
+    const a = track.samples[i];
+    const b = track.samples[Math.min(i + 1, track.samples.length - 1)];
+    return s - a.s <= b.s - s ? a : b;
+  }
   const s = ((sM % track.lengthM) + track.lengthM) % track.lengthM;
   let best = track.samples[0];
   let bestDs = Infinity;
@@ -112,7 +119,7 @@ export function stepAiDriver(driver: AiDriverState, params: VehicleParams, ctx: 
   const profile = DIFFICULTY_PROFILES[next.difficulty];
   const classRank = CLASS_RANK[next.classId];
 
-  if (!next.pitRequested && shouldAiPit(next.vehicle, params, ctx.finishedLaps)) {
+  if (!next.pitRequested && ctx.track.closed !== false && shouldAiPit(next.vehicle, params, ctx.finishedLaps)) {
     next.pitRequested = true;
   }
 
@@ -132,8 +139,8 @@ export function stepAiDriver(driver: AiDriverState, params: VehicleParams, ctx: 
 
   for (const other of ctx.neighbors) {
     if (other.id === next.id) continue;
-    const ahead = wrapDeltaS(query.s, other.sM, ctx.track.lengthM);
-    const behind = wrapDeltaS(other.sM, query.s, ctx.track.lengthM);
+    const ahead = ctx.track.closed === false ? other.sM - query.s : wrapDeltaS(query.s, other.sM, ctx.track.lengthM);
+    const behind = ctx.track.closed === false ? query.s - other.sM : wrapDeltaS(other.sM, query.s, ctx.track.lengthM);
     if (ahead > 3 && ahead < 22) {
       const slipstream = ahead < 14 && Math.abs(other.lateralM - query.lateralM) < 1.6;
       if (slipstream) targetSpeed = Math.max(targetSpeed, other.speedMS + 1.4 * profile.paceScale);

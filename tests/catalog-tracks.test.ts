@@ -4,14 +4,15 @@ import { EXPANSION_PACK_TRACK_IDS, FORMULA_PACK_TRACK_IDS, TRACK_IDS, loadTrack,
 beforeAll(async () => {
   await preloadAllPackTracks();
 });
+import { getExpansionTrack } from "../src/track/expansion02";
 import { closedLoopGapM } from "../src/track/geometry";
 import { isInsideBarrier, queryTrack } from "../src/track/query";
 
 describe("multi-track catalog", () => {
   it("lists the original circuits plus all 27 Formula Circuits pack tracks", () => {
     expect(FORMULA_PACK_TRACK_IDS).toHaveLength(27);
-    expect(EXPANSION_PACK_TRACK_IDS).toHaveLength(59);
-    expect(TRACK_IDS).toHaveLength(94);
+    expect(EXPANSION_PACK_TRACK_IDS).toHaveLength(99);
+    expect(TRACK_IDS).toHaveLength(134);
     expect(TRACK_IDS).toContain("nurburgring-gp");
     expect(TRACK_IDS).toContain("nordschleife");
     expect(TRACK_IDS).toContain("albert-park");
@@ -35,7 +36,7 @@ describe("multi-track catalog", () => {
     }
   });
 
-  it.each([...TRACK_IDS])("loads %s as a closed metric loop with queries and checkpoints", (id) => {
+  it.each(TRACK_IDS.filter((id) => getExpansionTrack(id)?.kind !== "rally"))("loads %s as a closed metric loop with queries and checkpoints", (id) => {
     const track = loadTrack(id);
     expect(track.accurate).toBe(false);
     expect(track.samples.length).toBeGreaterThan(40);

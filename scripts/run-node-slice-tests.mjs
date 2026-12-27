@@ -13,7 +13,10 @@ if (!slice) {
 }
 
 const abs = path.join(ROOT, slice);
+const rel = slice.replace(/\\/g, '/');
 const TEST_FILE = /\.(test|spec)\.(mjs|cjs|js)$/;
+const UI_SLICE = 'tests/ui';
+const UI_SMOKE = 'page-smoke.mjs';
 
 function collect(dir) {
   const out = [];
@@ -25,17 +28,39 @@ function collect(dir) {
   return out;
 }
 
+function uiSmokeScript() {
+  if (rel !== UI_SLICE) return null;
+  const smoke = path.join(abs, UI_SMOKE);
+  return existsSync(smoke) ? smoke : null;
+}
+
 if (!existsSync(abs)) {
   console.log(`SKIP: ${slice} absent — no slice tests executed (not a pass of unimplemented code)`);
   process.exit(0);
 }
 
+const smoke = uiSmokeScript();
 const files = collect(abs);
-if (!files.length) {
-  console.log(`SKIP: ${slice} has no Node test files (*.test|spec.mjs|cjs|js) — no slice tests executed`);
+if (!files.length && !smoke) {
+  const uiHint = rel === UI_SLICE ? ` or ${UI_SMOKE}` : '';
+  console.log(
+    `SKIP: ${slice} has no runnable Node slice files (*.test|spec.mjs|cjs|js${uiHint}) — no slice tests executed`,
+  );
   process.exit(0);
 }
 
-console.log(`RUN: node --test ${files.length} file(s) under ${slice}`);
-const result = spawnSync(process.execPath, ['--test', ...files], { stdio: 'inherit', cwd: ROOT });
-process.exit(result.status ?? 1);
+if (smoke) {
+  const relSmoke = path.relative(ROOT, smoke).replace(/\\/g, '/');
+  console.log(`RUN: node ${relSmoke}`);
+  const smokeRun = spawnSync(process.execPath, [smoke], { stdio: 'inherit', cwd: ROOT });
+  const smokeCode = smokeRun.status ?? 1;
+  if (smokeCode) process.exit(smokeCode);
+}
+
+if (files.length) {
+  console.log(`RUN: node --test ${files.length} file(s) under ${slice}`);
+  const result = spawnSync(process.execPath, ['--test', ...files], { stdio: 'inherit', cwd: ROOT });
+  process.exit(result.status ?? 1);
+}
+
+process.exit(0);

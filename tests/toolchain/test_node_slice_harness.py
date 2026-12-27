@@ -52,9 +52,35 @@ class NodeSliceHarnessTest(unittest.TestCase):
         p = self._run(self.rel_empty)
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn('SKIP', p.stdout)
-        self.assertIn('no Node test files', p.stdout)
+        self.assertIn('no runnable Node slice files', p.stdout)
         self.assertIn('no slice tests executed', p.stdout)
         self.assertNotIn('RUN: node --test', p.stdout)
+        self.assertNotIn('RUN: node ', p.stdout)
+
+    def test_ui_page_smoke_runs_without_skip(self):
+        ui_dir = ROOT / 'tests' / 'ui'
+        smoke = ui_dir / 'page-smoke.mjs'
+        created_dir = False
+        created_smoke = False
+        try:
+            if not ui_dir.is_dir():
+                ui_dir.mkdir(parents=True)
+                created_dir = True
+            if not smoke.is_file():
+                smoke.write_text(
+                    "console.log('harness ui page-smoke stub');\n",
+                    encoding='utf-8',
+                )
+                created_smoke = True
+            p = self._run('tests/ui')
+            self.assertEqual(p.returncode, 0, p.stderr + p.stdout)
+            self.assertNotIn('SKIP', p.stdout)
+            self.assertIn('RUN: node tests/ui/page-smoke.mjs', p.stdout)
+        finally:
+            if created_smoke:
+                smoke.unlink(missing_ok=True)
+            if created_dir:
+                ui_dir.rmdir()
 
     def test_present_test_files_run_node_test_not_skip(self):
         p = self._run(self.rel_with_tests)

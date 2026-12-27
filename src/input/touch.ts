@@ -1,5 +1,5 @@
 import { clamp } from "../core/units";
-import type { DriveInput, FrameActions } from "./types";
+import { emptyFrameActions, type DriveInput, type FrameActions } from "./types";
 
 export class TouchControls {
   readonly root: HTMLElement;
@@ -12,31 +12,80 @@ export class TouchControls {
   private garageQueued = false;
   private ersQueued = false;
   private headlightsQueued = false;
+  private mfdQueued = false;
+  private pauseQueued = false;
+  private shiftUpQueued = false;
+  private shiftDownQueued = false;
   private steerPointer: number | null = null;
 
   constructor(host: HTMLElement) {
     this.root = document.createElement("div");
     this.root.className = "touch-controls";
-    this.root.innerHTML = `
-      <div class="touch-steer" data-role="steer">
-        <div class="touch-knob" data-role="knob"></div>
-        <span>STEER</span>
-      </div>
-      <div class="touch-actions">
-        <button type="button" data-act="garage">GARAGE</button>
-        <button type="button" data-act="camera">CAM</button>
-        <button type="button" data-act="reset">RESET</button>
-        <button type="button" data-act="ers">ERS</button>
-        <button type="button" data-act="lights">LIGHTS</button>
-        <button type="button" data-act="handbrake">HB</button>
-      </div>
-      <div class="touch-pedals">
-        <button type="button" class="pedal brake" data-act="brake">BRAKE</button>
-        <button type="button" class="pedal throttle" data-act="throttle">GO</button>
-      </div>
-    `;
+    this.root.setAttribute("data-role", "touch-controls");
+    this.root.append(
+      this.steerPad(),
+      this.actionRow(),
+      this.pedalRow(),
+    );
     host.appendChild(this.root);
     this.bind();
+  }
+
+  setVisible(visible: boolean): void {
+    this.root.hidden = !visible;
+  }
+
+  private steerPad(): HTMLElement {
+    const pad = document.createElement("div");
+    pad.className = "touch-steer";
+    pad.dataset.role = "steer";
+    const knob = document.createElement("div");
+    knob.className = "touch-knob";
+    knob.dataset.role = "knob";
+    const label = document.createElement("span");
+    label.textContent = "STEER";
+    pad.append(knob, label);
+    return pad;
+  }
+
+  private actionRow(): HTMLElement {
+    const row = document.createElement("div");
+    row.className = "touch-actions";
+    const buttons: Array<[string, string]> = [
+      ["pause", "PAUSE"],
+      ["camera", "CAM"],
+      ["mfd", "MFD"],
+      ["ers", "ERS"],
+      ["lights", "LIGHTS"],
+      ["shift-up", "▲"],
+      ["shift-down", "▼"],
+      ["reset", "RESET"],
+    ];
+    for (const [act, label] of buttons) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.act = act;
+      button.textContent = label;
+      row.appendChild(button);
+    }
+    return row;
+  }
+
+  private pedalRow(): HTMLElement {
+    const row = document.createElement("div");
+    row.className = "touch-pedals";
+    const brake = document.createElement("button");
+    brake.type = "button";
+    brake.className = "pedal brake";
+    brake.dataset.act = "brake";
+    brake.textContent = "BRAKE";
+    const throttle = document.createElement("button");
+    throttle.type = "button";
+    throttle.className = "pedal throttle";
+    throttle.dataset.act = "throttle";
+    throttle.textContent = "GAS";
+    row.append(brake, throttle);
+    return row;
   }
 
   private bind(): void {
@@ -69,6 +118,7 @@ export class TouchControls {
     };
     steerPad.addEventListener("pointerup", endSteer);
     steerPad.addEventListener("pointercancel", endSteer);
+    steerPad.addEventListener("lostpointercapture", endSteer);
 
     const hold = (selector: string, on: () => void, off: () => void) => {
       const el = this.root.querySelector<HTMLElement>(selector);
@@ -78,8 +128,10 @@ export class TouchControls {
         el.setPointerCapture(event.pointerId);
         on();
       });
-      el.addEventListener("pointerup", off);
-      el.addEventListener("pointercancel", off);
+      const release = () => off();
+      el.addEventListener("pointerup", release);
+      el.addEventListener("pointercancel", release);
+      el.addEventListener("lostpointercapture", release);
     };
 
     hold("[data-act=throttle]", () => {
@@ -92,11 +144,6 @@ export class TouchControls {
     }, () => {
       this.brake = 0;
     });
-    hold("[data-act=handbrake]", () => {
-      this.handbrake = true;
-    }, () => {
-      this.handbrake = false;
-    });
 
     this.root.querySelector("[data-act=reset]")?.addEventListener("click", () => {
       this.resetQueued = true;
@@ -104,8 +151,11 @@ export class TouchControls {
     this.root.querySelector("[data-act=camera]")?.addEventListener("click", () => {
       this.cameraQueued = true;
     });
-    this.root.querySelector("[data-act=garage]")?.addEventListener("click", () => {
-      this.garageQueued = true;
+    this.root.querySelector("[data-act=mfd]")?.addEventListener("click", () => {
+      this.mfdQueued = true;
+    });
+    this.root.querySelector("[data-act=pause]")?.addEventListener("click", () => {
+      this.pauseQueued = true;
     });
     this.root.querySelector("[data-act=ers]")?.addEventListener("click", () => {
       this.ersQueued = true;
@@ -113,30 +163,43 @@ export class TouchControls {
     this.root.querySelector("[data-act=lights]")?.addEventListener("click", () => {
       this.headlightsQueued = true;
     });
+    this.root.querySelector("[data-act=shift-up]")?.addEventListener("click", () => {
+      this.shiftUpQueued = true;
+    });
+    this.root.querySelector("[data-act=shift-down]")?.addEventListener("click", () => {
+      this.shiftDownQueued = true;
+    });
   }
 
   sample(): { drive: DriveInput; actions: FrameActions } {
-    const actions = {
+    const actions: FrameActions = {
+      ...emptyFrameActions(),
       reset: this.resetQueued,
       cycleCamera: this.cameraQueued,
       toggleGarage: this.garageQueued,
       cycleErs: this.ersQueued,
       toggleHeadlights: this.headlightsQueued,
+      cycleMfd: this.mfdQueued,
+      pause: this.pauseQueued,
+    };
+    const drive: DriveInput = {
+      throttle: this.throttle,
+      brake: this.brake,
+      steer: this.steer,
+      handbrake: this.handbrake,
+      shiftUp: this.shiftUpQueued,
+      shiftDown: this.shiftDownQueued,
     };
     this.resetQueued = false;
     this.cameraQueued = false;
     this.garageQueued = false;
     this.ersQueued = false;
     this.headlightsQueued = false;
-    return {
-      drive: {
-        throttle: this.throttle,
-        brake: this.brake,
-        steer: this.steer,
-        handbrake: this.handbrake,
-      },
-      actions,
-    };
+    this.mfdQueued = false;
+    this.pauseQueued = false;
+    this.shiftUpQueued = false;
+    this.shiftDownQueued = false;
+    return { drive, actions };
   }
 }
 

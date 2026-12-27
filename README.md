@@ -2,7 +2,7 @@
 
 เริ่มพัฒนาสไลซ์แนวตั้งขั้นต่ำแบบต้นฉบับแล้ว ตามคำอนุญาตเมื่อ 2026-12-27 งานนี้ยังเป็นการพัฒนาในสาขาเตรียมการ ไม่ใช่การเผยแพร่
 
-Phase 3 มีต้นแบบเล่นได้ในเบราว์เซอร์แล้ว เลือกสนาม รถ อากาศ เวลา และคอมพาวนด์ยางในโรงรถ แล้วขับรถสไตล์ claymation บนเลเอาต์เมตริกโดยประมาณ ค่าเรขาคณิต ยาง พลังงาน อากาศ และ RealRoad เป็นค่าประมาณ ไม่ใช่สนามหรือรถที่สำรวจจริง Buriram ใช้เรขาคณิตประมาณต้นฉบับที่สเกลตามความยาวรอบ 4554 m ที่เผยแพร่
+Phase 4 มีต้นแบบเล่นได้ในเบราว์เซอร์แล้ว เลือกได้ 12 คันในโรงรถ ตั้งค่าการแข่ง กล้อง 5 มุม MFD 6 หน้า และตัวช่วยขับ ภาพสนามเป็นสเกล 1:1 ตามโทน look-dev ต้นฉบับ ค่าเรขาคณิต ยาง พลังงาน อากาศ และ RealRoad ยังเป็นค่าประมาณ ไม่ใช่สนามหรือรถที่สำรวจจริง Buriram ใช้เรขาคณิตประมาณต้นฉบับที่สเกลตามความยาวรอบ 4554 m ที่เผยแพร่
 
 ผลตรวจ dependency ในขอบเขตที่สแกนผ่านแล้ว การเผยแพร่ยังถูกบล็อก ดู [สถานะความปลอดภัย](docs/agents/security-status.md)
 
@@ -16,7 +16,7 @@ Phase 3 มีต้นแบบเล่นได้ในเบราว์เ
 
 เทคโนโลยีในมาตรฐานยังเป็นข้อเสนอ ยังไม่ล็อก และสไลซ์นี้ไม่เพิ่มแพ็กเกจใหม่
 
-## Run the Phase 3 prototype
+## Run the Phase 4 prototype
 
 ```sh
 npm install
@@ -30,7 +30,7 @@ npm run preview
 
 `npm test` remains the Phase 0 Python checks. Vitest lives in `npm run test:web` / `npm run test:vitest`. Full local gates: `npm run test:all` and `npm run test:security`.
 
-Desktop: WASD or arrows, Space handbrake, R reset, C camera, G or Esc garage, E cycle ERS, H toggle headlights. Mobile: on-screen steer, pedals, camera, reset, garage, ERS, and lights.
+Desktop: WASD or arrows, Space handbrake, Q/Z or `[`/`]` shift, R reset, C camera, M MFD, E cycle ERS, H toggle headlights, Esc/P pause. Gamepad and mobile touch controls are supported.
 
 ## Architecture
 

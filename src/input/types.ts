@@ -3,6 +3,8 @@ export interface DriveInput {
   brake: number;
   steer: number;
   handbrake: boolean;
+  shiftUp: boolean;
+  shiftDown: boolean;
 }
 
 export interface FrameActions {
@@ -11,8 +13,24 @@ export interface FrameActions {
   toggleGarage: boolean;
   cycleErs: boolean;
   toggleHeadlights: boolean;
+  cycleMfd: boolean;
+  pause: boolean;
+  mfdAdjust: -1 | 0 | 1;
 }
 
 export function emptyDriveInput(): DriveInput {
-  return { throttle: 0, brake: 0, steer: 0, handbrake: false };
+  return { throttle: 0, brake: 0, steer: 0, handbrake: false, shiftUp: false, shiftDown: false };
+}
+
+export function emptyFrameActions(): FrameActions {
+  return {
+    reset: false,
+    cycleCamera: false,
+    toggleGarage: false,
+    cycleErs: false,
+    toggleHeadlights: false,
+    cycleMfd: false,
+    pause: false,
+    mfdAdjust: 0,
+  };
 }

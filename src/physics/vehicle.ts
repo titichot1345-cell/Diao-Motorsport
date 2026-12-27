@@ -9,7 +9,16 @@ import {
 import type { DriveInput } from "../input/types";
 import { queryTrack, surfaceGrip } from "../track/query";
 import type { TrackLayout } from "../track/types";
-import { aeroForces } from "./aero";
+import { aeroForces, availableGripN } from "./aero";
+import {
+  applyAbs,
+  applyStabilitySteer,
+  applyTractionControl,
+  clampAssistConfig,
+  nextManualGear,
+  PHYSICS_ASSISTS_OFF,
+  type AssistConfig,
+} from "./assists";
 import {
   createEnergyState,
   fuelKgFromLitres,
@@ -42,6 +51,7 @@ export interface VehicleInitOptions {
 export interface SimContext {
   env?: EnvironmentState;
   realroad?: RealRoadState;
+  assists?: AssistConfig;
 }
 
 const DEFAULT_ENV = createEnvironmentState({ weather: "dry", timeOfDayH: 13, timeScale: 0 });
@@ -122,6 +132,9 @@ export function createVehicleState(
     lastDownforceN: 0,
     lastDragN: 0,
     lastGripN: 0,
+    absActive: false,
+    tcActive: false,
+    stabilityActive: false,
   };
 }
 
@@ -167,13 +180,18 @@ export function integrateVehicle(
 ): VehicleState {
   const next = cloneVehicle(state);
   const env = context.env ?? DEFAULT_ENV;
-  const throttleCmd = clamp(input.throttle, 0, 1);
-  const brake = clamp(input.brake, 0, 1);
-  const steerCmd = clamp(input.steer, -1, 1);
+  const assists = context.assists ? clampAssistConfig(context.assists) : PHYSICS_ASSISTS_OFF;
+  let throttleCmd = clamp(input.throttle, 0, 1);
+  let brake = clamp(input.brake, 0, 1);
+  let steerCmd = clamp(input.steer, -1, 1);
   const spec = energySpecFromParams(params);
   const dryMassKg = chassisDryMassKg(params);
 
   const energyBefore = energyFromVehicle(next, params);
+
+  const stability = applyStabilitySteer(steerCmd, next.yawRateRadS, speedNowPreview(next), assists.stability01);
+  steerCmd = stability.steer;
+  next.stabilityActive = stability.active;
 
   const steerTarget = steerCmd * params.maxSteerRad;
   const maxDelta = params.steerRateRadS * dtS;
@@ -197,7 +215,11 @@ export function integrateVehicle(
   const axleFront = (fzFront + fzFront) * axleTireGrip(next.tires, "front");
   const axleRear = (fzRear + fzRear) * axleTireGrip(next.tires, "rear");
 
-  autoShift(next, params);
+  if (assists.gearbox === "auto") {
+    autoShift(next, params);
+  } else {
+    next.gear = nextManualGear(next.gear, params.gearRatios.length, Boolean(input.shiftUp), Boolean(input.shiftDown));
+  }
   updateRpm(next, params, throttleCmd);
 
   const torque = engineTorque(next.rpm, params);
@@ -212,11 +234,20 @@ export function integrateVehicle(
   });
   applyEnergy(next, energy, dryMassKg);
 
-  const throttle = throttleCmd * next.icePowerScale;
+  const gripBudgetN = availableGripN(fz, mu);
+  const abs = applyAbs(brake, params.brakeForceN, gripBudgetN, assists.abs);
+  brake = abs.brake;
+  next.absActive = abs.active;
+
+  let throttle = throttleCmd * next.icePowerScale;
   const ratio = params.gearRatios[next.gear - 1] * params.finalDrive;
-  const iceForce =
+  let iceForce =
     throttle * ((torque * ratio * params.drivetrainEfficiency) / params.wheelRadiusM);
   const ersForce = next.ersDeployW / Math.max(4, Math.abs(next.uMs) || 4);
+  const tc = applyTractionControl(throttle, iceForce + ersForce, gripBudgetN * 0.55, assists.tc);
+  throttle = tc.throttle * next.icePowerScale;
+  next.tcActive = tc.active;
+  iceForce = throttle * ((torque * ratio * params.drivetrainEfficiency) / params.wheelRadiusM);
   const driveForce = iceForce + ersForce;
   const speed = Math.hypot(next.uMs, next.vMs);
   const brakeForce = brake * params.brakeForceN + (input.handbrake ? params.handbrakeForceN : 0);
@@ -363,7 +394,14 @@ export function getVehicleReadout(state: VehicleState, params: VehicleParams = V
     tires: cloneTireSet(state.tires),
     compound: state.compound,
     downforceN: state.lastDownforceN,
+    absActive: state.absActive,
+    tcActive: state.tcActive,
+    stabilityActive: state.stabilityActive,
   };
+}
+
+function speedNowPreview(state: VehicleState): number {
+  return Math.hypot(state.uMs, state.vMs);
 }
 
 export function interpolateVehicle(prev: VehicleState, curr: VehicleState, alpha: number): VehicleState {

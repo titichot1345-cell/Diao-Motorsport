@@ -1,40 +1,55 @@
 import * as THREE from "three";
 import type { VehicleState } from "../physics/types";
-import { getCarSpec, type CarId, type VehicleRigHandles } from "../ui/vehicles";
-import { buildProceduralCar } from "../ui/vehicles/procedural-car-builder";
+import {
+  buildFullPhaseCar,
+  getFullPhaseCarSpec,
+  type FullPhaseCarId,
+  type FullPhaseVehicleRigHandles,
+} from "../ui/vehicles";
 
 export interface CarView {
-  rig: VehicleRigHandles;
-  visualId: CarId;
-  rainLight: THREE.Mesh;
+  rig: FullPhaseVehicleRigHandles;
+  visualId: FullPhaseCarId;
   headLampL: THREE.SpotLight;
   headLampR: THREE.SpotLight;
 }
 
-export function createCarView(visualId: CarId): CarView {
-  const rig = buildProceduralCar(getCarSpec(visualId), { lod: 0, castShadow: true, receiveShadow: false });
-  const rainLight = new THREE.Mesh(
-    new THREE.SphereGeometry(0.045, 10, 8),
-    new THREE.MeshStandardMaterial({
-      color: 0x5a1010,
-      emissive: 0xff2a2a,
-      emissiveIntensity: 0.05,
-      roughness: 0.35,
-    }),
-  );
-  rainLight.position.set(-2.15, 0.42, 0);
-  rainLight.name = "rain_light";
-  rig.root.add(rainLight);
-
-  const makeLamp = (z: number) => {
-    const lamp = new THREE.SpotLight(0xfff1d0, 0, 48, 0.48, 0.35, 1.1);
-    lamp.position.set(1.7, 0.52, z);
-    lamp.target.position.set(10, 0.1, z);
+export function createCarView(visualId: FullPhaseCarId): CarView {
+  const spec = getFullPhaseCarSpec(visualId);
+  const rig = buildFullPhaseCar(spec, { lod: 0, castShadow: true, receiveShadow: false, contactShadow: true });
+  const headColor = spec.lighting.light_head_l.color;
+  const makeLamp = (name: string, x: number, z: number) => {
+    const lamp = new THREE.SpotLight(headColor, 0, 48, 0.48, 0.35, 1.1);
+    lamp.position.set(x, 0.52, z);
+    lamp.target.position.set(x + 10, 0.1, z);
+    lamp.name = name;
     rig.root.add(lamp, lamp.target);
     return lamp;
   };
+  return {
+    rig,
+    visualId,
+    headLampL: makeLamp("headlamp_l", 1.7, -0.55),
+    headLampR: makeLamp("headlamp_r", 1.7, 0.55),
+  };
+}
 
-  return { rig, visualId, rainLight, headLampL: makeLamp(-0.55), headLampR: makeLamp(0.55) };
+export function setCockpitBodyVisible(view: CarView, visible: boolean): void {
+  const body = view.rig.root.getObjectByName("body");
+  if (!body) return;
+  body.traverse((node) => {
+    if (node === body) return;
+    if (node.name === "cockpit_root") {
+      node.visible = true;
+      return;
+    }
+    const mesh = node as THREE.Mesh;
+    if (mesh.isMesh && node.parent === body) {
+      mesh.visible = visible;
+    }
+  });
+  const cockpit = view.rig.root.getObjectByName("cockpit_root");
+  if (cockpit) cockpit.visible = true;
 }
 
 export function syncCarView(
@@ -43,7 +58,11 @@ export function syncCarView(
   dtS: number,
   elevationM: number,
   braking: boolean,
-  lights: { headlightsOn: boolean; rainLightOn: boolean } = { headlightsOn: false, rainLightOn: false },
+  lights: { headlightsOn: boolean; rainLightOn: boolean; wet: boolean } = {
+    headlightsOn: false,
+    rainLightOn: false,
+    wet: false,
+  },
 ): void {
   view.rig.applyPhysicsPose({
     x_m: state.xM,
@@ -59,22 +78,24 @@ export function syncCarView(
     steer_rad: state.steerRad,
   });
   view.rig.setBrakeIntensity(braking ? 1 : 0);
-  view.rig.setHeadlightIntensity(lights.headlightsOn ? 1 : 0.08);
-  const rainMat = view.rainLight.material as THREE.MeshStandardMaterial;
-  rainMat.emissiveIntensity = lights.rainLightOn ? 3.2 : 0.04;
+  const heat = Math.min(1, Math.max(state.tires.fl.tempC, state.tires.fr.tempC, state.tires.rl.tempC, state.tires.rr.tempC) / 700);
+  view.rig.setBrakeDiscHeat(braking ? Math.max(0.35, heat) : heat * 0.4);
+  view.rig.setHeadlightsEnabled(lights.headlightsOn);
+  view.rig.updateRainLight(state.timeS, lights.rainLightOn || lights.wet);
+  view.rig.updateWiper(state.timeS, lights.wet);
+  view.rig.setNightLightsEnabled(lights.headlightsOn);
+  const leds = view.rig.root.getObjectByName("shift_leds");
+  if (leds) {
+    const rpmRatio = Math.min(1, state.rpm / 8000);
+    leds.scale.setScalar(0.85 + rpmRatio * 0.3);
+  }
   view.headLampL.intensity = lights.headlightsOn ? 32 : 0;
   view.headLampR.intensity = lights.headlightsOn ? 32 : 0;
 }
 
 export function disposeCarView(view: CarView): void {
-  view.rig.root.remove(view.rainLight, view.headLampL, view.headLampR, view.headLampL.target, view.headLampR.target);
-  view.rainLight.geometry.dispose();
-  (view.rainLight.material as THREE.Material).dispose();
+  view.rig.root.remove(view.headLampL, view.headLampR, view.headLampL.target, view.headLampR.target);
   view.headLampL.dispose();
   view.headLampR.dispose();
-  disposeCarViewRig(view);
-}
-
-function disposeCarViewRig(view: CarView): void {
   view.rig.dispose();
 }

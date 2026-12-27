@@ -59,13 +59,13 @@ const STOPS: PaletteStop[] = [
   },
   {
     hour: 12,
-    sky: [0.94, 0.79, 0.63],
-    fog: [0.91, 0.72, 0.53],
-    sun: [1, 0.82, 0.63],
-    sunIntensity: 1.35,
-    hemiIntensity: 0.85,
-    ambientIntensity: 0.22,
-    exposure: 1.05,
+    sky: [0.435, 0.651, 0.863],
+    fog: [0.788, 0.867, 0.941],
+    sun: [1, 0.97, 0.9],
+    sunIntensity: 1.22,
+    hemiIntensity: 0.78,
+    ambientIntensity: 0.2,
+    exposure: 1.02,
   },
   {
     hour: 18.3,
@@ -148,7 +148,7 @@ export function lightingAtHour(hour: number, rainIntensity01 = 0, fogSpanM = 280
     fog: mixRgb(a.fog, b.fog, t),
     sunColor: mixRgb(a.sun, b.sun, t),
     hemiSky: mixRgb(a.sky, b.sky, t),
-    hemiGround: { r: 0.32, g: 0.38, b: 0.22 },
+    hemiGround: { r: 0.25, g: 0.43, b: 0.17 },
   };
 }
 

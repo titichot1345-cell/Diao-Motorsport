@@ -11,7 +11,7 @@ import { createPrototypeCircuit } from "../src/track/circuit";
 
 describe("phase 3 aero, RealRoad, and day-night", () => {
   it("scales downforce with v^2 and raises available lateral and braking grip", () => {
-    const car = VEHICLE_PRESETS.hx01;
+    const car = VEHICLE_PRESETS.dm_hx01;
     const slow = aeroForces(20, car);
     const fast = aeroForces(40, car);
     expect(fast.downforceN / slow.downforceN).toBeCloseTo(4, 6);

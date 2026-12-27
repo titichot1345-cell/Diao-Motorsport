@@ -1,15 +1,14 @@
 import * as THREE from "three";
 import type { TrackLayout } from "../track/types";
 import type { VehicleState } from "../physics/types";
-import type { CarId } from "../ui/vehicles/types";
-import { createCarView, disposeCarView, syncCarView, type CarView } from "./car";
-import { CameraRig } from "./cameras";
+import type { FullPhaseCarId } from "../ui/vehicles";
+import { createCarView, disposeCarView, setCockpitBodyVisible, syncCarView, type CarView } from "./car";
+import { CameraRig, type CameraMode } from "./cameras";
 import { lightingAtHour } from "./lighting";
 import { RainField } from "./rain";
 import { buildScenery } from "./scenery";
 import { buildTrackMeshes } from "./trackMesh";
 import { disposeObject3D } from "./dispose";
-import type { CameraMode } from "../ui/hud";
 import { elevationAt } from "../track/query";
 
 export interface SceneDrawOptions {
@@ -17,6 +16,7 @@ export interface SceneDrawOptions {
   rainLightOn: boolean;
   timeOfDayH: number;
   rainIntensity01: number;
+  wet: boolean;
 }
 
 export class RaceRenderer {
@@ -33,8 +33,9 @@ export class RaceRenderer {
   private readonly ambient: THREE.AmbientLight;
   private readonly rain: RainField;
   private fogSpanM = 280;
+  quality: "low" | "auto" | "high" = "high";
 
-  constructor(canvas: HTMLCanvasElement, track: TrackLayout, visualId: CarId) {
+  constructor(canvas: HTMLCanvasElement, track: TrackLayout, visualId: FullPhaseCarId) {
     this.canvas = canvas;
     this.track = track;
     const context = canvas.getContext("webgl2", { antialias: true, alpha: false });
@@ -44,17 +45,17 @@ export class RaceRenderer {
     this.renderer = new THREE.WebGLRenderer({ canvas, context, antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = 1.02;
 
-    this.scene.background = new THREE.Color(0xf0c9a0);
-    this.scene.fog = new THREE.Fog(0xe8b888, 80, 280);
+    this.scene.background = new THREE.Color(0x6fa6dc);
+    this.scene.fog = new THREE.Fog(0xc9ddf0, 80, 280);
 
-    this.hemi = new THREE.HemisphereLight(0xffe2c4, 0x6d7d4a, 0.85);
-    this.ambient = new THREE.AmbientLight(0xffe6cc, 0.18);
-    this.sun = new THREE.DirectionalLight(0xffd2a1, 1.35);
+    this.hemi = new THREE.HemisphereLight(0xb9d7f2, 0x3f6e2c, 0.78);
+    this.ambient = new THREE.AmbientLight(0xe8eef4, 0.18);
+    this.sun = new THREE.DirectionalLight(0xfff6e8, 1.22);
     this.sun.position.set(60, 90, 30);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
@@ -71,6 +72,7 @@ export class RaceRenderer {
     this.scene.add(this.rain.points);
 
     this.cameras = new CameraRig(1);
+    this.cameras.bindCar(this.car.rig.root, this.car.rig);
     this.mountTrack(track);
     this.resize();
     window.addEventListener("resize", this.resize);
@@ -84,17 +86,30 @@ export class RaceRenderer {
     return this.cameras.cycle();
   }
 
+  setCameraMode(mode: CameraMode): void {
+    this.cameras.setMode(mode);
+  }
+
+  setQuality(quality: "low" | "auto" | "high"): void {
+    this.quality = quality;
+    const low = quality === "low";
+    this.renderer.setPixelRatio(low ? 1 : Math.min(window.devicePixelRatio, quality === "high" ? 2 : 1.5));
+    this.renderer.shadowMap.enabled = !low;
+    this.sun.shadow.mapSize.set(low ? 1024 : 2048, low ? 1024 : 2048);
+  }
+
   setTrack(track: TrackLayout): void {
     this.track = track;
     this.mountTrack(track);
     this.cameras.resetChase();
   }
 
-  setCar(visualId: CarId): void {
+  setCar(visualId: FullPhaseCarId): void {
     this.scene.remove(this.car.rig.root);
     disposeCarView(this.car);
     this.car = createCarView(visualId);
     this.scene.add(this.car.rig.root);
+    this.cameras.bindCar(this.car.rig.root, this.car.rig);
   }
 
   resize = (): void => {
@@ -111,14 +126,34 @@ export class RaceRenderer {
       rainLightOn: false,
       timeOfDayH: 13,
       rainIntensity01: 0,
+      wet: false,
     };
     syncCarView(this.car, state, dtS, elevationM, braking, {
       headlightsOn: lights.headlightsOn,
       rainLightOn: lights.rainLightOn,
+      wet: lights.wet,
     });
+    setCockpitBodyVisible(this.car, this.cameras.mode !== "cockpit");
     this.cameras.update(state, dtS, elevationM);
     this.applyLighting(state, elevationM, lights);
     this.rain.update(dtS, state.xM, elevationM, -state.yM, lights.rainIntensity01);
+    this.renderer.render(this.scene, this.cameras.camera);
+  }
+
+  drawShowcase(yaw: number, dtS: number): void {
+    const start = this.track.startPose;
+    this.car.rig.applyPhysicsPose({
+      x_m: start.position.x,
+      y_m: start.position.y,
+      heading_rad: start.headingRad + yaw,
+    });
+    this.car.rig.root.position.y = start.elevationM;
+    this.car.rig.updateWheels({ speed_mps: 0, dt_s: dtS, steer_rad: 0 });
+    setCockpitBodyVisible(this.car, true);
+    this.cameras.setMode("chase");
+    const focus = this.car.rig.root.position;
+    this.cameras.camera.position.set(focus.x + Math.cos(yaw) * 7.2, focus.y + 2.2, focus.z + Math.sin(yaw) * 7.2);
+    this.cameras.camera.lookAt(focus.x, focus.y + 0.55, focus.z);
     this.renderer.render(this.scene, this.cameras.camera);
   }
 
@@ -161,6 +196,7 @@ export class RaceRenderer {
     this.trackRoot = buildTrackMeshes(track);
     this.sceneryRoot = buildScenery(track);
     this.scene.add(this.trackRoot, this.sceneryRoot);
+    this.cameras.bindTrack(track);
 
     const span = Math.hypot(track.bounds.maxX - track.bounds.minX, track.bounds.maxY - track.bounds.minY);
     this.fogSpanM = Math.max(320, span * 1.15);

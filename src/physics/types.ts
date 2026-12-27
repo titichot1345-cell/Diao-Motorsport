@@ -35,6 +35,9 @@ export interface VehicleState {
   lastDownforceN: number;
   lastDragN: number;
   lastGripN: number;
+  absActive: boolean;
+  tcActive: boolean;
+  stabilityActive: boolean;
 }
 
 export interface VehicleReadout {
@@ -59,6 +62,9 @@ export interface VehicleReadout {
   tires: TireSetState;
   compound: TireCompound;
   downforceN: number;
+  absActive: boolean;
+  tcActive: boolean;
+  stabilityActive: boolean;
 }
 
 export type { EnergyState };

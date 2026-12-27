@@ -1,32 +1,34 @@
 import * as THREE from "three";
-import { buildProceduralCar, getCarSpec, type CarId, type VehicleRigHandles } from "./vehicles";
+import { buildFullPhaseCar, getFullPhaseCarSpec, type FullPhaseCarId, type FullPhaseVehicleRigHandles } from "./vehicles";
 
 export class CarPreview {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
   private readonly camera: THREE.PerspectiveCamera;
-  private rig: VehicleRigHandles | null = null;
-  private visualId: CarId | null = null;
+  private rig: FullPhaseVehicleRigHandles | null = null;
+  private visualId: FullPhaseCarId | null = null;
   private frame = 0;
   private running = false;
   private yaw = 0.7;
+  cockpitView = false;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.camera = new THREE.PerspectiveCamera(35, 1, 0.1, 40);
-    this.scene.add(new THREE.HemisphereLight(0xffe2c4, 0x6d7d4a, 1.05));
-    const sun = new THREE.DirectionalLight(0xffd2a1, 1.2);
+    this.scene.add(new THREE.HemisphereLight(0xb9d7f2, 0x3f6e2c, 1.05));
+    const sun = new THREE.DirectionalLight(0xfff6e8, 1.15);
     sun.position.set(4, 6, 3);
     this.scene.add(sun);
     this.resize();
   }
 
-  setCar(visualId: CarId): void {
+  setCar(visualId: FullPhaseCarId): void {
     if (this.visualId === visualId && this.rig) return;
     this.clearCar();
-    this.rig = buildProceduralCar(getCarSpec(visualId), { lod: 1, castShadow: false });
+    this.rig = buildFullPhaseCar(getFullPhaseCarSpec(visualId), { lod: 1, castShadow: false, contactShadow: true });
     this.visualId = visualId;
     this.scene.add(this.rig.root);
   }
@@ -68,8 +70,17 @@ export class CarPreview {
   private tick = (): void => {
     if (!this.running) return;
     this.yaw += 0.01;
-    this.camera.position.set(Math.cos(this.yaw) * 6.4, 2.1, Math.sin(this.yaw) * 6.4);
-    this.camera.lookAt(0, 0.55, 0);
+    if (this.cockpitView && this.rig) {
+      const mount = this.rig.getCameraMount("cockpit");
+      this.rig.root.updateMatrixWorld(true);
+      const world = new THREE.Vector3();
+      mount.getWorldPosition(world);
+      this.camera.position.copy(world);
+      this.camera.lookAt(world.x + 4, world.y - 0.05, world.z);
+    } else {
+      this.camera.position.set(Math.cos(this.yaw) * 6.4, 2.1, Math.sin(this.yaw) * 6.4);
+      this.camera.lookAt(0, 0.55, 0);
+    }
     this.renderer.render(this.scene, this.camera);
     this.frame = requestAnimationFrame(this.tick);
   };

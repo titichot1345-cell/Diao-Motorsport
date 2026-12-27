@@ -1,20 +1,18 @@
-import type { CarId } from "../ui/vehicles/types";
+import type { FullPhaseCarId } from "../ui/vehicles/full-phase-types";
 import type { EnergySpec } from "./energy";
 
-export type SelectableCarId =
-  | "dm_f4_open"
-  | "dm_gt_coupe"
-  | "dm_proto"
-  | "dm_touring"
-  | "hx01"
-  | "p204"
-  | "gt07";
+export type SelectableCarId = FullPhaseCarId;
+
+export type LegacyCarAlias = "hx01" | "p204" | "gt07";
+
+export type UiClassGroup = "hypercar" | "lmp2" | "lmgt3" | "formula" | "heritage";
 
 export interface VehicleParams {
   id: SelectableCarId;
   displayName: string;
   carClass: string;
-  visualId: CarId;
+  uiClass: UiClassGroup;
+  visualId: FullPhaseCarId;
   provenance: "estimated" | "design-estimated" | "estimated fictional";
   parameterStatus: string;
   notes: string;
@@ -47,7 +45,6 @@ export interface VehicleParams {
   corneringStiffnessRear: number;
   tireGrip: number;
   fuelCapacityL: number;
-  /** Estimated front aero share in (0, 1). */
   aeroBalanceFront01: number;
   fuelBurnKgPerJ: number;
   hybridEnabled: boolean;
@@ -83,19 +80,25 @@ const gtCoupeAxle = axleFromWeight(2.7, 0.5);
 const protoAxle = axleFromWeight(2.75, 0.45);
 const touringAxle = axleFromWeight(2.65, 0.54);
 const hxAxle = axleFromWeight(3.0, 0.46);
+const lmdhAxle = axleFromWeight(3.13, 0.45);
 const p2Axle = axleFromWeight(2.95, 0.44);
+const lmp2Axle = axleFromWeight(3.005, 0.44);
 const gt3Axle = axleFromWeight(2.65, 0.49);
+const gtRearAxle = axleFromWeight(2.51, 0.42);
+const gtMidAxle = axleFromWeight(2.68, 0.44);
+const haloAxle = axleFromWeight(3.2, 0.45);
 
 /**
- * Playable SI presets. Visual roster mass/Cd stay unknown where the Car Designer
- * marked them unknown; these physics numbers are estimated for driving and are
- * not correlated homologation values.
+ * Playable SI presets for the 12-car Phase 4 roster. Visual roster mass/Cd stay
+ * unknown where the Car Designer marked them unknown; these physics numbers are
+ * estimated for driving and are not correlated homologation values.
  */
 export const VEHICLE_PRESETS: Record<SelectableCarId, VehicleParams> = {
   dm_f4_open: {
     id: "dm_f4_open",
     displayName: "Diao F4 Open",
     carClass: "Formula 4",
+    uiClass: "formula",
     visualId: "dm_f4_open",
     provenance: "estimated",
     parameterStatus: "estimated playable",
@@ -143,10 +146,11 @@ export const VEHICLE_PRESETS: Record<SelectableCarId, VehicleParams> = {
     id: "dm_gt_coupe",
     displayName: "Diao GT Coupe",
     carClass: "GT Coupe",
+    uiClass: "heritage",
     visualId: "dm_gt_coupe",
     provenance: "design-estimated",
     parameterStatus: "design-estimated playable",
-    notes: "Original claymation GT coupe. Physics numbers are design-estimated and distinct from the GT-07 LMGT3 preset.",
+    notes: "Original GT coupe. Physics numbers are design-estimated and distinct from the GT-07 LMGT3 preset.",
     massKg: 1280,
     powerKw: 287,
     yawInertiaKgM2: 1980,
@@ -189,10 +193,11 @@ export const VEHICLE_PRESETS: Record<SelectableCarId, VehicleParams> = {
     id: "dm_proto",
     displayName: "Diao Prototype",
     carClass: "Prototype",
+    uiClass: "lmp2",
     visualId: "dm_proto",
     provenance: "design-estimated",
     parameterStatus: "design-estimated playable",
-    notes: "Original claymation prototype. Distinct from the P2-04 LMP2 endurance preset.",
+    notes: "Original prototype. Distinct from the P2-04 LMP2 endurance preset.",
     massKg: 910,
     powerKw: 360,
     yawInertiaKgM2: 1380,
@@ -235,10 +240,11 @@ export const VEHICLE_PRESETS: Record<SelectableCarId, VehicleParams> = {
     id: "dm_touring",
     displayName: "Diao Touring",
     carClass: "Touring",
+    uiClass: "heritage",
     visualId: "dm_touring",
     provenance: "design-estimated",
     parameterStatus: "design-estimated playable",
-    notes: "Original claymation touring car. Heavier, less aero, lower grip than the GT and prototype presets.",
+    notes: "Original touring car. Heavier, less aero, lower grip than the GT and prototype presets.",
     massKg: 1365,
     powerKw: 224,
     yawInertiaKgM2: 2240,
@@ -277,14 +283,15 @@ export const VEHICLE_PRESETS: Record<SelectableCarId, VehicleParams> = {
     virtualEnergyEnabled: false,
     virtualEnergyStintJ: 0,
   },
-  hx01: {
-    id: "hx01",
-    displayName: "DIAO HX-01",
+  dm_hx01: {
+    id: "dm_hx01",
+    displayName: "Diao HX-01",
     carClass: "Hypercar",
-    visualId: "dm_proto",
+    uiClass: "hypercar",
+    visualId: "dm_hx01",
     provenance: "estimated fictional",
     parameterStatus: "estimated fictional",
-    notes: "WEC endurance catalog Hypercar. Original hybrid-prototype inspired concept; estimated engineering parameters, not a real manufacturer model.",
+    notes: "Hypercar LMH AWD hybrid. Original concept; estimated engineering parameters, not a real manufacturer model.",
     massKg: 1080,
     powerKw: 500,
     yawInertiaKgM2: 1680,
@@ -323,14 +330,62 @@ export const VEHICLE_PRESETS: Record<SelectableCarId, VehicleParams> = {
     virtualEnergyEnabled: true,
     virtualEnergyStintJ: 900_000_000,
   },
-  p204: {
-    id: "p204",
-    displayName: "DIAO P2-04",
-    carClass: "LMP2 / Prototype",
-    visualId: "dm_proto",
+  dm_lmdh_v8: {
+    id: "dm_lmdh_v8",
+    displayName: "Diao LMDh V8",
+    carClass: "Hypercar LMDh",
+    uiClass: "hypercar",
+    visualId: "dm_lmdh_v8",
     provenance: "estimated fictional",
     parameterStatus: "estimated fictional",
-    notes: "WEC endurance catalog Prototype / LMP2. Original lightweight endurance prototype; estimated engineering parameters.",
+    notes: "Hypercar LMDh RWD hybrid. Estimated playable numbers distinct from HX-01.",
+    massKg: 1030,
+    powerKw: 500,
+    yawInertiaKgM2: 1620,
+    wheelbaseM: 3.13,
+    ...lmdhAxle,
+    halfWidthM: 1.0,
+    halfLengthM: 2.5,
+    wheelRadiusM: 0.34,
+    maxSteerRad: 0.35,
+    steerRateRadS: 2.75,
+    dragCdA: 0.89,
+    downforceClA: 3.05,
+    rollingResistance: 0.012,
+    brakeForceN: 21600,
+    handbrakeForceN: 7500,
+    peakEngineTorqueNm: 640,
+    idleRpm: 1600,
+    redlineRpm: 8200,
+    shiftUpRpm: 7700,
+    shiftDownRpm: 4000,
+    clutchSpeedMs: 6.6,
+    gearRatios: [3.05, 2.08, 1.58, 1.26, 1.03, 0.87, 0.74],
+    finalDrive: 3.72,
+    drivetrainEfficiency: 0.9,
+    corneringStiffnessFront: 81000,
+    corneringStiffnessRear: 90000,
+    tireGrip: 1.5,
+    fuelCapacityL: 72,
+    aeroBalanceFront01: 0.41,
+    fuelBurnKgPerJ: 6.5e-8,
+    hybridEnabled: true,
+    ersCapacityJ: 4_000_000,
+    ersMaxDeployW: 50_000,
+    ersMaxRegenW: 80_000,
+    ersMinDeploySpeedMs: 0,
+    virtualEnergyEnabled: true,
+    virtualEnergyStintJ: 900_000_000,
+  },
+  dm_p204: {
+    id: "dm_p204",
+    displayName: "Diao P2-04",
+    carClass: "LMP2 / Prototype",
+    uiClass: "lmp2",
+    visualId: "dm_p204",
+    provenance: "estimated fictional",
+    parameterStatus: "estimated fictional",
+    notes: "LMP2 prototype. Original lightweight endurance prototype; estimated engineering parameters.",
     massKg: 950,
     powerKw: 340,
     yawInertiaKgM2: 1450,
@@ -369,14 +424,62 @@ export const VEHICLE_PRESETS: Record<SelectableCarId, VehicleParams> = {
     virtualEnergyEnabled: false,
     virtualEnergyStintJ: 0,
   },
-  gt07: {
-    id: "gt07",
-    displayName: "DIAO GT-07",
-    carClass: "GT3 / LMGT3",
-    visualId: "dm_gt_coupe",
+  dm_lmp2: {
+    id: "dm_lmp2",
+    displayName: "Diao LMP2",
+    carClass: "LMP2",
+    uiClass: "lmp2",
+    visualId: "dm_lmp2",
     provenance: "estimated fictional",
     parameterStatus: "estimated fictional",
-    notes: "WEC endurance catalog GT3 / LMGT3. Original front-engine GT endurance concept; estimated engineering parameters.",
+    notes: "Second LMP2 preset. Estimated numbers distinct from P2-04.",
+    massKg: 950,
+    powerKw: 335,
+    yawInertiaKgM2: 1480,
+    wheelbaseM: 3.005,
+    ...lmp2Axle,
+    halfWidthM: 0.9475,
+    halfLengthM: 2.3725,
+    wheelRadiusM: 0.33,
+    maxSteerRad: 0.37,
+    steerRateRadS: 2.8,
+    dragCdA: 0.86,
+    downforceClA: 2.52,
+    rollingResistance: 0.0126,
+    brakeForceN: 18000,
+    handbrakeForceN: 7100,
+    peakEngineTorqueNm: 420,
+    idleRpm: 1600,
+    redlineRpm: 8000,
+    shiftUpRpm: 7450,
+    shiftDownRpm: 3850,
+    clutchSpeedMs: 6.4,
+    gearRatios: [3.08, 2.14, 1.57, 1.24, 1.03, 0.85],
+    finalDrive: 3.7,
+    drivetrainEfficiency: 0.88,
+    corneringStiffnessFront: 73500,
+    corneringStiffnessRear: 79500,
+    tireGrip: 1.42,
+    fuelCapacityL: 65,
+    aeroBalanceFront01: 0.43,
+    fuelBurnKgPerJ: 6.75e-8,
+    hybridEnabled: false,
+    ersCapacityJ: 0,
+    ersMaxDeployW: 0,
+    ersMaxRegenW: 0,
+    ersMinDeploySpeedMs: 0,
+    virtualEnergyEnabled: false,
+    virtualEnergyStintJ: 0,
+  },
+  dm_gt07: {
+    id: "dm_gt07",
+    displayName: "Diao GT-07",
+    carClass: "GT3 / LMGT3",
+    uiClass: "lmgt3",
+    visualId: "dm_gt07",
+    provenance: "estimated fictional",
+    parameterStatus: "estimated fictional",
+    notes: "LMGT3 front-engine GT. Original endurance concept; estimated engineering parameters.",
     massKg: 1325,
     powerKw: 360,
     yawInertiaKgM2: 2120,
@@ -415,22 +518,181 @@ export const VEHICLE_PRESETS: Record<SelectableCarId, VehicleParams> = {
     virtualEnergyEnabled: true,
     virtualEnergyStintJ: 420_000_000,
   },
+  dm_lmgt3_rear: {
+    id: "dm_lmgt3_rear",
+    displayName: "Diao LMGT3 Rear",
+    carClass: "LMGT3",
+    uiClass: "lmgt3",
+    visualId: "dm_lmgt3_rear",
+    provenance: "estimated fictional",
+    parameterStatus: "estimated fictional",
+    notes: "Rear-engine LMGT3. Estimated playable numbers.",
+    massKg: 1305,
+    powerKw: 368,
+    yawInertiaKgM2: 2060,
+    wheelbaseM: 2.51,
+    ...gtRearAxle,
+    halfWidthM: 1.02,
+    halfLengthM: 2.31,
+    wheelRadiusM: 0.34,
+    maxSteerRad: 0.37,
+    steerRateRadS: 2.58,
+    dragCdA: 0.97,
+    downforceClA: 1.7,
+    rollingResistance: 0.014,
+    brakeForceN: 18800,
+    handbrakeForceN: 7400,
+    peakEngineTorqueNm: 590,
+    idleRpm: 1100,
+    redlineRpm: 7600,
+    shiftUpRpm: 7100,
+    shiftDownRpm: 3300,
+    clutchSpeedMs: 5.7,
+    gearRatios: [3.18, 2.16, 1.6, 1.25, 1.03, 0.86],
+    finalDrive: 3.76,
+    drivetrainEfficiency: 0.86,
+    corneringStiffnessFront: 79000,
+    corneringStiffnessRear: 86000,
+    tireGrip: 1.26,
+    fuelCapacityL: 100,
+    aeroBalanceFront01: 0.45,
+    fuelBurnKgPerJ: 7.05e-8,
+    hybridEnabled: false,
+    ersCapacityJ: 0,
+    ersMaxDeployW: 0,
+    ersMaxRegenW: 0,
+    ersMinDeploySpeedMs: 0,
+    virtualEnergyEnabled: true,
+    virtualEnergyStintJ: 420_000_000,
+  },
+  dm_lmgt3_mid: {
+    id: "dm_lmgt3_mid",
+    displayName: "Diao LMGT3 Mid",
+    carClass: "LMGT3",
+    uiClass: "lmgt3",
+    visualId: "dm_lmgt3_mid",
+    provenance: "estimated fictional",
+    parameterStatus: "estimated fictional",
+    notes: "Mid-engine LMGT3. Estimated playable numbers.",
+    massKg: 1290,
+    powerKw: 372,
+    yawInertiaKgM2: 2010,
+    wheelbaseM: 2.68,
+    ...gtMidAxle,
+    halfWidthM: 1.01,
+    halfLengthM: 2.35,
+    wheelRadiusM: 0.34,
+    maxSteerRad: 0.365,
+    steerRateRadS: 2.6,
+    dragCdA: 0.95,
+    downforceClA: 1.74,
+    rollingResistance: 0.0138,
+    brakeForceN: 18900,
+    handbrakeForceN: 7450,
+    peakEngineTorqueNm: 575,
+    idleRpm: 1150,
+    redlineRpm: 7800,
+    shiftUpRpm: 7300,
+    shiftDownRpm: 3400,
+    clutchSpeedMs: 5.75,
+    gearRatios: [3.14, 2.14, 1.59, 1.24, 1.02, 0.85],
+    finalDrive: 3.74,
+    drivetrainEfficiency: 0.87,
+    corneringStiffnessFront: 80500,
+    corneringStiffnessRear: 85000,
+    tireGrip: 1.27,
+    fuelCapacityL: 100,
+    aeroBalanceFront01: 0.44,
+    fuelBurnKgPerJ: 6.95e-8,
+    hybridEnabled: false,
+    ersCapacityJ: 0,
+    ersMaxDeployW: 0,
+    ersMaxRegenW: 0,
+    ersMinDeploySpeedMs: 0,
+    virtualEnergyEnabled: true,
+    virtualEnergyStintJ: 420_000_000,
+  },
+  dm_formula_halo: {
+    id: "dm_formula_halo",
+    displayName: "Diao Formula Halo",
+    carClass: "Formula",
+    uiClass: "formula",
+    visualId: "dm_formula_halo",
+    provenance: "design-estimated",
+    parameterStatus: "design-estimated playable",
+    notes: "Halo formula car. Estimated playable numbers distinct from F4 Open.",
+    massKg: 690,
+    powerKw: 180,
+    yawInertiaKgM2: 860,
+    wheelbaseM: 3.2,
+    ...haloAxle,
+    halfWidthM: 0.95,
+    halfLengthM: 2.6,
+    wheelRadiusM: 0.33,
+    maxSteerRad: 0.38,
+    steerRateRadS: 3.1,
+    dragCdA: 0.7,
+    downforceClA: 1.85,
+    rollingResistance: 0.0128,
+    brakeForceN: 14800,
+    handbrakeForceN: 6600,
+    peakEngineTorqueNm: 250,
+    idleRpm: 2000,
+    redlineRpm: 7800,
+    shiftUpRpm: 7200,
+    shiftDownRpm: 3800,
+    clutchSpeedMs: 6.4,
+    gearRatios: [2.7, 2.02, 1.58, 1.28, 1.06, 0.9],
+    finalDrive: 3.5,
+    drivetrainEfficiency: 0.91,
+    corneringStiffnessFront: 86000,
+    corneringStiffnessRear: 94000,
+    tireGrip: 1.55,
+    fuelCapacityL: 50,
+    aeroBalanceFront01: 0.43,
+    fuelBurnKgPerJ: 7.2e-8,
+    hybridEnabled: false,
+    ersCapacityJ: 0,
+    ersMaxDeployW: 0,
+    ersMaxRegenW: 0,
+    ersMinDeploySpeedMs: 0,
+    virtualEnergyEnabled: false,
+    virtualEnergyStintJ: 0,
+  },
+};
+
+const LEGACY_ALIASES: Record<LegacyCarAlias, SelectableCarId> = {
+  hx01: "dm_hx01",
+  p204: "dm_p204",
+  gt07: "dm_gt07",
 };
 
 export const SELECTABLE_CAR_IDS = Object.keys(VEHICLE_PRESETS) as SelectableCarId[];
 export const DEFAULT_CAR_ID: SelectableCarId = "dm_f4_open";
 
-/** Phase 1 default alias: F4 open-wheel preset. */
 export const VEHICLE_PARAMS: VehicleParams = VEHICLE_PRESETS.dm_f4_open;
 
 export function isSelectableCarId(id: string): id is SelectableCarId {
   return Object.prototype.hasOwnProperty.call(VEHICLE_PRESETS, id);
 }
 
+export function resolveCarId(id: string): SelectableCarId {
+  if (isSelectableCarId(id)) return id;
+  if (id === "hx01" || id === "p204" || id === "gt07") return LEGACY_ALIASES[id];
+  return DEFAULT_CAR_ID;
+}
+
 export function getVehiclePreset(id: string = DEFAULT_CAR_ID): VehicleParams {
-  return isSelectableCarId(id) ? VEHICLE_PRESETS[id] : VEHICLE_PRESETS[DEFAULT_CAR_ID];
+  return VEHICLE_PRESETS[resolveCarId(id)];
 }
 
 export function listVehiclePresets(): VehicleParams[] {
   return SELECTABLE_CAR_IDS.map((id) => VEHICLE_PRESETS[id]);
 }
+
+/** Compatibility alias used by Phase 3 tests. */
+export const LEGACY_PRESET_ALIASES = {
+  hx01: VEHICLE_PRESETS.dm_hx01,
+  p204: VEHICLE_PRESETS.dm_p204,
+  gt07: VEHICLE_PRESETS.dm_gt07,
+};

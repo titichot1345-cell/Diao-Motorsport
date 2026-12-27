@@ -16,7 +16,14 @@ const PREVENT = new Set([
   "KeyG",
   "KeyE",
   "KeyH",
+  "KeyM",
+  "KeyQ",
+  "KeyZ",
+  "KeyP",
+  "BracketLeft",
+  "BracketRight",
   "Escape",
+  "Tab",
 ]);
 
 export class KeyboardInput {
@@ -26,6 +33,11 @@ export class KeyboardInput {
   private garageQueued = false;
   private ersQueued = false;
   private headlightsQueued = false;
+  private mfdQueued = false;
+  private pauseQueued = false;
+  private shiftUpQueued = false;
+  private shiftDownQueued = false;
+  private mfdAdjustQueued: -1 | 0 | 1 = 0;
   drivingEnabled = true;
 
   constructor(target: Window = window) {
@@ -43,9 +55,15 @@ export class KeyboardInput {
     this.down.add(event.code);
     if (event.code === "KeyR") this.resetQueued = true;
     if (event.code === "KeyC") this.cameraQueued = true;
-    if (event.code === "KeyG" || event.code === "Escape") this.garageQueued = true;
+    if (event.code === "KeyG") this.garageQueued = true;
     if (event.code === "KeyE") this.ersQueued = true;
     if (event.code === "KeyH") this.headlightsQueued = true;
+    if (event.code === "KeyM" || event.code === "Tab") this.mfdQueued = true;
+    if (event.code === "Escape" || event.code === "KeyP") this.pauseQueued = true;
+    if (event.code === "KeyQ" || event.code === "BracketRight") this.shiftUpQueued = true;
+    if (event.code === "KeyZ" || event.code === "BracketLeft") this.shiftDownQueued = true;
+    if (event.code === "BracketRight" && event.shiftKey) this.mfdAdjustQueued = 1;
+    if (event.code === "BracketLeft" && event.shiftKey) this.mfdAdjustQueued = -1;
   };
 
   private onKeyUp = (event: KeyboardEvent): void => {
@@ -62,26 +80,34 @@ export class KeyboardInput {
     let steer = 0;
     if (this.drivingEnabled && (this.down.has("KeyA") || this.down.has("ArrowLeft"))) steer += 1;
     if (this.drivingEnabled && (this.down.has("KeyD") || this.down.has("ArrowRight"))) steer -= 1;
-    const actions = {
+    const actions: FrameActions = {
       reset: this.resetQueued,
       cycleCamera: this.cameraQueued,
       toggleGarage: this.garageQueued,
       cycleErs: this.ersQueued,
       toggleHeadlights: this.headlightsQueued,
+      cycleMfd: this.mfdQueued,
+      pause: this.pauseQueued,
+      mfdAdjust: this.mfdAdjustQueued,
+    };
+    const drive: DriveInput = {
+      throttle,
+      brake,
+      steer: clamp(steer, -1, 1),
+      handbrake: this.drivingEnabled && this.down.has("Space"),
+      shiftUp: this.shiftUpQueued,
+      shiftDown: this.shiftDownQueued,
     };
     this.resetQueued = false;
     this.cameraQueued = false;
     this.garageQueued = false;
     this.ersQueued = false;
     this.headlightsQueued = false;
-    return {
-      drive: {
-        throttle,
-        brake,
-        steer: clamp(steer, -1, 1),
-        handbrake: this.drivingEnabled && this.down.has("Space"),
-      },
-      actions,
-    };
+    this.mfdQueued = false;
+    this.pauseQueued = false;
+    this.shiftUpQueued = false;
+    this.shiftDownQueued = false;
+    this.mfdAdjustQueued = 0;
+    return { drive, actions };
   }
 }

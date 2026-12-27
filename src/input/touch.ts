@@ -45,10 +45,18 @@ export class TouchControls {
       knob.style.transform = `translate(${-this.steer * 36}px, 0)`;
     };
 
+    const capturePointer = (el: HTMLElement, pointerId: number) => {
+      try {
+        el.setPointerCapture(pointerId);
+      } catch {
+        /* Capture is optional; leave, cancel, and window pointerup still release. */
+      }
+    };
+
     steerPad.addEventListener("pointerdown", (event) => {
       event.preventDefault();
       this.steerPointer = event.pointerId;
-      steerPad.setPointerCapture(event.pointerId);
+      capturePointer(steerPad, event.pointerId);
       setSteerFromEvent(event);
     });
     steerPad.addEventListener("pointermove", (event) => {
@@ -63,17 +71,34 @@ export class TouchControls {
     };
     steerPad.addEventListener("pointerup", endSteer);
     steerPad.addEventListener("pointercancel", endSteer);
+    steerPad.addEventListener("pointerleave", endSteer);
+    steerPad.addEventListener("lostpointercapture", endSteer);
+    window.addEventListener("pointerup", endSteer);
+    window.addEventListener("pointercancel", endSteer);
 
     const hold = (selector: string, on: () => void, off: () => void) => {
       const el = this.root.querySelector<HTMLElement>(selector);
       if (!el) return;
+      let activePointerId: number | null = null;
+      const release = (event?: PointerEvent) => {
+        if (activePointerId == null) return;
+        if (event && event.pointerId !== activePointerId) return;
+        activePointerId = null;
+        off();
+      };
       el.addEventListener("pointerdown", (event) => {
         event.preventDefault();
-        el.setPointerCapture(event.pointerId);
+        activePointerId = event.pointerId;
+        capturePointer(el, event.pointerId);
         on();
       });
-      el.addEventListener("pointerup", off);
-      el.addEventListener("pointercancel", off);
+      el.addEventListener("pointerup", release);
+      el.addEventListener("pointercancel", release);
+      el.addEventListener("pointerleave", release);
+      el.addEventListener("lostpointercapture", release);
+      window.addEventListener("pointerup", release);
+      window.addEventListener("pointercancel", release);
+      window.addEventListener("blur", () => release());
     };
 
     hold("[data-act=throttle]", () => {

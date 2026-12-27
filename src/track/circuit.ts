@@ -1,6 +1,7 @@
 import { leftNormal, length, normalize, sub, type Vec2 } from "../core/math";
 import { buildSamples, computeBounds, sectorCheckpoints, startPoseFromSamples } from "./geometry";
 import type { TrackLayout } from "./types";
+import { stationIndex } from "./query";
 
 /**
  * Original synthetic closed circuit for the Phase 1 prototype.
@@ -125,6 +126,23 @@ export function poseAtStation(
   sM: number,
   lateralM = 0,
 ): { position: Vec2; headingRad: number; elevationM: number } {
+  if (track.closed === false) {
+    const s = Math.min(track.lengthM, Math.max(0, sM));
+    const i = Math.min(track.samples.length - 2, stationIndex(track, s));
+    const a = track.samples[i];
+    const b = track.samples[i + 1];
+    const t = Math.min(1, Math.max(0, (s - a.s) / Math.max(1e-9, b.s - a.s)));
+    const tangent = normalize(sub(b.position, a.position));
+    const normal = leftNormal(tangent);
+    return {
+      position: {
+        x: a.position.x + (b.position.x - a.position.x) * t + normal.x * lateralM,
+        y: a.position.y + (b.position.y - a.position.y) * t + normal.y * lateralM,
+      },
+      headingRad: Math.atan2(tangent.y, tangent.x),
+      elevationM: a.elevationM + (b.elevationM - a.elevationM) * t,
+    };
+  }
   const s = ((sM % track.lengthM) + track.lengthM) % track.lengthM;
   const samples = track.samples;
   let i = 0;

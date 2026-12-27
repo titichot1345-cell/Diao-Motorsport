@@ -9,21 +9,21 @@ export interface CenterlinePoint {
   elevationM: number;
 }
 
-export function buildSamples(points: CenterlinePoint[]): { samples: TrackSample[]; lengthM: number } {
+export function buildSamples(points: CenterlinePoint[], closed = true): { samples: TrackSample[]; lengthM: number } {
   const n = points.length;
   const samples: TrackSample[] = [];
   let s = 0;
   for (let i = 0; i < n; i += 1) {
-    const prev = points[(i - 1 + n) % n];
+    const prev = closed ? points[(i - 1 + n) % n] : points[Math.max(0, i - 1)];
     const curr = points[i];
-    const next = points[(i + 1) % n];
+    const next = closed ? points[(i + 1) % n] : points[Math.min(n - 1, i + 1)];
     const tangent = normalize(sub(next, prev));
     const normal = leftNormal(tangent);
     const d1 = normalize(sub(curr, prev));
     const d2 = normalize(sub(next, curr));
     const cross = d1.x * d2.y - d1.y * d2.x;
     const ds = Math.max(1e-6, length(sub(next, prev)) * 0.5);
-    const curvature = Math.atan2(cross, d1.x * d2.x + d1.y * d2.y) / ds;
+    const curvature = !closed && (i === 0 || i === n - 1) ? 0 : Math.atan2(cross, d1.x * d2.x + d1.y * d2.y) / ds;
     samples.push({
       s,
       position: { x: curr.x, y: curr.y },
@@ -33,7 +33,7 @@ export function buildSamples(points: CenterlinePoint[]): { samples: TrackSample[
       kerb: Math.abs(curvature) >= KERB_CURVATURE,
       elevationM: curr.elevationM,
     });
-    s += length(sub(next, curr));
+    if (closed || i < n - 1) s += length(sub(next, curr));
   }
   return { samples, lengthM: s };
 }

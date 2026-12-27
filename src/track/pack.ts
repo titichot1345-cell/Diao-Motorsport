@@ -106,12 +106,13 @@ export function loadPackTrack(
   display?: { id?: string; name?: string; country?: string },
 ): TrackLayout {
   const points = file.centerline.map((point) => glbToDiao(point));
-  if (points.length >= 2) {
+  const open = file.closed === false;
+  if (!open && points.length >= 2) {
     const first = points[0];
     const last = points[points.length - 1];
     if (Math.hypot(first.x - last.x, first.y - last.y) < 0.05) points.pop();
   }
-  const { samples, lengthM } = buildSamples(points);
+  const { samples, lengthM } = buildSamples(points, !open);
   let widthSum = 0;
   let maxWidth = 0;
   for (let i = 0; i < samples.length; i += 1) {
@@ -126,6 +127,7 @@ export function loadPackTrack(
       halfWidthM: width * 0.5,
       bankSlope: bank,
       elevationM: points[Math.min(i, points.length - 1)]?.elevationM ?? samples[i].elevationM,
+    ...(open ? { kerb: false } : {}),
     };
     widthSum += width;
     maxWidth = Math.max(maxWidth, width);
@@ -135,7 +137,7 @@ export function loadPackTrack(
   const kerbWidthM = 1.15;
   const runoffWidthM = 8.5;
   const meta = file.metadata;
-  return {
+  const layout: TrackLayout = {
     id: display?.id ?? meta.slug,
     name: display?.name ?? meta.slug,
     country: display?.country ?? "Unknown",
@@ -145,7 +147,7 @@ export function loadPackTrack(
       "Estimated GIS centreline scaled to the published lap length. Banking, pit lane, and sectors are illustrative, not surveyed.",
     source: meta.centerline_source,
     license: "ODbL 1.0 / MIT / LGPL-3.0",
-    attribution: meta.attribution,
+    attribution: meta.attribution ?? "Original procedural rally stage; event itinerary reference only",
     officialLengthM: meta.reference_length_m,
     generatedLengthM: meta.mesh_centerline_length_3d_m,
     lengthM,
@@ -171,6 +173,20 @@ export function loadPackTrack(
     closed: file.closed !== false,
     layoutType: (file.metadata as { layout_type?: string }).layout_type ?? "circuit",
   };
+  if (open) {
+    const surface = (meta as { surface?: string }).surface;
+    layout.defaultSurface = surface === "asphalt" ? "asphalt" : surface === "snow" ? "snow" : surface === "dirt" ? "dirt" : "gravel";
+    layout.provenance = "synthetic-estimated";
+    layout.accuracyNote = "Original procedural rally stage based on the published stage length; not actual GPS or a surveyed road.";
+    layout.license = "Original procedural geometry; itinerary references";
+    layout.checkpoints = [
+      checkpointAt(samples, 0, 0, "Start"),
+      checkpointAt(samples, lengthM / 3, 1, "Sector 2"),
+      checkpointAt(samples, (2 * lengthM) / 3, 2, "Sector 3"),
+      checkpointAt(samples, lengthM, 3, "Finish"),
+    ];
+  }
+  return layout;
 }
 
 function checkpointAt(samples: TrackSample[], s: number, id: number, name: string) {

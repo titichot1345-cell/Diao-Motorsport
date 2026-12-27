@@ -20,7 +20,7 @@ function ribbon(
   const indices: number[] = [];
 
   for (let i = 0; i <= n; i += 1) {
-    const sample = samples[i % n];
+    const sample = samples[track.closed === false ? Math.min(i, n - 1) : i % n];
     const y = sample.elevationM + yOffset;
     const inner = toWorld(
       sample.position.x + sample.normal.x * innerLat,
@@ -64,6 +64,7 @@ function kerbMeshes(track: TrackLayout): THREE.Group {
   for (let i = 0; i < n; i += 1) {
     const sample = track.samples[i];
     if (!sample.kerb) continue;
+    if (track.closed === false && i === n - 1) continue;
     const next = track.samples[(i + 1) % n];
     const side = sample.curvature >= 0 ? 1 : -1;
     const inner = track.roadHalfWidthM;
@@ -97,7 +98,7 @@ function armco(track: TrackLayout, side: 1 | -1): THREE.Group {
   const positions: number[] = [];
   const indices: number[] = [];
   for (let i = 0; i <= n; i += 1) {
-    const sample = samples[i % n];
+    const sample = samples[track.closed === false ? Math.min(i, n - 1) : i % n];
     const base = toWorld(
       sample.position.x + sample.normal.x * lat,
       sample.position.y + sample.normal.y * lat,
@@ -183,7 +184,7 @@ export function buildTrackMeshes(track: TrackLayout): THREE.Group {
   group.add(armco(track, 1));
   group.add(armco(track, -1));
   group.add(startLine(track));
-  group.add(pitLaneMesh(track));
+  if (track.closed !== false) group.add(pitLaneMesh(track));
   return group;
 }
 

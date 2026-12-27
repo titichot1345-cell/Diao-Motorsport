@@ -1,5 +1,6 @@
 import { dot, sub } from "../core/math";
 import type { TrackLayout } from "../track/types";
+import { queryTrack } from "../track/query";
 
 export interface RaceState {
   lap: number;
@@ -46,6 +47,27 @@ export function updateRace(
   dtS: number,
 ): RaceState {
   if (!race.running) return race;
+  if (track.closed === false) {
+    const next: RaceState = { ...race, currentLapTimeS: race.currentLapTimeS + dtS };
+    const current = queryTrack(track, currPos);
+    if (Math.abs(current.lateralM) > track.barrierOffsetM) return next;
+    for (const gate of track.checkpoints) {
+      if (gate.id <= 0 || gate.id !== next.nextCheckpoint) continue;
+      const reached = gate.id === 3 ? current.s >= track.lengthM - 1 : current.s >= gate.s;
+      if (!reached) break;
+      if (gate.id === 3) {
+        next.lastLapTimeS = next.currentLapTimeS;
+        if (next.lapValid && (next.bestLapTimeS === null || next.currentLapTimeS < next.bestLapTimeS)) {
+          next.bestLapTimeS = next.currentLapTimeS;
+        }
+        next.finishedLaps = 1;
+        next.running = false;
+      } else {
+        next.nextCheckpoint = gate.id + 1;
+      }
+    }
+    return next;
+  }
   const next: RaceState = { ...race, currentLapTimeS: race.currentLapTimeS + dtS };
   const width = track.roadHalfWidthM + track.kerbWidthM + 2;
 

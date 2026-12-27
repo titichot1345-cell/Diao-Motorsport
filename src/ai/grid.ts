@@ -4,6 +4,7 @@
 
 import type { TrackLayout } from "../track/types";
 import { queryTrack } from "../track/query";
+import { poseAtStation } from "../track/circuit";
 
 export interface GridPose {
   xM: number;
@@ -13,6 +14,12 @@ export interface GridPose {
 }
 
 export function gridPose(track: TrackLayout, slot: number): GridPose {
+  if (track.closed === false) {
+    // Open stages start just after the beginning of the road in a staggered file.
+    const sM = Math.min(track.lengthM * 0.1, 8 + slot * 8);
+    const pose = poseAtStation(track, sM, slot % 2 === 0 ? 0.6 : -0.6);
+    return { xM: pose.position.x, yM: pose.position.y, headingRad: pose.headingRad, sM };
+  }
   const row = Math.floor(slot / 2);
   const side = slot % 2 === 0 ? 1 : -1;
   const backM = 12 + row * 9;

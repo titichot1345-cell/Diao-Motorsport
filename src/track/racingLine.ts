@@ -28,6 +28,9 @@ export function generateRacingLine(track: TrackLayout): RacingLine {
   const cached = cache.get(track.id);
   if (cached) return cached;
   const n = track.samples.length;
+  const open = track.closed === false;
+  const prevIndex = (i: number) => open ? Math.max(0, i - 1) : (i - 1 + n) % n;
+  const nextIndex = (i: number) => open ? Math.min(n - 1, i + 1) : (i + 1) % n;
   const laterals = new Array<number>(n);
   for (let i = 0; i < n; i += 1) {
     const sample = track.samples[i];
@@ -40,9 +43,9 @@ export function generateRacingLine(track: TrackLayout): RacingLine {
   for (let pass = 0; pass < 8; pass += 1) {
     const next = laterals.slice();
     for (let i = 0; i < n; i += 1) {
-      const a = laterals[(i - 1 + n) % n];
+      const a = laterals[prevIndex(i)];
       const b = laterals[i];
-      const c = laterals[(i + 1) % n];
+      const c = laterals[nextIndex(i)];
       next[i] = a * 0.25 + b * 0.5 + c * 0.25;
     }
     for (let i = 0; i < n; i += 1) laterals[i] = next[i];
@@ -54,7 +57,8 @@ export function generateRacingLine(track: TrackLayout): RacingLine {
     return Math.min(92, Math.sqrt(22 / kappa));
   });
   for (let i = n - 1; i >= 0; i -= 1) {
-    const prev = (i - 1 + n) % n;
+    if (open && i === 0) continue;
+    const prev = prevIndex(i);
     const ds = Math.max(0.5, (track.samples[i].s - track.samples[prev].s + track.lengthM) % track.lengthM);
     const brakeLimit = Math.sqrt(speeds[i] * speeds[i] + 2 * 14 * ds);
     speeds[prev] = Math.min(speeds[prev], brakeLimit);
@@ -62,7 +66,7 @@ export function generateRacingLine(track: TrackLayout): RacingLine {
 
   const points: RacingLinePoint[] = track.samples.map((sample, i) => {
     const lat = laterals[i];
-    const nextSpeed = speeds[(i + 1) % n];
+    const nextSpeed = speeds[nextIndex(i)];
     const phase: RacingLinePhase = nextSpeed < speeds[i] - 0.6 ? "brake" : nextSpeed > speeds[i] + 0.4 ? "accel" : "coast";
     return {
       s: sample.s,

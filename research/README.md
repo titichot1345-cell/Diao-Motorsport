@@ -9,3 +9,5 @@
 5. ใช้ .venv/bin/python scripts/research.py เพื่อตรวจและสรุปจำนวน ใช้ Scrapling กับข้อมูลที่ได้รับอนุญาตเท่านั้น วิเคราะห์ออฟไลน์ด้วย scikit-learn แยกชุดสอบเทียบและชุดทดสอบ รายงานความคลาดเคลื่อนก่อนใช้ ห้ามนำผลไปสร้างเกมจนกว่าจะได้รับคำสั่ง
 
 แค็ตตาล็อก awesomedata ใน .tools/references เป็นดัชนีค้นหาแหล่งข้อมูล ต้องตรวจสิทธิ์รายชุด
+
+Slice ปัจจุบัน (ตัวตนผัง BURIRAM + รถ Tatuus T-421) อยู่ที่ slice-track-vehicle.md ค่าใน records.json สถานะ pending การส่งออกเครื่องอ่านได้ที่ data/identity.json ไม่มีเรขาคณิตสำรวจและห้ามติดป้าย accurate

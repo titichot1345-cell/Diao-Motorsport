@@ -6,12 +6,12 @@
   "scripts": {
     "build": "node scripts/check-static-app.mjs",
     "start": "python3 -m http.server 4173 --bind 127.0.0.1",
-    "test": ".venv/bin/python -m unittest discover -s tests -v",
+    "test": ".venv/bin/python -m unittest discover -s tests -v && .venv/bin/python -m unittest discover -s tests/toolchain -v",
     "test:skills": ".venv/bin/python scripts/check_skill_discovery.py",
     "test:browser": "node scripts/browser-smoke.mjs",
-    "test:physics": "node --test tests/physics/*.test.js",
-    "test:ui": "node tests/ui/page-smoke.mjs",
-    "test:all": "npm test && npm run test:skills && npm run test:browser",
+    "test:physics": "node scripts/run-node-slice-tests.mjs tests/physics",
+    "test:ui": "node scripts/run-node-slice-tests.mjs tests/ui && node tests/ui/page-smoke.mjs",
+    "test:all": "npm test && npm run test:skills && npm run test:browser && npm run test:physics && npm run test:ui",
     "test:security": ".venv/bin/python scripts/audit_dependencies.py",
     "release:check": "npm run test:all && npm run test:security"
   }

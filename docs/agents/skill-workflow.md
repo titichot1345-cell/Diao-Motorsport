@@ -15,7 +15,7 @@
 ทุกครั้งเลือกเฉพาะ Skill ที่เกี่ยวข้อง ไม่เรียกทั้ง 43 ตัวพร้อมกัน; user-invoked skills remain manual where marked; activating an automated hook is not implied by installing a SKILL.md. No automatic PR/merge, external issue, cloud setup or subagent work without applicable authorization. `setup-matt-pocock-skills` formal interactive setup remains optional; this workspace has provisional local defaults rather than a confirmed remote tracker.
 
 ## Development gates
-- Gate 0: user authorizes implementation. Until then only docs, research, tools and synthetic tests.
+- Gate 0: satisfied on 2026-12-27 for the original minimal slice. Implementation of that slice may proceed. Release remains blocked.
 - Gate 1: acceptance criteria and source/license checks.
 - Gate 2: implementation and fresh functional tests.
 - Gate 3: performance, device, security and review evidence.

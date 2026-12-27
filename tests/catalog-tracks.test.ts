@@ -11,8 +11,8 @@ import { isInsideBarrier, queryTrack } from "../src/track/query";
 describe("multi-track catalog", () => {
   it("lists the original circuits plus all 27 Formula Circuits pack tracks", () => {
     expect(FORMULA_PACK_TRACK_IDS).toHaveLength(27);
-    expect(EXPANSION_PACK_TRACK_IDS).toHaveLength(99);
-    expect(TRACK_IDS).toHaveLength(134);
+    expect(EXPANSION_PACK_TRACK_IDS).toHaveLength(125);
+    expect(TRACK_IDS).toHaveLength(160);
     expect(TRACK_IDS).toContain("nurburgring-gp");
     expect(TRACK_IDS).toContain("nordschleife");
     expect(TRACK_IDS).toContain("albert-park");

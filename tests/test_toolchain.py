@@ -40,7 +40,21 @@ class SkillsTest(unittest.TestCase):
     def test_documents_and_scope(self):
         for p in ['AGENTS.md','GLOSSARY.md','docs/agents/skill-workflow.md','docs/agents/development-standards.md','docs/agents/issue-tracker.md','docs/agents/triage-labels.md','docs/agents/domain.md']:
             self.assertTrue((ROOT/p).is_file(), p)
-        self.assertIn('Do not create or change playable game code', (ROOT/'AGENTS.md').read_text())
+        agents = (ROOT / 'AGENTS.md').read_text()
+        self.assertIn('No release is authorized now', agents)
+        phase0_gate = 'Do not create or change playable game code'
+        slice_auth = (
+            'implementation of an original minimal vertical slice is authorized as of 2026-12-27'
+        )
+        release_blocked = (
+            'Release, publishing, deployment and merging remain forbidden'
+        )
+        if slice_auth in agents:
+            self.assertIn(release_blocked, agents)
+        elif phase0_gate in agents:
+            pass
+        else:
+            self.fail(f'AGENTS.md must contain either {phase0_gate!r} or {slice_auth!r}')
 
 class ToolchainTest(unittest.TestCase):
     def test_python_dependency_compatibility(self):
@@ -64,5 +78,12 @@ class ToolchainTest(unittest.TestCase):
     def test_public_dataset_catalog(self):
         p=ROOT/'.tools/references/awesomedata/awesome-public-datasets/README.rst'
         self.assertIn('OpenStreetMap',p.read_text())
+
+    def test_tools_lock_excludes_quarantined_spannercg(self):
+        manifest=json.loads((ROOT/'.tools/package.json').read_text())
+        lock=json.loads((ROOT/'.tools/package-lock.json').read_text())
+        self.assertNotIn('@google-cloud/spannercg', manifest.get('dependencies', {}))
+        self.assertNotIn('@google-cloud/spannercg', lock['packages'].get('', {}).get('dependencies', {}))
+        self.assertFalse(any('spanner' in key for key in lock['packages']))
 
 if __name__=='__main__': unittest.main()

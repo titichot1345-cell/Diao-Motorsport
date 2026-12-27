@@ -6,14 +6,19 @@ import lagunaSeca from "../data/tracks/laguna-seca.json";
 import leMans from "../data/tracks/le-mans.json";
 import portimao from "../data/tracks/portimao.json";
 import spa from "../data/tracks/spa.json";
-import nurburgringGp from "../data/tracks/nurburgring-gp.pack.json";
-import nordschleife from "../data/tracks/nordschleife.pack.json";
 import { buildSamples, computeBounds, sectorCheckpoints, startPoseFromSamples } from "./geometry";
-import { loadPackTrack, type PackTrackFile } from "./pack";
+import {
+  FORMULA_PACK_TRACKS,
+  getFormulaPackTrack,
+  loadPackJson,
+  loadPackTrack,
+} from "./pack";
 import type { TrackLayout, TrackProvenance } from "./types";
 import { wecToDiaoSi } from "./wecCoords";
 
-export const TRACK_IDS = [
+export { preloadPackTrack, preloadAllPackTracks } from "./pack";
+
+const BASE_TRACK_IDS = [
   "clayridge",
   "laguna-seca",
   "spa",
@@ -22,9 +27,11 @@ export const TRACK_IDS = [
   "portimao",
   "catalunya",
   "buriram",
-  "nurburgring-gp",
-  "nordschleife",
 ] as const;
+
+export const FORMULA_PACK_TRACK_IDS = FORMULA_PACK_TRACKS.map((track) => track.id);
+
+export const TRACK_IDS = [...BASE_TRACK_IDS, ...FORMULA_PACK_TRACK_IDS] as const;
 
 export type TrackId = (typeof TRACK_IDS)[number];
 
@@ -66,7 +73,7 @@ export interface TrackSummary {
   attribution: string;
 }
 
-const CATALOG_FILES: Record<TrackId, CatalogTrackFile> = {
+const CATALOG_FILES: Record<string, CatalogTrackFile> = {
   clayridge: clayridge as CatalogTrackFile,
   "laguna-seca": lagunaSeca as CatalogTrackFile,
   spa: spa as CatalogTrackFile,
@@ -75,50 +82,6 @@ const CATALOG_FILES: Record<TrackId, CatalogTrackFile> = {
   portimao: portimao as CatalogTrackFile,
   catalunya: catalunya as CatalogTrackFile,
   buriram: buriram as CatalogTrackFile,
-  "nurburgring-gp": {
-    id: "nurburgring-gp",
-    name: "Nürburgring GP",
-    country: "Germany",
-    description: "Estimated Nürburgring GP pack layout",
-    source: "Bacinger / OpenTrackData / TUMFTM pack",
-    license: "ODbL 1.0 / MIT / LGPL-3.0",
-    attribution:
-      "© OpenStreetMap contributors (ODbL 1.0); OpenTrackData; AWS Terrain Tiles; Bacinger f1-circuits (MIT); TUMFTM (LGPL-3.0 when used)",
-    accuracy: "Estimated GIS pack, not a survey",
-    officialLength: 5148,
-    generatedLength: 5148,
-    width: 12,
-    widthStatus: "Variable pack width",
-    direction: "cw",
-    startStatus: "approximate",
-    geometryStatus: "pack",
-    elevationStatus: "DEM estimated",
-    bankingStatus: "illustrative",
-    pitLaneStatus: "illustrative",
-    points: [],
-  },
-  nordschleife: {
-    id: "nordschleife",
-    name: "Nürburgring Nordschleife",
-    country: "Germany",
-    description: "Estimated Nordschleife pack layout",
-    source: "OpenTrackData OSM lap profile",
-    license: "ODbL 1.0 / MIT / LGPL-3.0",
-    attribution:
-      "© OpenStreetMap contributors (ODbL 1.0); OpenTrackData; AWS Terrain Tiles; Bacinger f1-circuits (MIT); TUMFTM (LGPL-3.0 when used)",
-    accuracy: "Estimated GIS pack, not a survey",
-    officialLength: 20832,
-    generatedLength: 20832,
-    width: 8.5,
-    widthStatus: "Variable pack width",
-    direction: "cw",
-    startStatus: "approximate",
-    geometryStatus: "pack",
-    elevationStatus: "DEM estimated",
-    bankingStatus: "illustrative Karussell",
-    pitLaneStatus: "illustrative staging",
-    points: [],
-  },
 };
 
 const KERB_WIDTH_M = 1.25;
@@ -136,7 +99,7 @@ function provenanceFor(file: CatalogTrackFile): TrackProvenance {
 }
 
 export function isPackVisualTrack(id: string): boolean {
-  return id === "nurburgring-gp" || id === "nordschleife";
+  return Boolean(getFormulaPackTrack(id));
 }
 
 function isWecPortedTrack(id: string): boolean {
@@ -149,7 +112,6 @@ function centerlineFromFile(file: CatalogTrackFile) {
     if (!isWecPortedTrack(file.id)) {
       return { x: point[0], y: point[1], elevationM };
     }
-    // Catalog arrays are [wec_x, wec_z, elevation_m] for WEC-ported circuits.
     const converted = wecToDiaoSi(point[0], point[1]);
     return { x: converted.xM, y: converted.yM, elevationM };
   });
@@ -162,24 +124,42 @@ function centerlineFromFile(file: CatalogTrackFile) {
   return points;
 }
 
+function packSummary(id: string): CatalogTrackFile {
+  const meta = getFormulaPackTrack(id);
+  if (!meta) throw new Error(`Unknown pack track ${id}`);
+  return {
+    id: meta.id,
+    name: meta.name,
+    country: meta.country,
+    description: `Estimated ${meta.status} pack layout`,
+    source: meta.centerlineSource,
+    license: "ODbL 1.0 / MIT / LGPL-3.0",
+    attribution: meta.attribution,
+    accuracy: "Estimated GIS pack, not a survey",
+    officialLength: meta.referenceLengthM,
+    generatedLength: meta.generatedLengthM,
+    width: (meta.widthMinM + meta.widthMaxM) / 2,
+    widthStatus: meta.widthSource,
+    direction: "cw",
+    startStatus: "approximate",
+    geometryStatus: "pack",
+    elevationStatus: meta.elevationSource,
+    bankingStatus: "illustrative",
+    pitLaneStatus: "illustrative",
+    points: [],
+  };
+}
+
 export function loadCatalogTrack(id: TrackId): TrackLayout {
   const cached = cache.get(id);
   if (cached) return cached;
-  if (id === "nurburgring-gp") {
-    const layout = loadPackTrack(
-      nurburgringGp as PackTrackFile,
-      "models/tracks/T26_nurburgring-gp/nurburgring-gp.glb",
-      "models/tracks/T26_nurburgring-gp/nurburgring-gp_collision.glb",
-    );
-    cache.set(id, layout);
-    return layout;
-  }
-  if (id === "nordschleife") {
-    const layout = loadPackTrack(
-      nordschleife as PackTrackFile,
-      "models/tracks/T27_nordschleife/nordschleife.glb",
-      "models/tracks/T27_nordschleife/nordschleife_collision.glb",
-    );
+  const pack = getFormulaPackTrack(id);
+  if (pack) {
+    const layout = loadPackTrack(loadPackJson(pack), pack.visualGlb, pack.collisionGlb, {
+      id: pack.id,
+      name: pack.name,
+      country: pack.country,
+    });
     cache.set(id, layout);
     return layout;
   }
@@ -229,7 +209,8 @@ export function loadTrack(id: string = DEFAULT_TRACK_ID): TrackLayout {
 
 export function listTracks(): TrackSummary[] {
   return TRACK_IDS.map((id) => {
-    const file = CATALOG_FILES[id];
+    const pack = getFormulaPackTrack(id);
+    const file = pack ? packSummary(id) : CATALOG_FILES[id];
     return {
       id,
       name: file.name,
@@ -237,7 +218,7 @@ export function listTracks(): TrackSummary[] {
       lengthM: file.officialLength ?? file.generatedLength,
       officialLengthM: file.officialLength,
       widthM: file.width,
-      provenance: provenanceFor(file),
+      provenance: pack ? "estimated-osm-dem" : provenanceFor(file),
       accuracyNote: file.accuracy,
       geometryStatus: file.geometryStatus,
       license: file.license ?? "Unknown",
@@ -247,5 +228,5 @@ export function listTracks(): TrackSummary[] {
 }
 
 export function getCatalogFile(id: TrackId): CatalogTrackFile {
-  return CATALOG_FILES[id];
+  return getFormulaPackTrack(id) ? packSummary(id) : CATALOG_FILES[id];
 }

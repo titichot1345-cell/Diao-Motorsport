@@ -36,7 +36,7 @@ Desktop: WASD or arrows, Space handbrake, Q/Z or `[`/`]` shift, R reset, C camer
 
 - `src/core` — SI helpers and 120 Hz fixed timestep with bounded substeps
 - `src/input` — keyboard and touch
-- `src/data/tracks` — WEC catalog circuits, estimated Buriram, Nürburgring GP, Nordschleife
+- `src/data/tracks` — WEC catalog circuits, estimated Buriram, and all 27 Formula Circuits 2026 pack tracks
 - `src/data/cars` — 77 GLB roster across Formula, WEC, SuperGT, Rally, and Stock
 - `src/track` — metric centreline loader, surfaces, barriers, checkpoints, racing line
 - `src/physics` — 6DOF rigid-body solver, class presets, auto/manual gearbox, assists

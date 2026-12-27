@@ -1,10 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { FIXED_DT_S } from "../src/core/timestep";
 import { emptyDriveInput } from "../src/input/types";
 import { createVehicleState, integrateVehicle } from "../src/physics/vehicle";
 import { getVehiclePreset } from "../src/physics/params";
 import { generateRacingLine } from "../src/track/racingLine";
-import { loadTrack } from "../src/track/catalog";
+import { FORMULA_PACK_TRACK_IDS, loadTrack, preloadAllPackTracks } from "../src/track/catalog";
+
+beforeAll(async () => {
+  await preloadAllPackTracks();
+});
+import { generateRacingLine as generateLine } from "../src/track/racingLine";
 import { queryTrack } from "../src/track/query";
 import { assistsForDifficulty, PLAYER_DIFFICULTY_LEVELS } from "../src/physics/playerDifficulty";
 import { requestManualShift, gearLabel } from "../src/physics/gearbox";
@@ -60,6 +65,21 @@ describe("6DOF rigid body, assists, racing line, AI, and pack tracks", () => {
     expect(nord.visualGlbUrl).toMatch(/nordschleife\.glb/);
     expect(gp.attribution).toMatch(/OpenStreetMap/);
     expect(nord.attribution).toMatch(/TUMFTM|Bacinger|OpenTrackData/);
+  });
+
+  it("registers and loads all 27 Formula Circuits pack tracks with GLB urls and racing lines", () => {
+    expect(FORMULA_PACK_TRACK_IDS).toHaveLength(27);
+    for (const id of FORMULA_PACK_TRACK_IDS) {
+      const track = loadTrack(id);
+      expect(track.visualGlbUrl, id).toMatch(/models\/tracks\/T\d{2}_.+\.glb/);
+      expect(track.collisionGlbUrl, id).toMatch(/_collision\.glb$/);
+      expect(track.samples.length).toBeGreaterThan(80);
+      expect(track.checkpoints).toHaveLength(3);
+      const line = generateLine(track);
+      expect(line.points.length).toBe(track.samples.length);
+      const mid = queryTrack(track, track.samples[Math.floor(track.samples.length / 3)].position);
+      expect(mid.surface).toBe("asphalt");
+    }
   });
 
   it("scales AI skill from 60% to 120% and keeps class aero/mass distinct", () => {

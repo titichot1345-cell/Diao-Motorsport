@@ -1,4 +1,4 @@
-import { listTracks, loadTrack, type TrackId } from "../track/catalog";
+import { listTracks, loadTrack, preloadPackTrack, type TrackId } from "../track/catalog";
 import { listVehiclePresets, type SelectableCarId, type VehicleParams } from "../physics/params";
 import { samplePerformance } from "../physics/performance";
 import {
@@ -190,7 +190,7 @@ export class UiShell {
       el(
         "p",
         "footer-credit",
-        "Nürburgring pack: Bacinger MIT · OpenTrackData/OSM/Track Atlas ODbL 1.0 · TUMFTM LGPL-3.0",
+        "Formula Circuits 2026 pack: Bacinger MIT · OpenTrackData/OSM/Track Atlas ODbL 1.0 · TUMFTM LGPL-3.0",
       ),
     );
     return panel;
@@ -235,14 +235,18 @@ export class UiShell {
       const card = button(track.name, `track-chip ${track.id === this.selection.trackId ? "selected" : ""}`, () => {
         this.selection.trackId = track.id;
         this.handlers.onSelectionChange(this.selection);
-        this.render();
+        void preloadPackTrack(track.id).then(() => this.render());
       });
       tracks.appendChild(card);
     }
     const mini = el("canvas", "garage-minimap");
     mini.width = 360;
     mini.height = 180;
-    drawTrackMinimap(mini, loadTrack(this.selection.trackId));
+    try {
+      drawTrackMinimap(mini, loadTrack(this.selection.trackId));
+    } catch {
+      void preloadPackTrack(this.selection.trackId).then(() => this.render());
+    }
     panel.append(head, filters, grid, previewWrap, specs, tracks, mini, button("ไปตั้งค่าการแข่ง", "dm-btn primary", this.handlers.onOpenSetup));
     queueMicrotask(() => {
       this.preview = new CarPreview(canvas);
@@ -260,6 +264,7 @@ export class UiShell {
     panel.append(
       this.selectField("Track", listTracks().map((t) => [t.id, t.name]), this.selection.trackId, (value) => {
         this.selection.trackId = value as TrackId;
+        void preloadPackTrack(this.selection.trackId);
       }),
       this.selectField("Car", listVehiclePresets().map((c) => [c.id, c.displayName]), this.selection.carId, (value) => {
         this.selection.carId = value as SelectableCarId;

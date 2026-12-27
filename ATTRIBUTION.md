@@ -27,9 +27,9 @@ These derived databases are offered under ODbL 1.0. Attribution is also stored o
 - **Chang International Circuit (Buriram)** — original estimated prototype geometry for Diao-Motorsport, scaled to the FIA published 4554 m lap. Not OSM-derived and not a survey.
 - **Diao Park** — Phase 1 synthetic prototype circuit, retained for unit tests.
 
-## Nürburgring GP and Nordschleife pack (T26 / T27)
+## Diao-Formula-Circuits-2026 pack (T01–T27)
 
-The attached Nürburgring pack layouts are estimated GIS models, not surveys.
+All 27 Formula Circuits pack layouts are estimated GIS models, not surveys. Complete catalog metadata is stored in `public/models/tracks/catalog.json` and `public/models/tracks/Circuit_Catalog.csv`.
 
 - Calendar / lap lengths: Nürburgring official standalone layouts, https://nuerburgring.de/info/nuerburgring/race-tracks?locale=en
 - Geographic centreline: Tomislav Bacinger, f1-circuits, https://github.com/bacinger/f1-circuits, MIT. Full notice: `docs/licenses/nurburgring/LICENSE_Bacinger.txt`
@@ -37,7 +37,7 @@ The attached Nürburgring pack layouts are estimated GIS models, not surveys.
 - Track Atlas, https://github.com/tobi/track-atlas ; OSM factual points under ODbL and software MIT
 - TUMFTM racetrack-database, https://github.com/TUMFTM/racetrack-database, LGPL-3.0. Notice: `docs/licenses/nurburgring/LICENSE_TUM_LGPL.txt`
 
-ODbL-derived `track.json` waypoint databases remain under ODbL 1.0. See `docs/licenses/nurburgring/Sources.md`.
+ODbL-derived `track.json` waypoint databases remain under ODbL 1.0. See `docs/licenses/formula-circuits-2026/Sources.md` and `docs/licenses/nurburgring/Sources.md`.
 
 ## Coordinate transform
 

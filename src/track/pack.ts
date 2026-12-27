@@ -1,9 +1,10 @@
 /**
- * Load attached Nürburgring pack tracks into the Diao planar SI frame.
+ * Load Diao-Formula-Circuits-2026 pack tracks into the Diao planar SI frame.
  * GLB: X-east, Y-up, Z-south. Diao: x = glb_x, y = -glb_z, elevation = glb_y.
  * Geometry is estimated / smoothed GIS, not a survey.
  */
 
+import formulaPack from "../data/tracks/formula-pack-catalog.json";
 import { buildSamples, computeBounds, startPoseFromSamples } from "./geometry";
 import type { TrackLayout, TrackSample } from "./types";
 
@@ -30,18 +31,73 @@ export interface PackTrackFile {
   pit_centerlines: number[][][];
 }
 
-export const PACK_TRACK_IDS = ["nurburgring-gp", "nordschleife"] as const;
+export interface FormulaPackTrackMeta {
+  packId: string;
+  id: string;
+  slug: string;
+  name: string;
+  country: string;
+  folder: string;
+  visualGlb: string;
+  collisionGlb: string;
+  jsonFile: string;
+  referenceLengthM: number;
+  generatedLengthM: number;
+  widthMinM: number;
+  widthMaxM: number;
+  attribution: string;
+  centerlineSource: string;
+  widthSource: string;
+  elevationSource: string;
+  status: string;
+}
+
+export const FORMULA_PACK_TRACKS: readonly FormulaPackTrackMeta[] = formulaPack.tracks as FormulaPackTrackMeta[];
+export const PACK_TRACK_IDS = FORMULA_PACK_TRACKS.map((track) => track.id);
 export type PackTrackId = (typeof PACK_TRACK_IDS)[number];
 
+const PACK_LOADERS = import.meta.glob("../data/tracks/pack/*.json", { import: "default" }) as Record<
+  string,
+  () => Promise<PackTrackFile>
+>;
+const PACK_JSON_CACHE = new Map<string, PackTrackFile>();
+
 export function isPackTrackId(id: string): id is PackTrackId {
-  return (PACK_TRACK_IDS as readonly string[]).includes(id);
+  return PACK_TRACK_IDS.includes(id);
+}
+
+export function getFormulaPackTrack(id: string): FormulaPackTrackMeta | undefined {
+  return FORMULA_PACK_TRACKS.find((track) => track.id === id);
 }
 
 function glbToDiao(point: number[]): { x: number; y: number; elevationM: number } {
   return { x: point[0], y: -point[2], elevationM: point[1] ?? 0 };
 }
 
-export function loadPackTrack(file: PackTrackFile, visualGlbUrl: string, collisionGlbUrl: string): TrackLayout {
+export function loadPackJson(meta: FormulaPackTrackMeta): PackTrackFile {
+  const cached = PACK_JSON_CACHE.get(meta.jsonFile);
+  if (!cached) throw new Error(`Pack track JSON ${meta.id} is not preloaded`);
+  return cached;
+}
+
+export async function preloadPackTrack(id: string): Promise<void> {
+  const meta = getFormulaPackTrack(id);
+  if (!meta || PACK_JSON_CACHE.has(meta.jsonFile)) return;
+  const key = Object.keys(PACK_LOADERS).find((path) => path.endsWith(`/${meta.jsonFile}`));
+  if (!key) throw new Error(`Missing pack track JSON for ${meta.id}`);
+  PACK_JSON_CACHE.set(meta.jsonFile, await PACK_LOADERS[key]());
+}
+
+export async function preloadAllPackTracks(): Promise<void> {
+  await Promise.all(FORMULA_PACK_TRACKS.map((track) => preloadPackTrack(track.id)));
+}
+
+export function loadPackTrack(
+  file: PackTrackFile,
+  visualGlbUrl: string,
+  collisionGlbUrl: string,
+  display?: { id?: string; name?: string; country?: string },
+): TrackLayout {
   const points = file.centerline.map((point) => glbToDiao(point));
   if (points.length >= 2) {
     const first = points[0];
@@ -49,10 +105,13 @@ export function loadPackTrack(file: PackTrackFile, visualGlbUrl: string, collisi
     if (Math.hypot(first.x - last.x, first.y - last.y) < 0.05) points.pop();
   }
   const { samples, lengthM } = buildSamples(points);
-  const widthCount = Math.min(file.width_m.length, samples.length);
   let widthSum = 0;
+  let maxWidth = 0;
   for (let i = 0; i < samples.length; i += 1) {
-    const src = Math.min(file.centerline.length - 1, Math.round((i / Math.max(1, samples.length - 1)) * (file.centerline.length - 1)));
+    const src = Math.min(
+      file.centerline.length - 1,
+      Math.round((i / Math.max(1, samples.length - 1)) * (file.centerline.length - 1)),
+    );
     const width = file.width_m[Math.min(src, file.width_m.length - 1)] ?? 10;
     const bank = file.bank_slope[Math.min(src, file.bank_slope.length - 1)] ?? 0;
     samples[i] = {
@@ -62,17 +121,17 @@ export function loadPackTrack(file: PackTrackFile, visualGlbUrl: string, collisi
       elevationM: points[Math.min(i, points.length - 1)]?.elevationM ?? samples[i].elevationM,
     };
     widthSum += width;
+    maxWidth = Math.max(maxWidth, width);
   }
-  const meanWidth = widthCount > 0 ? widthSum / samples.length : 10;
+  const meanWidth = samples.length > 0 ? widthSum / samples.length : 10;
   const roadHalfWidthM = meanWidth / 2;
   const kerbWidthM = 1.15;
   const runoffWidthM = 8.5;
   const meta = file.metadata;
-  const name = meta.slug === "nordschleife" ? "Nürburgring Nordschleife" : "Nürburgring GP";
   return {
-    id: meta.slug,
-    name,
-    country: "Germany",
+    id: display?.id ?? meta.slug,
+    name: display?.name ?? meta.slug,
+    country: display?.country ?? "Unknown",
     provenance: "estimated-osm-dem",
     accurate: false,
     accuracyNote:
@@ -88,7 +147,7 @@ export function loadPackTrack(file: PackTrackFile, visualGlbUrl: string, collisi
     roadHalfWidthM,
     kerbWidthM,
     runoffWidthM,
-    barrierOffsetM: roadHalfWidthM + kerbWidthM + runoffWidthM,
+    barrierOffsetM: Math.max(roadHalfWidthM, maxWidth / 2) + kerbWidthM + runoffWidthM,
     samples: samples as TrackSample[],
     checkpoints: [
       checkpointAt(samples, 0, 0, "Start / Finish"),

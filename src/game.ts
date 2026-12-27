@@ -44,7 +44,7 @@ import { AudioController } from "./audio/controller";
 import { ReplayRecorder, createPlaybackState, frameAtTime, replayDurationS, stepPlayback, type ReplayPlaybackState } from "./replay/recorder";
 import { downloadCsv, formatTelemetryCsv, type TelemetrySample } from "./replay/csv";
 import { RaceRenderer, type OpponentDraw } from "./render/scene";
-import { DEFAULT_TRACK_ID, loadTrack } from "./track/catalog";
+import { DEFAULT_TRACK_ID, loadTrack, preloadPackTrack } from "./track/catalog";
 import { queryPitLane, synthesizePitLane, PIT_SPEED_LIMIT_M_S, type PitLaneSpec } from "./track/pitLane";
 import { queryTrack } from "./track/query";
 import type { TrackLayout } from "./track/types";
@@ -148,16 +148,24 @@ export class Game {
     });
     this.hud.setVisible(false);
     this.shell = new UiShell(uiHost, this.selection, {
-      onQuickRace: () => this.startRace(this.selection),
+      onQuickRace: () => {
+        void this.startRace(this.selection);
+      },
       onOpenGarage: () => this.setScreen("garage"),
       onOpenSetup: () => this.setScreen("setup"),
       onOpenSettings: () => this.setScreen("settings"),
-      onStartRace: (selection) => this.startRace(selection),
+      onStartRace: (selection) => {
+        void this.startRace(selection);
+      },
       onResume: () => this.resumeRace(),
-      onRestart: () => this.startRace(this.selection),
+      onRestart: () => {
+        void this.startRace(this.selection);
+      },
       onQuitMenu: () => this.quitToMenu(),
       onBackGarage: () => this.setScreen("garage"),
-      onRaceAgain: () => this.startRace(this.selection),
+      onRaceAgain: () => {
+        void this.startRace(this.selection);
+      },
       onSelectionChange: (selection) => {
         this.selection = { ...selection, assists: { ...selection.assists } };
       },
@@ -345,7 +353,8 @@ export class Game {
     this.shell.setScreen(screen);
   }
 
-  private startRace(selection: SessionSelection): void {
+  private async startRace(selection: SessionSelection): Promise<void> {
+    await preloadPackTrack(selection.trackId);
     this.applySelection(selection);
     this.setScreen("race");
     this.paused = false;

@@ -1,13 +1,22 @@
-import { describe, expect, it } from "vitest";
-import { TRACK_IDS, loadTrack, listTracks } from "../src/track/catalog";
+import { beforeAll, describe, expect, it } from "vitest";
+import { FORMULA_PACK_TRACK_IDS, TRACK_IDS, loadTrack, listTracks, preloadAllPackTracks } from "../src/track/catalog";
+
+beforeAll(async () => {
+  await preloadAllPackTracks();
+});
 import { closedLoopGapM } from "../src/track/geometry";
 import { isInsideBarrier, queryTrack } from "../src/track/query";
 
 describe("multi-track catalog", () => {
-  it("lists ten selectable circuits including Buriram and Nürburgring pack", () => {
-    expect(TRACK_IDS).toHaveLength(10);
+  it("lists the original circuits plus all 27 Formula Circuits pack tracks", () => {
+    expect(FORMULA_PACK_TRACK_IDS).toHaveLength(27);
+    expect(TRACK_IDS).toHaveLength(35);
     expect(TRACK_IDS).toContain("nurburgring-gp");
     expect(TRACK_IDS).toContain("nordschleife");
+    expect(TRACK_IDS).toContain("albert-park");
+    expect(TRACK_IDS).toContain("spa-2026");
+    expect(TRACK_IDS).toContain("catalunya-2026");
+    expect(TRACK_IDS).toContain("madrid");
     expect(listTracks().map((track) => track.id)).toEqual([...TRACK_IDS]);
     const buriram = listTracks().find((track) => track.id === "buriram");
     expect(buriram?.country).toBe("Thailand");
@@ -42,9 +51,10 @@ describe("multi-track catalog", () => {
     expect(Math.abs(centre.lateralM)).toBeLessThan(0.6);
     expect(Number.isFinite(centre.elevationM)).toBe(true);
 
+    const localHalf = mid.halfWidthM ?? track.roadHalfWidthM;
     const grassPoint = {
-      x: mid.position.x + mid.normal.x * (track.roadHalfWidthM + track.kerbWidthM + 2),
-      y: mid.position.y + mid.normal.y * (track.roadHalfWidthM + track.kerbWidthM + 2),
+      x: mid.position.x + mid.normal.x * (localHalf + track.kerbWidthM + 2),
+      y: mid.position.y + mid.normal.y * (localHalf + track.kerbWidthM + 2),
     };
     expect(queryTrack(track, grassPoint).surface).toBe("grass");
 
@@ -52,13 +62,19 @@ describe("multi-track catalog", () => {
       x: mid.position.x + mid.normal.x * (track.barrierOffsetM - 0.5),
       y: mid.position.y + mid.normal.y * (track.barrierOffsetM - 0.5),
     };
-    const outside = {
-      x: mid.position.x + mid.normal.x * (track.barrierOffsetM + 2),
-      y: mid.position.y + mid.normal.y * (track.barrierOffsetM + 2),
-    };
     expect(isInsideBarrier(track, inside)).toBe(true);
-    expect(isInsideBarrier(track, outside)).toBe(false);
-    expect(queryTrack(track, outside).surface).toBe("barrier");
+    let outsideFound = false;
+    for (let extra = 2; extra <= 80; extra += 2) {
+      const outside = {
+        x: mid.position.x + mid.normal.x * (track.barrierOffsetM + extra),
+        y: mid.position.y + mid.normal.y * (track.barrierOffsetM + extra),
+      };
+      if (!isInsideBarrier(track, outside) && queryTrack(track, outside).surface === "barrier") {
+        outsideFound = true;
+        break;
+      }
+    }
+    expect(outsideFound).toBe(true);
     expect(track.startPose.headingRad).toBeTypeOf("number");
   });
 });

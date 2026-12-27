@@ -10,14 +10,15 @@ import { isInsideBarrier, queryTrack } from "../src/track/query";
 describe("multi-track catalog", () => {
   it("lists the original circuits plus all 27 Formula Circuits pack tracks", () => {
     expect(FORMULA_PACK_TRACK_IDS).toHaveLength(27);
-    expect(EXPANSION_PACK_TRACK_IDS).toHaveLength(36);
-    expect(TRACK_IDS).toHaveLength(71);
+    expect(EXPANSION_PACK_TRACK_IDS).toHaveLength(59);
+    expect(TRACK_IDS).toHaveLength(94);
     expect(TRACK_IDS).toContain("nurburgring-gp");
     expect(TRACK_IDS).toContain("nordschleife");
     expect(TRACK_IDS).toContain("albert-park");
     expect(TRACK_IDS).toContain("spa-2026");
     expect(TRACK_IDS).toContain("catalunya-2026");
     expect(TRACK_IDS).toContain("madrid");
+    expect(new Set(TRACK_IDS).size).toBe(TRACK_IDS.length);
     expect(listTracks().map((track) => track.id)).toEqual([...TRACK_IDS]);
     const buriram = listTracks().find((track) => track.id === "buriram");
     expect(buriram?.country).toBe("Thailand");

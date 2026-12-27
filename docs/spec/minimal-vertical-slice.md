@@ -34,7 +34,7 @@ Out of scope for this slice:
 - Playable race logic, AI, audio, multiplayer, or a full vehicle solver.
 - Locking Three.js, WebGL2 art direction, Vite, or Rapier.
 - Copying proprietary game code, assets, tracks, UI, or audio.
-- Release, publishing, deployment, merge, or calling the security gate passed.
+- Release, publishing, deployment, or merge.
 - Inventing survey geometry or labeling incomplete geometry accurate.
 
 ## Host page
@@ -85,7 +85,7 @@ Rules:
 This architecture slice is done when:
 
 - this spec, the team contract, and the ADRs below exist
-- `README.md` states that minimal-slice development has started and that release is still blocked by the security gate
+- `README.md` states that minimal-slice development has started and that release remains blocked
 - `AGENTS.md` records that original minimal-slice implementation is authorized and that release remains blocked
 
 Later implementation slices must still meet their own tests. This spec does not claim those tests exist yet.

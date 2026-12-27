@@ -4,7 +4,7 @@ These contracts keep independent slices compatible. Stay inside the owning paths
 
 Base branch for this work: `phase-0/preparation`. `main` currently holds only a README.
 
-Release, publishing, deployment, merging, and calling the security gate passed remain forbidden. `docs/agents/security-status.md` currently says security review is blocked.
+Release, publishing, deployment and merging remain forbidden. See `docs/agents/security-status.md` for the current dependency-audit result.
 
 ## Ownership
 

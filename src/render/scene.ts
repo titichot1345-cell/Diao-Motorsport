@@ -4,12 +4,20 @@ import type { VehicleState } from "../physics/types";
 import type { CarId } from "../ui/vehicles/types";
 import { createCarView, disposeCarView, syncCarView, type CarView } from "./car";
 import { CameraRig } from "./cameras";
-import { palette } from "./materials";
+import { lightingAtHour } from "./lighting";
+import { RainField } from "./rain";
 import { buildScenery } from "./scenery";
 import { buildTrackMeshes } from "./trackMesh";
 import { disposeObject3D } from "./dispose";
 import type { CameraMode } from "../ui/hud";
 import { elevationAt } from "../track/query";
+
+export interface SceneDrawOptions {
+  headlightsOn: boolean;
+  rainLightOn: boolean;
+  timeOfDayH: number;
+  rainIntensity01: number;
+}
 
 export class RaceRenderer {
   readonly renderer: THREE.WebGLRenderer;
@@ -21,6 +29,10 @@ export class RaceRenderer {
   private sceneryRoot: THREE.Group | null = null;
   private readonly canvas: HTMLCanvasElement;
   private readonly sun: THREE.DirectionalLight;
+  private readonly hemi: THREE.HemisphereLight;
+  private readonly ambient: THREE.AmbientLight;
+  private readonly rain: RainField;
+  private fogSpanM = 280;
 
   constructor(canvas: HTMLCanvasElement, track: TrackLayout, visualId: CarId) {
     this.canvas = canvas;
@@ -37,10 +49,11 @@ export class RaceRenderer {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
 
-    this.scene.background = new THREE.Color(palette.sky);
-    this.scene.fog = new THREE.Fog(palette.fog, 80, 280);
+    this.scene.background = new THREE.Color(0xf0c9a0);
+    this.scene.fog = new THREE.Fog(0xe8b888, 80, 280);
 
-    const hemi = new THREE.HemisphereLight(0xffe2c4, 0x6d7d4a, 0.85);
+    this.hemi = new THREE.HemisphereLight(0xffe2c4, 0x6d7d4a, 0.85);
+    this.ambient = new THREE.AmbientLight(0xffe6cc, 0.18);
     this.sun = new THREE.DirectionalLight(0xffd2a1, 1.35);
     this.sun.position.set(60, 90, 30);
     this.sun.castShadow = true;
@@ -51,9 +64,11 @@ export class RaceRenderer {
     this.sun.shadow.camera.right = 80;
     this.sun.shadow.camera.top = 80;
     this.sun.shadow.camera.bottom = -80;
-    this.scene.add(hemi, this.sun, this.sun.target);
+    this.scene.add(this.hemi, this.ambient, this.sun, this.sun.target);
     this.car = createCarView(visualId);
     this.scene.add(this.car.rig.root);
+    this.rain = new RainField();
+    this.scene.add(this.rain.points);
 
     this.cameras = new CameraRig(1);
     this.mountTrack(track);
@@ -89,14 +104,49 @@ export class RaceRenderer {
     this.cameras.resize(width / Math.max(1, height));
   };
 
-  draw(state: VehicleState, dtS: number, braking = false): void {
+  draw(state: VehicleState, dtS: number, braking = false, options?: SceneDrawOptions): void {
     const elevationM = elevationAt(this.track, { x: state.xM, y: state.yM });
-    syncCarView(this.car, state, dtS, elevationM, braking);
+    const lights = options ?? {
+      headlightsOn: false,
+      rainLightOn: false,
+      timeOfDayH: 13,
+      rainIntensity01: 0,
+    };
+    syncCarView(this.car, state, dtS, elevationM, braking, {
+      headlightsOn: lights.headlightsOn,
+      rainLightOn: lights.rainLightOn,
+    });
     this.cameras.update(state, dtS, elevationM);
-    this.sun.position.set(state.xM + 40, elevationM + 80, -state.yM + 20);
+    this.applyLighting(state, elevationM, lights);
+    this.rain.update(dtS, state.xM, elevationM, -state.yM, lights.rainIntensity01);
+    this.renderer.render(this.scene, this.cameras.camera);
+  }
+
+  private applyLighting(state: VehicleState, elevationM: number, options: SceneDrawOptions): void {
+    const light = lightingAtHour(options.timeOfDayH, options.rainIntensity01, this.fogSpanM);
+    const sky = new THREE.Color(light.sky.r, light.sky.g, light.sky.b);
+    const fogColor = new THREE.Color(light.fog.r, light.fog.g, light.fog.b);
+    this.scene.background = sky;
+    const fog = this.scene.fog as THREE.Fog;
+    fog.color.copy(fogColor);
+    fog.near = light.fogNearM;
+    fog.far = light.fogFarM;
+    this.hemi.color.setRGB(light.hemiSky.r, light.hemiSky.g, light.hemiSky.b);
+    this.hemi.groundColor.setRGB(light.hemiGround.r, light.hemiGround.g, light.hemiGround.b);
+    this.hemi.intensity = light.hemiIntensity;
+    this.ambient.intensity = light.ambientIntensity;
+    this.sun.color.setRGB(light.sunColor.r, light.sunColor.g, light.sunColor.b);
+    this.sun.intensity = light.sunIntensity;
+    this.renderer.toneMappingExposure = light.exposure;
+
+    const radius = 90;
+    const elev = Math.max(-0.15, light.sunElevationRad);
+    const sx = Math.cos(light.sunAzimuthRad) * Math.cos(elev) * radius;
+    const sy = Math.sin(elev) * radius + 18;
+    const sz = Math.sin(light.sunAzimuthRad) * Math.cos(elev) * radius;
+    this.sun.position.set(state.xM + sx, elevationM + sy, -state.yM + sz);
     this.sun.target.position.set(state.xM, elevationM, -state.yM);
     this.sun.target.updateMatrixWorld();
-    this.renderer.render(this.scene, this.cameras.camera);
   }
 
   private mountTrack(track: TrackLayout): void {
@@ -113,9 +163,7 @@ export class RaceRenderer {
     this.scene.add(this.trackRoot, this.sceneryRoot);
 
     const span = Math.hypot(track.bounds.maxX - track.bounds.minX, track.bounds.maxY - track.bounds.minY);
-    const fog = this.scene.fog as THREE.Fog;
-    fog.near = Math.max(90, span * 0.12);
-    fog.far = Math.max(320, span * 1.15);
+    this.fogSpanM = Math.max(320, span * 1.15);
     this.cameras?.setFar(Math.max(2400, span * 2.4));
   }
 }

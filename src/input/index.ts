@@ -13,6 +13,8 @@ export class InputManager {
   queuedReset = false;
   queuedCamera = false;
   queuedGarage = false;
+  queuedErs = false;
+  queuedHeadlights = false;
 
   constructor(touchHost: HTMLElement) {
     this.keyboard = new KeyboardInput();
@@ -34,6 +36,14 @@ export class InputManager {
     this.queuedGarage = true;
   }
 
+  requestErs(): void {
+    this.queuedErs = true;
+  }
+
+  requestHeadlights(): void {
+    this.queuedHeadlights = true;
+  }
+
   setDrivingEnabled(enabled: boolean): void {
     this.keyboard.drivingEnabled = enabled;
   }
@@ -51,10 +61,14 @@ export class InputManager {
       reset: key.actions.reset || Boolean(touch?.actions.reset) || this.queuedReset,
       cycleCamera: key.actions.cycleCamera || Boolean(touch?.actions.cycleCamera) || this.queuedCamera,
       toggleGarage: key.actions.toggleGarage || Boolean(touch?.actions.toggleGarage) || this.queuedGarage,
+      cycleErs: key.actions.cycleErs || Boolean(touch?.actions.cycleErs) || this.queuedErs,
+      toggleHeadlights: key.actions.toggleHeadlights || Boolean(touch?.actions.toggleHeadlights) || this.queuedHeadlights,
     };
     this.queuedReset = false;
     this.queuedCamera = false;
     this.queuedGarage = false;
+    this.queuedErs = false;
+    this.queuedHeadlights = false;
     return { drive, actions };
   }
 }

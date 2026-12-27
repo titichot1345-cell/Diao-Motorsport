@@ -174,6 +174,7 @@ export interface VehicleRigHandles {
   applyPhysicsPose(pose: VehiclePoseInput): void;
   updateWheels(input: WheelUpdateInput): void;
   setBrakeIntensity(intensity: number): void;
+  setHeadlightIntensity(intensity: number): void;
   swapWithGltfModel(gltfScene: THREE.Object3D): boolean;
   dispose(): void;
 }

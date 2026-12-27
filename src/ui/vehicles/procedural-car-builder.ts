@@ -1088,6 +1088,10 @@ export function buildProceduralCar(spec: CarModelSpec, options: ProceduralCarOpt
       const k = THREE.MathUtils.clamp(Number.isFinite(intensity) ? intensity : 0, 0, 1);
       mats.brake_light.emissiveIntensity = mats.brakeBaseIntensity + (mats.brakeMaxIntensity - mats.brakeBaseIntensity) * k;
     },
+    setHeadlightIntensity(intensity: number) {
+      const k = THREE.MathUtils.clamp(Number.isFinite(intensity) ? intensity : 0, 0, 1);
+      mats.headlight.emissiveIntensity = 0.18 + 2.4 * k;
+    },
     swapWithGltfModel(gltfScene: THREE.Object3D) {
       orient.add(gltfScene);
       gltfScene.updateMatrixWorld(true);

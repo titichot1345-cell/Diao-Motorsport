@@ -14,6 +14,8 @@ const PREVENT = new Set([
   "KeyR",
   "KeyC",
   "KeyG",
+  "KeyE",
+  "KeyH",
   "Escape",
 ]);
 
@@ -22,6 +24,8 @@ export class KeyboardInput {
   private resetQueued = false;
   private cameraQueued = false;
   private garageQueued = false;
+  private ersQueued = false;
+  private headlightsQueued = false;
   drivingEnabled = true;
 
   constructor(target: Window = window) {
@@ -40,6 +44,8 @@ export class KeyboardInput {
     if (event.code === "KeyR") this.resetQueued = true;
     if (event.code === "KeyC") this.cameraQueued = true;
     if (event.code === "KeyG" || event.code === "Escape") this.garageQueued = true;
+    if (event.code === "KeyE") this.ersQueued = true;
+    if (event.code === "KeyH") this.headlightsQueued = true;
   };
 
   private onKeyUp = (event: KeyboardEvent): void => {
@@ -60,10 +66,14 @@ export class KeyboardInput {
       reset: this.resetQueued,
       cycleCamera: this.cameraQueued,
       toggleGarage: this.garageQueued,
+      cycleErs: this.ersQueued,
+      toggleHeadlights: this.headlightsQueued,
     };
     this.resetQueued = false;
     this.cameraQueued = false;
     this.garageQueued = false;
+    this.ersQueued = false;
+    this.headlightsQueued = false;
     return {
       drive: {
         throttle,

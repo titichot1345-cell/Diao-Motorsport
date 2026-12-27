@@ -1,0 +1,28 @@
+name: Phase 0
+"on": [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: python3 -m venv .venv
+      - run: ".venv/bin/python -m pip install --only-binary=:all: -r requirements.txt"
+      - run: npm ci --prefix .ci --ignore-scripts --no-audit
+      - run: npm ci
+      - run: .venv/bin/python scripts/restore.py
+      - run: npm run test:all
+      - run: npm run test:web
+      - name: Audit CI packages
+        if: always()
+        run: npm --prefix .ci audit
+      - name: Audit original lock and Python environment
+        if: always()
+        run: npm run test:security

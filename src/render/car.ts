@@ -26,9 +26,10 @@ export function syncCarView(
   });
   view.rig.root.position.y = elevationM;
   const speed = Math.hypot(state.uMs, state.vMs);
+  const stepS = Number.isFinite(dtS) && dtS > 0 ? dtS : 0;
   view.rig.updateWheels({
     speed_mps: speed,
-    dt_s: dtS,
+    dt_s: stepS,
     steer_rad: state.steerRad,
   });
   view.rig.setBrakeIntensity(braking ? 1 : 0);

@@ -1,7 +1,7 @@
 # Motorsport engineering standards
 
 ## Product / technology (proposed, not locked)
-Browser-first, PC & mobile; JavaScript ES modules, Three.js/WebGL2, Vite, custom vehicle solver with possible Rapier integration, Web Audio; Python scientific tooling for offline analysis. Benchmark before choosing solver/dependency versions; do not create game code in current planning phase.
+Browser-first, PC & mobile; JavaScript ES modules, Three.js/WebGL2, Vite, custom vehicle solver with possible Rapier integration, Web Audio; Python scientific tooling for offline analysis. Benchmark before choosing solver/dependency versions. This technology list stays proposed, not locked, unless an ADR locks it. Implementation of the original minimal slice is authorized as of 2026-12-27; release remains blocked.
 
 ## Architecture and data
 - Planned boundaries: core/time and input → vehicle/track physics → race simulation → renderer/audio/UI; telemetry observes state without changing simulation. Fixed step starting candidate 120 Hz, tune by stability and CPU measurement; rendering interpolates independent state. Deterministic regression when practical; explicit PRNG seeds, stable ordering and SI units. Never claim cross-device exact determinism without tests.

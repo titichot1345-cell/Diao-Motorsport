@@ -46,12 +46,16 @@ export interface VehicleInitOptions {
   compound?: TireCompound;
   ersMode?: ErsMode;
   waterDepthMm?: number;
+  pose?: { xM: number; yM: number; headingRad: number };
 }
 
 export interface SimContext {
   env?: EnvironmentState;
   realroad?: RealRoadState;
   assists?: AssistConfig;
+  pitLimiterActive?: boolean;
+  pitSpeedLimitMs?: number;
+  holdOnGrid?: boolean;
 }
 
 const DEFAULT_ENV = createEnvironmentState({ weather: "dry", timeOfDayH: 13, timeScale: 0 });
@@ -101,11 +105,16 @@ export function createVehicleState(
   const energy = createEnergyState(energySpecFromParams(params), options.ersMode ?? "balanced");
   const tires = createTireSet(compound, options.waterDepthMm ?? 0);
   const dryMassKg = chassisDryMassKg(params);
-  return {
-    timeS: 0,
+  const pose = options.pose ?? {
     xM: track.startPose.position.x,
     yM: track.startPose.position.y,
     headingRad: track.startPose.headingRad,
+  };
+  return {
+    timeS: 0,
+    xM: pose.xM,
+    yM: pose.yM,
+    headingRad: pose.headingRad,
     uMs: 0,
     vMs: 0,
     yawRateRadS: 0,
@@ -184,6 +193,21 @@ export function integrateVehicle(
   let throttleCmd = clamp(input.throttle, 0, 1);
   let brake = clamp(input.brake, 0, 1);
   let steerCmd = clamp(input.steer, -1, 1);
+  if (context.holdOnGrid) {
+    throttleCmd = 0;
+    brake = 1;
+    steerCmd = 0;
+  }
+  if (context.pitLimiterActive) {
+    const limit = context.pitSpeedLimitMs ?? 16.67;
+    const speed = Math.hypot(next.uMs, next.vMs);
+    if (speed > limit) {
+      throttleCmd = 0;
+      brake = Math.max(brake, 0.42);
+    } else {
+      throttleCmd = Math.min(throttleCmd, 0.58);
+    }
+  }
   const spec = energySpecFromParams(params);
   const dryMassKg = chassisDryMassKg(params);
 

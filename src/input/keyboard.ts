@@ -20,6 +20,7 @@ const PREVENT = new Set([
   "KeyQ",
   "KeyZ",
   "KeyP",
+  "KeyL",
   "BracketLeft",
   "BracketRight",
   "Escape",
@@ -35,6 +36,7 @@ export class KeyboardInput {
   private headlightsQueued = false;
   private mfdQueued = false;
   private pauseQueued = false;
+  private pitLimiterQueued = false;
   private shiftUpQueued = false;
   private shiftDownQueued = false;
   private mfdAdjustQueued: -1 | 0 | 1 = 0;
@@ -60,6 +62,7 @@ export class KeyboardInput {
     if (event.code === "KeyH") this.headlightsQueued = true;
     if (event.code === "KeyM" || event.code === "Tab") this.mfdQueued = true;
     if (event.code === "Escape" || event.code === "KeyP") this.pauseQueued = true;
+    if (event.code === "KeyL") this.pitLimiterQueued = true;
     if (event.code === "KeyQ" || event.code === "BracketRight") this.shiftUpQueued = true;
     if (event.code === "KeyZ" || event.code === "BracketLeft") this.shiftDownQueued = true;
     if (event.code === "BracketRight" && event.shiftKey) this.mfdAdjustQueued = 1;
@@ -89,6 +92,7 @@ export class KeyboardInput {
       cycleMfd: this.mfdQueued,
       pause: this.pauseQueued,
       mfdAdjust: this.mfdAdjustQueued,
+      togglePitLimiter: this.pitLimiterQueued,
     };
     const drive: DriveInput = {
       throttle,
@@ -105,6 +109,7 @@ export class KeyboardInput {
     this.headlightsQueued = false;
     this.mfdQueued = false;
     this.pauseQueued = false;
+    this.pitLimiterQueued = false;
     this.shiftUpQueued = false;
     this.shiftDownQueued = false;
     this.mfdAdjustQueued = 0;

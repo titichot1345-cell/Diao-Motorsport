@@ -133,6 +133,19 @@ select, input[type="range"] { min-height: 40px; background: var(--dm-bg-2); colo
 .shift-leds i.on:nth-child(-n+4) { background: #35D07F; }
 .shift-leds i.on:nth-child(n+5):nth-child(-n+8) { background: #FFD23F; }
 .shift-leds i.on:nth-child(n+9) { background: #FF3B3B; }
+.hud-ops { display: grid; gap: 8px; max-width: 360px; }
+.hud-flag { display: inline-block; padding: 6px 10px; letter-spacing: 0.12em; background: #1f6a38; }
+.hud-flag[data-flag=yellow] { background: #b8860b; color: #0B0E13; }
+.hud-flag[data-flag=blue] { background: #2F80ED; }
+.hud-flag[data-flag=white] { background: #F4F6FA; color: #0B0E13; }
+.hud-flag[data-flag=checkered] { background: repeating-linear-gradient(45deg, #111 0 8px, #eee 8px 16px); color: #0B0E13; }
+.hud-standings p, .results-table p { margin: 2px 0; font-family: var(--dm-font-num); font-size: 12px; }
+.hud-standings p.player, .results-table p.player { color: var(--dm-brand); }
+.hud-lights { display: flex; gap: 6px; }
+.hud-lights i { width: 14px; height: 14px; border-radius: 50%; background: #2a3140; }
+.hud-lights i.on { background: #FF3B3B; }
+.hud-pit { font-family: var(--dm-font-num); font-size: 12px; }
+.replay-screen, .results-screen, .pit-screen { max-width: 720px; }
 .hud-mfd { z-index: var(--dm-z-mfd); max-width: 320px; }
 .mfd-body p { margin: 4px 0; font-family: var(--dm-font-num); font-size: 13px; }
 .warn { color: #FFD23F; }

@@ -14,9 +14,14 @@ export interface CarView {
   headLampR: THREE.SpotLight;
 }
 
-export function createCarView(visualId: FullPhaseCarId): CarView {
+export function createCarView(visualId: FullPhaseCarId, lod: 0 | 1 | 2 = 0): CarView {
   const spec = getFullPhaseCarSpec(visualId);
-  const rig = buildFullPhaseCar(spec, { lod: 0, castShadow: true, receiveShadow: false, contactShadow: true });
+  const rig = buildFullPhaseCar(spec, {
+    lod,
+    castShadow: lod === 0,
+    receiveShadow: false,
+    contactShadow: true,
+  });
   const headColor = spec.lighting.light_head_l.color;
   const makeLamp = (name: string, x: number, z: number) => {
     const lamp = new THREE.SpotLight(headColor, 0, 48, 0.48, 0.35, 1.1);

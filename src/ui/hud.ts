@@ -7,6 +7,11 @@ import type { AssistConfig } from "../physics/assists";
 import type { CameraMode } from "../render/cameras";
 import { MFD_PAGES, mfdPageLabel, type MfdPageIndex } from "./mfd";
 import { el, setText } from "./dom";
+import { flagLabel, type FlagKind } from "../race/flags";
+import type { StandingRow } from "../race/standings";
+import type { PitStopState } from "../race/pit";
+import { pitProgress01 } from "../race/pit";
+import type { SessionControlState } from "../race/sessionControl";
 
 export type { CameraMode };
 
@@ -29,6 +34,12 @@ export interface HudModel {
   mfdVisible: boolean;
   gamepadConnected: boolean;
   lapTarget: number;
+  flag: FlagKind;
+  standings: StandingRow[];
+  pit: PitStopState;
+  session: SessionControlState;
+  aiCount: number;
+  playerPosition: number;
 }
 
 const CAMERA_LABEL: Record<CameraMode, string> = {
@@ -77,6 +88,10 @@ export class Hud {
   private readonly mfdTitle: HTMLElement;
   private readonly mfdBody: HTMLElement;
   private readonly statusEl: HTMLElement;
+  private readonly flagEl: HTMLElement;
+  private readonly standingsEl: HTMLElement;
+  private readonly lightsEl: HTMLElement;
+  private readonly pitEl: HTMLElement;
   private readonly leds: HTMLElement[] = [];
 
   constructor(
@@ -89,6 +104,7 @@ export class Hud {
       onHeadlights: () => void;
       onMfd: () => void;
       onPit: () => void;
+      onPitLimiter: () => void;
     },
   ) {
     this.root = el("div", "hud dm-hud-root");
@@ -97,7 +113,7 @@ export class Hud {
     const titles = el("div");
     this.titleEl = el("h1", "", "Clayridge Training Circuit");
     this.carEl = el("p", "note", "Diao F4 Open");
-    titles.append(el("p", "eyebrow", "Diao-Motorsport · Phase 4"), this.titleEl, this.carEl);
+    titles.append(el("p", "eyebrow", "Diao-Motorsport · Phase 5"), this.titleEl, this.carEl);
     const actions = el("div", "hud-actions");
     const mk = (label: string, act: string, fn: () => void) => {
       const b = el("button", "", label);
@@ -112,6 +128,7 @@ export class Hud {
     mk("ERS", "ers", handlers.onErs);
     mk("Lights", "lights", handlers.onHeadlights);
     mk("Pit", "pit", handlers.onPit);
+    mk("Limiter", "pit-limiter", handlers.onPitLimiter);
     mk("Reset", "reset", handlers.onReset);
     top.append(titles, actions);
 
@@ -164,13 +181,25 @@ export class Hud {
     this.warnEl = el("p", "warn", "Simulation budget exceeded — extra ticks dropped");
     this.warnEl.hidden = true;
     foot.append(
-      el("p", "", "WASD drive · Q/Z shift · C camera · M MFD · E ERS · H lights · Esc/P pause"),
+      el("p", "", "WASD drive · Q/Z shift · C camera · M MFD · E ERS · H lights · L pit limiter · Esc/P pause"),
       this.cameraEl,
       this.statusEl,
       this.warnEl,
     );
 
-    this.root.append(top, cluster, race, mfd, foot);
+    const raceOps = el("section", "hud-ops");
+    raceOps.dataset.role = "race-ops";
+    this.flagEl = el("strong", "hud-flag", "GREEN");
+    this.flagEl.dataset.role = "flag";
+    this.standingsEl = el("div", "hud-standings");
+    this.standingsEl.dataset.role = "standings";
+    this.lightsEl = el("div", "hud-lights");
+    this.lightsEl.dataset.role = "start-lights";
+    this.pitEl = el("div", "hud-pit");
+    this.pitEl.dataset.role = "pit-status";
+    raceOps.append(this.flagEl, this.lightsEl, this.standingsEl, this.pitEl);
+
+    this.root.append(top, cluster, race, raceOps, mfd, foot);
     host.appendChild(this.root);
   }
 
@@ -205,6 +234,32 @@ export class Hud {
       this.statusEl,
       `${model.assists.gearbox.toUpperCase()} · ABS ${model.assists.abs}${model.readout.absActive ? " ON" : ""} · TC ${model.assists.tc}${model.readout.tcActive ? " ON" : ""} · ${model.gamepadConnected ? "PAD ON" : "PAD OFF"} · ${formatHour(model.timeOfDayH)}`,
     );
+    setText(this.flagEl, flagLabel(model.flag));
+    this.flagEl.dataset.flag = model.flag;
+    this.root.dataset.flag = model.flag;
+    this.root.dataset.aiCount = String(model.aiCount);
+    this.root.dataset.position = String(model.playerPosition);
+    this.root.dataset.session = model.session.mode;
+    this.lightsEl.replaceChildren();
+    for (let i = 1; i <= 5; i += 1) {
+      const lamp = el("i", i <= model.session.lightsLit ? "on" : "");
+      this.lightsEl.appendChild(lamp);
+    }
+    this.standingsEl.replaceChildren();
+    for (const row of model.standings.slice(0, 8)) {
+      const line = el(
+        "p",
+        row.isPlayer ? "player" : "",
+        `P${row.position} ${row.name} · ${row.classId} · L${row.finishedLaps} · ${row.gapS.toFixed(1)}s`,
+      );
+      this.standingsEl.appendChild(line);
+    }
+    const limiter = model.pit.limiterActive ? "LIMITER ON" : "LIMITER OFF";
+    const pitLine =
+      model.pit.phase === "servicing"
+        ? `PIT SERVICE ${(pitProgress01(model.pit) * 100).toFixed(0)}% · ${model.pit.serviceRemainingS.toFixed(1)} s`
+        : `PIT ${model.pit.phase.toUpperCase()} · ${limiter}${model.pit.speeding ? " · SPEEDING" : ""}`;
+    setText(this.pitEl, pitLine);
   }
 
   private renderMfd(model: HudModel): void {
@@ -228,8 +283,10 @@ export class Hud {
         add(`ABS active ${model.readout.absActive ? "yes" : "no"} · TC active ${model.readout.tcActive ? "yes" : "no"}`);
         break;
       case 3:
-        add("Pit request ready · fuel / tyres / repair estimated");
-        add(`Compound ${model.readout.compound}`);
+        add(`Target fuel ${model.pit.request.targetFuelL.toFixed(1)} L`);
+        add(model.pit.request.targetVePct == null ? "VE n/a" : `VE target ${model.pit.request.targetVePct.toFixed(0)}%`);
+        add(`Tyres ${model.pit.request.compound} · wear reset ${model.pit.request.resetWear ? "yes" : "no"}`);
+        add(`Limiter ${model.pit.limiterActive ? "on" : "off"} · auto ${model.pit.autoLimiter ? "on" : "off"}`);
         break;
       case 4:
         add(`${model.weather.toUpperCase()} · water ${model.waterDepthMm.toFixed(1)} mm`);

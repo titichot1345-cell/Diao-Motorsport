@@ -16,6 +16,7 @@ export interface FrameActions {
   cycleMfd: boolean;
   pause: boolean;
   mfdAdjust: -1 | 0 | 1;
+  togglePitLimiter: boolean;
 }
 
 export function emptyDriveInput(): DriveInput {
@@ -32,5 +33,6 @@ export function emptyFrameActions(): FrameActions {
     cycleMfd: false,
     pause: false,
     mfdAdjust: 0,
+    togglePitLimiter: false,
   };
 }

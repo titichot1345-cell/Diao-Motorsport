@@ -42,6 +42,7 @@ export class Hud {
   private readonly bestEl: HTMLElement;
   private readonly lastEl: HTMLElement;
   private readonly surfaceEl: HTMLElement;
+  private readonly lapStatusEl: HTMLElement;
   private readonly cameraEl: HTMLElement;
   private readonly warnEl: HTMLElement;
 
@@ -86,6 +87,7 @@ export class Hud {
         <div><span class="label">Last</span><strong data-role="last">--:--.---</strong></div>
         <div><span class="label">Best</span><strong data-role="best">--:--.---</strong></div>
         <div class="surface" data-role="surface">ASPHALT</div>
+        <div class="lap-status" data-role="lap-status" hidden>INVALID LAP</div>
       </section>
       <footer class="hud-foot">
         <p>WASD / Arrows drive · Space handbrake · R reset · C camera</p>
@@ -103,6 +105,7 @@ export class Hud {
     this.bestEl = this.must("[data-role=best]");
     this.lastEl = this.must("[data-role=last]");
     this.surfaceEl = this.must("[data-role=surface]");
+    this.lapStatusEl = this.must("[data-role=lap-status]");
     this.cameraEl = this.must("[data-role=camera]");
     this.warnEl = this.must("[data-role=warn]");
     this.root.querySelector("[data-act=reset]")?.addEventListener("click", onReset);
@@ -127,6 +130,8 @@ export class Hud {
     this.bestEl.textContent = formatLapTime(model.race.bestLapTimeS);
     this.surfaceEl.textContent = surfaceLabel(model.readout.surface);
     this.surfaceEl.dataset.surface = model.readout.surface;
+    this.lapStatusEl.hidden = model.race.lapValid;
+    this.lapStatusEl.textContent = model.race.lapValid ? "LAP VALID" : "INVALID LAP";
     this.cameraEl.textContent = `${CAMERA_LABEL[model.camera]} cam`;
     this.warnEl.hidden = !model.budgetExceeded;
   }

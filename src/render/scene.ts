@@ -70,7 +70,7 @@ export class RaceRenderer {
   };
 
   draw(state: VehicleState, dtS: number): void {
-    syncCarView(this.car, state);
+    syncCarView(this.car, state, dtS);
     this.cameras.update(state, dtS);
     const sun = this.scene.children.find((child) => child instanceof THREE.DirectionalLight) as
       | THREE.DirectionalLight

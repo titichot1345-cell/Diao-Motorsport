@@ -7,6 +7,7 @@ export interface CarView {
   root: THREE.Group;
   wheels: THREE.Object3D[];
   frontWheels: THREE.Object3D[];
+  wheelAngleRad: number;
 }
 
 function wheelMesh(): THREE.Group {
@@ -59,17 +60,19 @@ export function createCarView(): CarView {
   }
 
   root.add(body, nose, cabin, wing, plate);
-  return { root, wheels, frontWheels };
+  return { root, wheels, frontWheels, wheelAngleRad: 0 };
 }
 
-export function syncCarView(view: CarView, state: VehicleState): void {
+export function syncCarView(view: CarView, state: VehicleState, dtS: number): void {
   const pos = toWorld(state.xM, state.yM, 0);
   view.root.position.copy(pos);
   view.root.rotation.y = headingToYaw(state.headingRad);
   for (const pivot of view.frontWheels) {
     pivot.rotation.y = state.steerRad;
   }
+  const stepS = Number.isFinite(dtS) && dtS > 0 ? dtS : 0;
+  view.wheelAngleRad -= state.wheelOmegaRadS * stepS;
   for (const wheel of view.wheels) {
-    wheel.rotation.x = -state.wheelOmegaRadS * state.timeS;
+    wheel.rotation.x = view.wheelAngleRad;
   }
 }

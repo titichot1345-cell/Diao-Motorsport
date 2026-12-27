@@ -1,0 +1,32 @@
+{
+  "mattpocock/skills": {
+    "prefix": "skills/engineering/",
+    "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+    "sha256": "e31f6db88d38868bd36b35e0506c16a3717ba1c8e8a7722b9c2ce4d8cffe5aeb"
+  },
+  "DietrichGebert/ponytail": {
+    "prefix": "skills/",
+    "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+    "sha256": "88aa19cd940d831366cd1af8ebdb379b43ca319da7f73150dd473e7df55a52ac"
+  },
+  "nextlevelbuilder/ui-ux-pro-max-skill": {
+    "prefix": ".claude/skills/",
+    "commit": "05005b894a4aea3a95158811623df70d3e7ce00d",
+    "sha256": "692e5615bfec53045e2d631844b3a07de68a664b7081968c45a95bf88abd9ae1"
+  },
+  "runesleo/systematic-debugging-skill": {
+    "prefix": "-",
+    "commit": "3ab0edf4e6d48a6cbfd96626edb700f70a971057",
+    "sha256": "66026b1a70468848e167602342ec1db1aa3fc3f78f2fc1333f1f2b4ee642ca44"
+  },
+  "obra/superpowers": {
+    "prefix": "skills/",
+    "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+    "sha256": "48c03ec35a557c144e45c6ddf6f067833c24a10b04fd94af11981e9618731fb2"
+  },
+  "awesomedata/awesome-public-datasets": {
+    "prefix": "-",
+    "commit": "af03439f8c0b9bbd04ce7ef145632283b8ca5c53",
+    "sha256": "27dc1f8253451161435feb6133eee0ead6a6b31c232e40bf5dda0731a6b0d147"
+  }
+}

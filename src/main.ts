@@ -16,6 +16,11 @@ try {
   game.start();
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error);
-  hudRoot.innerHTML = `<div class="hud"><p>Unable to start the prototype: ${message}</p></div>`;
+  const panel = document.createElement("div");
+  panel.className = "hud";
+  const text = document.createElement("p");
+  text.textContent = `Unable to start the prototype: ${message}`;
+  panel.appendChild(text);
+  hudRoot.replaceChildren(panel);
   console.error(error);
 }

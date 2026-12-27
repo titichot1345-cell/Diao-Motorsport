@@ -148,13 +148,13 @@ export function integrateVehicle(
   next.lastAxMs2 = ax;
   next.lastAyMs2 = ay;
 
-  resolveBarrier(next, track);
+  resolveBarrier(next, track, params);
   updateRpm(next, params, throttle);
   return next;
 }
 
-function resolveBarrier(state: VehicleState, track: TrackLayout): void {
-  const radius = Math.hypot(VEHICLE_PARAMS.halfWidthM, VEHICLE_PARAMS.halfLengthM) * 0.55;
+function resolveBarrier(state: VehicleState, track: TrackLayout, params: VehicleParams): void {
+  const radius = Math.hypot(params.halfWidthM, params.halfLengthM) * 0.55;
   const q = queryTrack(track, { x: state.xM, y: state.yM });
   const limit = track.barrierOffsetM - radius;
   if (Math.abs(q.lateralM) <= limit) {

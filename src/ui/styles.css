@@ -173,6 +173,18 @@ h1 {
   background: #6a4a16;
 }
 
+.lap-status {
+  background: #6a2d1d;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 8px 12px;
+  min-width: 92px;
+  height: auto;
+  align-self: flex-start;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
 .hud-foot {
   align-self: end;
   background: var(--panel);

@@ -5,9 +5,9 @@
   "description": "Phase 1 playable browser racing prototype for Diao-Motorsport",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host 0.0.0.0 --port ${PORT:-5173}",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
+    "preview": "vite preview --host 0.0.0.0 --port ${PORT:-4173}",
     "test": "vitest run"
   },
   "dependencies": {

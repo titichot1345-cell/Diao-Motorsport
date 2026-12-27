@@ -11,9 +11,12 @@ npm install
 npm run dev
 npm test
 npm run build
+npm run preview
 ```
 
-Open the local Vite URL. Desktop: WASD or arrows, Space handbrake, R reset, C camera. Mobile: on-screen steer, pedals, camera, and reset.
+`dev` and `preview` bind to `0.0.0.0` and use `PORT` when it is set (`5173` / `4173` otherwise). The production build writes to `dist/` with relative asset paths.
+
+Desktop: WASD or arrows, Space handbrake, R reset, C camera. Mobile: on-screen steer, pedals, camera, and reset.
 
 ## Architecture
 

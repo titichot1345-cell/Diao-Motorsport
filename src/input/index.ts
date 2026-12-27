@@ -20,6 +20,13 @@ function mergeActions(a: FrameActions, b: FrameActions): FrameActions {
     pause: a.pause || b.pause,
     mfdAdjust: a.mfdAdjust !== 0 ? a.mfdAdjust : b.mfdAdjust,
     togglePitLimiter: a.togglePitLimiter || b.togglePitLimiter,
+    toggleRacingLine: a.toggleRacingLine || b.toggleRacingLine,
+    toggleAbs: a.toggleAbs || b.toggleAbs,
+    toggleTc: a.toggleTc || b.toggleTc,
+    toggleEsp: a.toggleEsp || b.toggleEsp,
+    toggleSteerAssist: a.toggleSteerAssist || b.toggleSteerAssist,
+    toggleBrakeAssist: a.toggleBrakeAssist || b.toggleBrakeAssist,
+    toggleGearbox: a.toggleGearbox || b.toggleGearbox,
   };
 }
 
@@ -100,6 +107,7 @@ export class InputManager {
       handbrake: key.drive.handbrake || Boolean(touch?.drive.handbrake) || pad.drive.handbrake,
       shiftUp: key.drive.shiftUp || Boolean(touch?.drive.shiftUp) || pad.drive.shiftUp,
       shiftDown: key.drive.shiftDown || Boolean(touch?.drive.shiftDown) || pad.drive.shiftDown,
+      drs: Boolean(key.drive.drs) || Boolean(touch?.drive.drs) || Boolean(pad.drive.drs),
     };
     let actions = mergeActions(key.actions, touch?.actions ?? emptyFrameActions());
     actions = mergeActions(actions, pad.actions);

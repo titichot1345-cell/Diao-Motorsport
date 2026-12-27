@@ -1,0 +1,41 @@
+{
+  "files_validated": 77,
+  "status": "PASS",
+  "checks": [
+    "GLB header and chunk sizes",
+    "embedded PNG integrity",
+    "bufferView bounds and accessor counts",
+    "finite coordinates and unit normals",
+    "position bounds",
+    "mesh references and material references",
+    "mesh triangle totals",
+    "unique tree hierarchy",
+    "4 independent wheel pivots and camera anchors",
+    "no external URIs",
+    "SHA256 matches manifest"
+  ],
+  "families": {
+    "formula": 11,
+    "hyper": 8,
+    "gtfront": 12,
+    "gtmid": 6,
+    "gtrear": 2,
+    "lmp": 1,
+    "rally1": 3,
+    "rally2": 7,
+    "rally3": 2,
+    "rally4": 5,
+    "rally5": 2,
+    "stockcup": 3,
+    "stock2": 3,
+    "truck": 4,
+    "gt500": 3,
+    "gt300": 5
+  },
+  "unique_triangle_range": [
+    5708,
+    9084
+  ],
+  "total_bytes": 45477280,
+  "limitation": "Custom structural validator, not official Khronos glTF Validator; no simulation or game-engine performance tested."
+}

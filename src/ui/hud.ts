@@ -22,6 +22,7 @@ export interface HudModel {
   budgetExceeded: boolean;
   trackName: string;
   carName: string;
+  drivingSystem?: string;
   redlineRpm: number;
   weather: WeatherPreset;
   waterDepthMm: number;
@@ -58,6 +59,16 @@ function surfaceLabel(surface: SurfaceKind): string {
       return "KERB";
     case "grass":
       return "OFF TRACK";
+    case "gravel":
+      return "GRAVEL";
+    case "dirt":
+      return "DIRT";
+    case "snow":
+      return "SNOW";
+    case "ice":
+      return "ICE";
+    case "concrete":
+      return "CONCRETE";
     case "barrier":
       return "BARRIER";
   }
@@ -105,6 +116,13 @@ export class Hud {
       onMfd: () => void;
       onPit: () => void;
       onPitLimiter: () => void;
+      onToggleAbs: () => void;
+      onToggleTc: () => void;
+      onToggleEsp: () => void;
+      onToggleSteerAssist: () => void;
+      onToggleBrakeAssist: () => void;
+      onToggleGearbox: () => void;
+      onToggleRacingLine: () => void;
     },
   ) {
     this.root = el("div", "hud dm-hud-root");
@@ -129,6 +147,13 @@ export class Hud {
     mk("Lights", "lights", handlers.onHeadlights);
     mk("Pit", "pit", handlers.onPit);
     mk("Limiter", "pit-limiter", handlers.onPitLimiter);
+    mk("ABS", "abs", handlers.onToggleAbs);
+    mk("TC", "tc", handlers.onToggleTc);
+    mk("ESP", "esp", handlers.onToggleEsp);
+    mk("Steer", "steer-assist", handlers.onToggleSteerAssist);
+    mk("BrkA", "brake-assist", handlers.onToggleBrakeAssist);
+    mk("Gear", "gearbox", handlers.onToggleGearbox);
+    mk("Line", "racing-line", handlers.onToggleRacingLine);
     mk("Reset", "reset", handlers.onReset);
     top.append(titles, actions);
 
@@ -209,9 +234,9 @@ export class Hud {
 
   update(model: HudModel): void {
     setText(this.titleEl, model.trackName);
-    setText(this.carEl, `${model.carName} · estimated layout · not a surveyed track`);
+    setText(this.carEl, `${model.carName} · ${model.drivingSystem ?? "estimated"} · not a surveyed track`);
     setText(this.speedEl, Math.round(model.readout.speedKmh).toString());
-    setText(this.gearEl, String(model.readout.gear));
+    setText(this.gearEl, model.readout.gear < 0 ? "R" : model.readout.gear === 0 ? "N" : String(model.readout.gear));
     const rpmRatio = Math.min(1, model.readout.rpm / Math.max(1, model.redlineRpm));
     this.rpmFill.style.transform = `scaleX(${rpmRatio})`;
     setText(this.rpmText, Math.round(model.readout.rpm).toString());

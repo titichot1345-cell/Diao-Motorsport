@@ -1,6 +1,20 @@
 import type { SurfaceKind } from "../track/types";
 import type { ErsMode, EnergyState } from "./energy";
 import type { TireCompound, TireSetState } from "./tires";
+import type { Quat } from "./quat";
+
+export type WheelCornerId = "fl" | "fr" | "rl" | "rr";
+
+export interface WheelRuntimeState {
+  compressionM: number;
+  compressionVelMs: number;
+  omegaRadS: number;
+  steerRad: number;
+  loadN: number;
+  slipRatio: number;
+  slipAngleRad: number;
+  surface: SurfaceKind;
+}
 
 export interface VehicleState {
   timeS: number;
@@ -38,6 +52,25 @@ export interface VehicleState {
   absActive: boolean;
   tcActive: boolean;
   stabilityActive: boolean;
+  /** World height of the chassis origin, metres, Y-up. */
+  zM: number;
+  qx: number;
+  qy: number;
+  qz: number;
+  qw: number;
+  vxMs: number;
+  vyMs: number;
+  vzMs: number;
+  /** Body-frame angular velocity: roll (X), yaw (Y), pitch (Z-left). */
+  rollRateRadS: number;
+  pitchRateRadS: number;
+  heaveMs: number;
+  surgeMs: number;
+  swayMs: number;
+  wheels: Record<WheelCornerId, WheelRuntimeState>;
+  brakeTempC: number;
+  shiftTimerS: number;
+  drsActive: boolean;
 }
 
 export interface VehicleReadout {
@@ -67,4 +100,4 @@ export interface VehicleReadout {
   stabilityActive: boolean;
 }
 
-export type { EnergyState };
+export type { EnergyState, Quat };

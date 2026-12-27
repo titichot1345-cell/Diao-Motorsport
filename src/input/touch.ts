@@ -195,6 +195,7 @@ export class TouchControls {
       handbrake: this.handbrake,
       shiftUp: this.shiftUpQueued,
       shiftDown: this.shiftDownQueued,
+      drs: false,
     };
     this.resetQueued = false;
     this.cameraQueued = false;

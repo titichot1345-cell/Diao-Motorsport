@@ -97,6 +97,10 @@ html, body, #app {
 .car-card.class-lmp2 { border-left-color: var(--dm-class-lmp2); }
 .car-card.class-lmgt3 { border-left-color: var(--dm-class-lmgt3); }
 .car-card.class-formula { border-left-color: var(--dm-class-formula); }
+.car-card.class-gt500, .car-card.class-gt300 { border-left-color: #ff7a00; }
+.car-card.class-rally1, .car-card.class-rally2, .car-card.class-rally3, .car-card.class-rally4, .car-card.class-rally5 { border-left-color: #18a957; }
+.car-card.class-stockcup, .car-card.class-stock2, .car-card.class-truck { border-left-color: #9aa3b2; }
+.assist-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .car-card.selected, .class-chip.selected, .track-chip.selected { border-color: var(--dm-brand); background: rgba(255,90,31,0.16); }
 .garage-car, .garage-minimap { width: min(520px, 100%); height: 220px; display: block; background: #0b1018; }
 .garage-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

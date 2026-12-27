@@ -44,7 +44,7 @@ import { AudioController } from "./audio/controller";
 import { ReplayRecorder, createPlaybackState, frameAtTime, replayDurationS, stepPlayback, type ReplayPlaybackState } from "./replay/recorder";
 import { downloadCsv, formatTelemetryCsv, type TelemetrySample } from "./replay/csv";
 import { RaceRenderer, type OpponentDraw } from "./render/scene";
-import { DEFAULT_TRACK_ID, loadTrack } from "./track/catalog";
+import { DEFAULT_TRACK_ID, loadTrack, preloadPackTrack } from "./track/catalog";
 import { queryPitLane, synthesizePitLane, PIT_SPEED_LIMIT_M_S, type PitLaneSpec } from "./track/pitLane";
 import { queryTrack } from "./track/query";
 import type { TrackLayout } from "./track/types";
@@ -138,19 +138,34 @@ export class Game {
       onMfd: () => this.input.requestMfd(),
       onPit: () => this.openPitOverlay(),
       onPitLimiter: () => this.input.requestPitLimiter(),
+      onToggleAbs: () => this.toggleAssist("abs"),
+      onToggleTc: () => this.toggleAssist("tc"),
+      onToggleEsp: () => this.toggleAssist("esp"),
+      onToggleSteerAssist: () => this.toggleAssist("steer"),
+      onToggleBrakeAssist: () => this.toggleAssist("brake"),
+      onToggleGearbox: () => this.toggleAssist("gearbox"),
+      onToggleRacingLine: () => this.toggleRacingLine(),
     });
     this.hud.setVisible(false);
     this.shell = new UiShell(uiHost, this.selection, {
-      onQuickRace: () => this.startRace(this.selection),
+      onQuickRace: () => {
+        void this.startRace(this.selection);
+      },
       onOpenGarage: () => this.setScreen("garage"),
       onOpenSetup: () => this.setScreen("setup"),
       onOpenSettings: () => this.setScreen("settings"),
-      onStartRace: (selection) => this.startRace(selection),
+      onStartRace: (selection) => {
+        void this.startRace(selection);
+      },
       onResume: () => this.resumeRace(),
-      onRestart: () => this.startRace(this.selection),
+      onRestart: () => {
+        void this.startRace(this.selection);
+      },
       onQuitMenu: () => this.quitToMenu(),
       onBackGarage: () => this.setScreen("garage"),
-      onRaceAgain: () => this.startRace(this.selection),
+      onRaceAgain: () => {
+        void this.startRace(this.selection);
+      },
       onSelectionChange: (selection) => {
         this.selection = { ...selection, assists: { ...selection.assists } };
       },
@@ -250,6 +265,7 @@ export class Game {
     this.params = getVehiclePreset(this.selection.carId);
     this.pitLane = synthesizePitLane(this.track);
     this.renderer.setTrack(this.track);
+    this.renderer.setRacingLineVisible(this.selection.racingLine);
     this.renderer.setCar(this.params.visualId);
     this.reset();
   }
@@ -337,7 +353,8 @@ export class Game {
     this.shell.setScreen(screen);
   }
 
-  private startRace(selection: SessionSelection): void {
+  private async startRace(selection: SessionSelection): Promise<void> {
+    await preloadPackTrack(selection.trackId);
     this.applySelection(selection);
     this.setScreen("race");
     this.paused = false;
@@ -376,6 +393,25 @@ export class Game {
 
   private assists(): AssistConfig {
     return this.selection.assists ?? DEFAULT_ASSISTS;
+  }
+
+  private toggleAssist(kind: "abs" | "tc" | "esp" | "steer" | "brake" | "gearbox"): void {
+    const assists = { ...this.selection.assists };
+    if (kind === "abs") assists.abs = assists.abs === "off" ? "low" : "off";
+    if (kind === "tc") assists.tc = assists.tc > 0 ? 0 : 2;
+    if (kind === "esp") {
+      assists.esp = !assists.esp;
+      assists.stability01 = assists.esp ? 0.25 : 0;
+    }
+    if (kind === "steer") assists.steeringAssist = !assists.steeringAssist;
+    if (kind === "brake") assists.brakingAssist = !assists.brakingAssist;
+    if (kind === "gearbox") assists.gearbox = assists.gearbox === "auto" ? "manual" : "auto";
+    this.selection = { ...this.selection, assists };
+  }
+
+  private toggleRacingLine(): void {
+    this.selection = { ...this.selection, racingLine: !this.selection.racingLine };
+    this.renderer.setRacingLineVisible(this.selection.racingLine);
   }
 
   private refreshStandings(): void {
@@ -662,6 +698,13 @@ export class Game {
     if (actions.toggleHeadlights && racing) {
       this.headlightsManual = !this.headlightsOn();
     }
+    if (actions.toggleRacingLine && this.screen === "race") this.toggleRacingLine();
+    if (actions.toggleAbs && racing) this.toggleAssist("abs");
+    if (actions.toggleTc && racing) this.toggleAssist("tc");
+    if (actions.toggleEsp && racing) this.toggleAssist("esp");
+    if (actions.toggleSteerAssist && racing) this.toggleAssist("steer");
+    if (actions.toggleBrakeAssist && racing) this.toggleAssist("brake");
+    if (actions.toggleGearbox && racing) this.toggleAssist("gearbox");
     if (drive.shiftUp) this.pendingShiftUp = true;
     if (drive.shiftDown) this.pendingShiftDown = true;
 
@@ -833,6 +876,7 @@ export class Game {
         budgetExceeded: result.budgetExceeded,
         trackName: this.track.name,
         carName: this.params.displayName,
+        drivingSystem: this.params.drivingSystemLabel,
         redlineRpm: this.params.redlineRpm,
         weather: this.env.weather,
         waterDepthMm: road.waterDepthMm,

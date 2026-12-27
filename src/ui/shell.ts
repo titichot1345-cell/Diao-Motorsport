@@ -1,4 +1,4 @@
-import { listTracks, loadTrack, type TrackId } from "../track/catalog";
+import { listTracks, loadTrack, preloadPackTrack, type TrackId } from "../track/catalog";
 import { listVehiclePresets, type SelectableCarId, type VehicleParams } from "../physics/params";
 import { samplePerformance } from "../physics/performance";
 import {
@@ -10,6 +10,7 @@ import {
 } from "../physics/environment";
 import { TIRE_COMPOUNDS, type TireCompound } from "../physics/tires";
 import { ABS_MODES, GEARBOX_MODES, TC_LEVELS, type AbsMode, type GearboxMode, type TcLevel } from "../physics/assists";
+import { PLAYER_DIFFICULTY_LABELS, PLAYER_DIFFICULTY_LEVELS, assistsForDifficulty, type PlayerDifficultyLevel } from "../physics/playerDifficulty";
 import { formatLapTime } from "../race/session";
 import { classWinners, type StandingRow } from "../race/standings";
 import type { PitRequest } from "../race/pit";
@@ -24,12 +25,21 @@ import type { CameraMode } from "../render/cameras";
 import { CAMERA_MODES } from "../render/cameras";
 
 const CLASS_FILTERS: Array<{ id: "all" | UiClassGroup; label: string }> = [
-  { id: "all", label: "All 12" },
+  { id: "all", label: "All 77" },
+  { id: "formula", label: "Formula" },
   { id: "hypercar", label: "Hypercar" },
   { id: "lmp2", label: "LMP2" },
   { id: "lmgt3", label: "LMGT3" },
-  { id: "formula", label: "Formula" },
-  { id: "heritage", label: "Heritage" },
+  { id: "gt500", label: "GT500" },
+  { id: "gt300", label: "GT300" },
+  { id: "rally1", label: "Rally1" },
+  { id: "rally2", label: "Rally2" },
+  { id: "rally3", label: "Rally3" },
+  { id: "rally4", label: "Rally4" },
+  { id: "rally5", label: "Rally5" },
+  { id: "stockcup", label: "Stock Cup" },
+  { id: "stock2", label: "Stock 2" },
+  { id: "truck", label: "Truck" },
 ];
 
 export interface ResultsPayload {
@@ -174,7 +184,15 @@ export class UiShell {
       button("ตั้งค่าการแข่ง  RACE SETUP", "dm-btn", this.handlers.onOpenSetup),
       button("ตั้งค่า  SETTINGS", "dm-btn", this.handlers.onOpenSettings),
     );
-    panel.append(list, el("p", "footer-credit", "ข้อมูลสนาม © OpenStreetMap contributors · ODbL 1.0"));
+    panel.append(
+      list,
+      el("p", "footer-credit", "ข้อมูลสนาม © OpenStreetMap contributors · ODbL 1.0"),
+      el(
+        "p",
+        "footer-credit",
+        "Formula Circuits 2026 pack: Bacinger MIT · OpenTrackData/OSM/Track Atlas ODbL 1.0 · TUMFTM LGPL-3.0",
+      ),
+    );
     return panel;
   }
 
@@ -203,7 +221,12 @@ export class UiShell {
         this.render();
       });
       card.dataset.carId = car.id;
-      card.append(el("strong", "", car.displayName), el("span", "", car.carClass), el("span", "", `${car.massKg} kg · ${car.powerKw} kW`));
+      card.append(
+        el("strong", "", car.displayName),
+        el("span", "", car.carClass),
+        el("span", "", `${car.massKg} kg · ${car.powerKw} kW`),
+        el("span", "", car.drivingSystemLabel),
+      );
       grid.appendChild(card);
     }
     const previewWrap = el("div", "preview-wrap");
@@ -217,14 +240,18 @@ export class UiShell {
       const card = button(track.name, `track-chip ${track.id === this.selection.trackId ? "selected" : ""}`, () => {
         this.selection.trackId = track.id;
         this.handlers.onSelectionChange(this.selection);
-        this.render();
+        void preloadPackTrack(track.id).then(() => this.render());
       });
       tracks.appendChild(card);
     }
     const mini = el("canvas", "garage-minimap");
     mini.width = 360;
     mini.height = 180;
-    drawTrackMinimap(mini, loadTrack(this.selection.trackId));
+    try {
+      drawTrackMinimap(mini, loadTrack(this.selection.trackId));
+    } catch {
+      void preloadPackTrack(this.selection.trackId).then(() => this.render());
+    }
     panel.append(head, filters, grid, previewWrap, specs, tracks, mini, button("ไปตั้งค่าการแข่ง", "dm-btn primary", this.handlers.onOpenSetup));
     queueMicrotask(() => {
       this.preview = new CarPreview(canvas);
@@ -242,6 +269,7 @@ export class UiShell {
     panel.append(
       this.selectField("Track", listTracks().map((t) => [t.id, t.name]), this.selection.trackId, (value) => {
         this.selection.trackId = value as TrackId;
+        void preloadPackTrack(this.selection.trackId);
       }),
       this.selectField("Car", listVehiclePresets().map((c) => [c.id, c.displayName]), this.selection.carId, (value) => {
         this.selection.carId = value as SelectableCarId;
@@ -261,6 +289,19 @@ export class UiShell {
       this.selectField("AI difficulty", AI_DIFFICULTIES.map((d) => [d, d]), this.selection.aiDifficulty, (value) => {
         this.selection.aiDifficulty = value as AiDifficulty;
       }),
+      this.selectField(
+        "Player difficulty",
+        PLAYER_DIFFICULTY_LEVELS.map((level) => [String(level), PLAYER_DIFFICULTY_LABELS[level]]),
+        String(this.selection.playerDifficulty),
+        (value) => {
+          const level = Number(value) as PlayerDifficultyLevel;
+          this.selection.playerDifficulty = level;
+          this.selection.assists = assistsForDifficulty(level);
+          const car = listVehiclePresets().find((entry) => entry.id === this.selection.carId);
+          if (car?.nativeAbs && this.selection.assists.abs === "off") this.selection.assists.abs = "low";
+          if (car?.nativeTc && this.selection.assists.tc === 0) this.selection.assists.tc = 2;
+        },
+      ),
       this.selectField("Weather", WEATHER_PRESETS.map((w) => [w, w]), this.selection.weather, (value) => {
         this.selection.weather = value as WeatherPreset;
       }),
@@ -283,6 +324,36 @@ export class UiShell {
         this.selection.assists.gearbox = value as GearboxMode;
       }),
     );
+    const assistRow = el("div", "assist-row");
+    assistRow.dataset.role = "assist-toggles";
+    const assistBtn = (label: string, on: boolean, toggle: () => void) => {
+      const b = button(`${label}: ${on ? "ON" : "OFF"}`, `dm-btn ${on ? "primary" : ""}`, () => {
+        toggle();
+        this.handlers.onAssistsChange(this.selection);
+        this.render();
+      });
+      assistRow.appendChild(b);
+    };
+    assistBtn("ABS", this.selection.assists.abs !== "off", () => {
+      this.selection.assists.abs = this.selection.assists.abs === "off" ? "low" : "off";
+    });
+    assistBtn("TC", this.selection.assists.tc > 0, () => {
+      this.selection.assists.tc = this.selection.assists.tc > 0 ? 0 : 2;
+    });
+    assistBtn("ESP", this.selection.assists.esp, () => {
+      this.selection.assists.esp = !this.selection.assists.esp;
+      this.selection.assists.stability01 = this.selection.assists.esp ? 0.25 : 0;
+    });
+    assistBtn("Steer assist", this.selection.assists.steeringAssist, () => {
+      this.selection.assists.steeringAssist = !this.selection.assists.steeringAssist;
+    });
+    assistBtn("Brake assist", this.selection.assists.brakingAssist, () => {
+      this.selection.assists.brakingAssist = !this.selection.assists.brakingAssist;
+    });
+    assistBtn("Racing line", this.selection.racingLine, () => {
+      this.selection.racingLine = !this.selection.racingLine;
+    });
+    panel.append(assistRow);
     panel.append(
       this.checkField("Dynamic weather", this.selection.dynamicWeather, (checked) => {
         this.selection.dynamicWeather = checked;
@@ -518,6 +589,8 @@ export class UiShell {
     }
     const rows: Array<[string, string]> = [
       ["Class", car.carClass],
+      ["Drive", car.drivingSystemLabel],
+      ["Layout", `${car.drivetrain.toUpperCase()} · ${car.engineLayout}`],
       ["Mass", `${car.massKg} kg`],
       ["Power", `${car.powerKw} kW`],
       ["Hybrid", car.hybridEnabled ? "ERS estimated" : "none"],

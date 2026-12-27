@@ -1,16 +1,17 @@
 import * as THREE from "three";
-import { buildFullPhaseCar, getFullPhaseCarSpec, type FullPhaseCarId, type FullPhaseVehicleRigHandles } from "./vehicles";
+import { attachGlbCar, createPlaceholderCar, type GlbCarView } from "../render/glbCar";
 
 export class CarPreview {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
   private readonly camera: THREE.PerspectiveCamera;
-  private rig: FullPhaseVehicleRigHandles | null = null;
-  private visualId: FullPhaseCarId | null = null;
+  private rig: GlbCarView | null = null;
+  private visualId: string | null = null;
   private frame = 0;
   private running = false;
   private yaw = 0.7;
   cockpitView = false;
+  private loadToken = 0;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -25,12 +26,16 @@ export class CarPreview {
     this.resize();
   }
 
-  setCar(visualId: FullPhaseCarId): void {
+  setCar(visualId: string): void {
     if (this.visualId === visualId && this.rig) return;
     this.clearCar();
-    this.rig = buildFullPhaseCar(getFullPhaseCarSpec(visualId), { lod: 1, castShadow: false, contactShadow: true });
+    this.rig = createPlaceholderCar(visualId);
     this.visualId = visualId;
     this.scene.add(this.rig.root);
+    const token = ++this.loadToken;
+    void attachGlbCar(this.rig, visualId).then(() => {
+      if (token !== this.loadToken) return;
+    });
   }
 
   start(): void {

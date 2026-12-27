@@ -67,11 +67,9 @@ export class GamepadInput {
     const pressed = pad.buttons.map((button) => button.pressed);
     const edge = (index: number) => Boolean(pressed[index]) && !this.prevButtons[index];
     const actions: FrameActions = {
-      reset: false,
+      ...emptyFrameActions(),
       cycleCamera: edge(2),
-      toggleGarage: false,
       cycleErs: edge(3),
-      toggleHeadlights: false,
       cycleMfd: edge(8),
       pause: edge(9),
       mfdAdjust: edge(15) ? 1 : edge(14) ? -1 : 0,
@@ -84,6 +82,7 @@ export class GamepadInput {
       handbrake: buttonPressed(pad, 10),
       shiftUp: edge(5),
       shiftDown: edge(4),
+      drs: buttonPressed(pad, 12),
     };
     this.prevButtons = pressed;
     return { connected: true, id: pad.id, drive, actions };

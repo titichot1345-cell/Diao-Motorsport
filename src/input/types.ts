@@ -5,6 +5,7 @@ export interface DriveInput {
   handbrake: boolean;
   shiftUp: boolean;
   shiftDown: boolean;
+  drs: boolean;
 }
 
 export interface FrameActions {
@@ -17,10 +18,17 @@ export interface FrameActions {
   pause: boolean;
   mfdAdjust: -1 | 0 | 1;
   togglePitLimiter: boolean;
+  toggleRacingLine: boolean;
+  toggleAbs: boolean;
+  toggleTc: boolean;
+  toggleEsp: boolean;
+  toggleSteerAssist: boolean;
+  toggleBrakeAssist: boolean;
+  toggleGearbox: boolean;
 }
 
 export function emptyDriveInput(): DriveInput {
-  return { throttle: 0, brake: 0, steer: 0, handbrake: false, shiftUp: false, shiftDown: false };
+  return { throttle: 0, brake: 0, steer: 0, handbrake: false, shiftUp: false, shiftDown: false, drs: false };
 }
 
 export function emptyFrameActions(): FrameActions {
@@ -34,5 +42,12 @@ export function emptyFrameActions(): FrameActions {
     pause: false,
     mfdAdjust: 0,
     togglePitLimiter: false,
+    toggleRacingLine: false,
+    toggleAbs: false,
+    toggleTc: false,
+    toggleEsp: false,
+    toggleSteerAssist: false,
+    toggleBrakeAssist: false,
+    toggleGearbox: false,
   };
 }

@@ -21,6 +21,14 @@ const PREVENT = new Set([
   "KeyZ",
   "KeyP",
   "KeyL",
+  "KeyT",
+  "KeyF",
+  "Digit1",
+  "Digit2",
+  "Digit3",
+  "Digit4",
+  "Digit5",
+  "Digit6",
   "BracketLeft",
   "BracketRight",
   "Escape",
@@ -37,6 +45,13 @@ export class KeyboardInput {
   private mfdQueued = false;
   private pauseQueued = false;
   private pitLimiterQueued = false;
+  private racingLineQueued = false;
+  private absQueued = false;
+  private tcQueued = false;
+  private espQueued = false;
+  private steerAssistQueued = false;
+  private brakeAssistQueued = false;
+  private gearboxQueued = false;
   private shiftUpQueued = false;
   private shiftDownQueued = false;
   private mfdAdjustQueued: -1 | 0 | 1 = 0;
@@ -63,6 +78,13 @@ export class KeyboardInput {
     if (event.code === "KeyM" || event.code === "Tab") this.mfdQueued = true;
     if (event.code === "Escape" || event.code === "KeyP") this.pauseQueued = true;
     if (event.code === "KeyL") this.pitLimiterQueued = true;
+    if (event.code === "KeyT") this.racingLineQueued = true;
+    if (event.code === "Digit1") this.absQueued = true;
+    if (event.code === "Digit2") this.tcQueued = true;
+    if (event.code === "Digit3") this.espQueued = true;
+    if (event.code === "Digit4") this.steerAssistQueued = true;
+    if (event.code === "Digit5") this.brakeAssistQueued = true;
+    if (event.code === "Digit6") this.gearboxQueued = true;
     if (event.code === "KeyQ" || event.code === "BracketRight") this.shiftUpQueued = true;
     if (event.code === "KeyZ" || event.code === "BracketLeft") this.shiftDownQueued = true;
     if (event.code === "BracketRight" && event.shiftKey) this.mfdAdjustQueued = 1;
@@ -93,6 +115,13 @@ export class KeyboardInput {
       pause: this.pauseQueued,
       mfdAdjust: this.mfdAdjustQueued,
       togglePitLimiter: this.pitLimiterQueued,
+      toggleRacingLine: this.racingLineQueued,
+      toggleAbs: this.absQueued,
+      toggleTc: this.tcQueued,
+      toggleEsp: this.espQueued,
+      toggleSteerAssist: this.steerAssistQueued,
+      toggleBrakeAssist: this.brakeAssistQueued,
+      toggleGearbox: this.gearboxQueued,
     };
     const drive: DriveInput = {
       throttle,
@@ -101,6 +130,7 @@ export class KeyboardInput {
       handbrake: this.drivingEnabled && this.down.has("Space"),
       shiftUp: this.shiftUpQueued,
       shiftDown: this.shiftDownQueued,
+      drs: this.drivingEnabled && this.down.has("KeyF"),
     };
     this.resetQueued = false;
     this.cameraQueued = false;
@@ -113,6 +143,14 @@ export class KeyboardInput {
     this.shiftUpQueued = false;
     this.shiftDownQueued = false;
     this.mfdAdjustQueued = 0;
+    this.racingLineQueued = false;
+    this.absQueued = false;
+    this.tcQueued = false;
+    this.espQueued = false;
+    this.steerAssistQueued = false;
+    this.brakeAssistQueued = false;
+    this.gearboxQueued = false;
+    this.pitLimiterQueued = false;
     return { drive, actions };
   }
 }

@@ -1,6 +1,6 @@
 import type { Vec2 } from "../core/math";
 
-export type SurfaceKind = "asphalt" | "kerb" | "grass" | "barrier";
+export type SurfaceKind = "asphalt" | "kerb" | "grass" | "gravel" | "dirt" | "snow" | "ice" | "concrete" | "barrier";
 
 export type TrackProvenance =
   | "synthetic-estimated"
@@ -16,6 +16,8 @@ export interface TrackSample {
   curvature: number;
   kerb: boolean;
   elevationM: number;
+  halfWidthM?: number;
+  bankSlope?: number;
 }
 
 export interface TrackQuery {
@@ -28,6 +30,9 @@ export interface TrackQuery {
   tangent: Vec2;
   normal: Vec2;
   elevationM: number;
+  bankSlope: number;
+  normal3: { x: number; y: number; z: number };
+  halfWidthM: number;
 }
 
 export interface Checkpoint {
@@ -74,4 +79,10 @@ export interface TrackLayout {
   bounds: TrackBounds;
   elevationStatus: string;
   geometryStatus: string;
+  visualGlbUrl?: string;
+  collisionGlbUrl?: string;
+  packCoordinates?: "glb-y-up-x-east-z-south";
+  closed?: boolean;
+  layoutType?: string;
+  defaultSurface?: SurfaceKind;
 }

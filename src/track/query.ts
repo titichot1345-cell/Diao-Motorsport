@@ -5,7 +5,49 @@ function wrapS(s: number, lengthM: number): number {
   return ((s % lengthM) + lengthM) % lengthM;
 }
 
+const CELL_M = 24;
+const indexCache = new WeakMap<TrackLayout, Map<string, number[]>>();
+
+function cellKey(x: number, y: number): string {
+  return `${Math.floor(x / CELL_M)}:${Math.floor(y / CELL_M)}`;
+}
+
+function sampleIndex(track: TrackLayout): Map<string, number[]> {
+  const cached = indexCache.get(track);
+  if (cached) return cached;
+  const map = new Map<string, number[]>();
+  for (let i = 0; i < track.samples.length; i += 1) {
+    const key = cellKey(track.samples[i].position.x, track.samples[i].position.y);
+    const bucket = map.get(key);
+    if (bucket) bucket.push(i);
+    else map.set(key, [i]);
+  }
+  indexCache.set(track, map);
+  return map;
+}
+
 export function nearestSampleIndex(track: TrackLayout, point: Vec2): number {
+  if (track.samples.length > 400) {
+    const map = sampleIndex(track);
+    const cx = Math.floor(point.x / CELL_M);
+    const cy = Math.floor(point.y / CELL_M);
+    let best = 0;
+    let bestD = Infinity;
+    for (let dx = -2; dx <= 2; dx += 1) {
+      for (let dy = -2; dy <= 2; dy += 1) {
+        const bucket = map.get(`${cx + dx}:${cy + dy}`);
+        if (!bucket) continue;
+        for (const i of bucket) {
+          const d = distSq(track.samples[i].position, point);
+          if (d < bestD) {
+            bestD = d;
+            best = i;
+          }
+        }
+      }
+    }
+    if (bestD < Infinity) return best;
+  }
   let best = 0;
   let bestD = Infinity;
   for (let i = 0; i < track.samples.length; i += 1) {
@@ -38,12 +80,14 @@ function projectOnSegment(point: Vec2, a: TrackSample, b: TrackSample, lengthM: 
   };
 }
 
-export function classifySurface(track: TrackLayout, lateralM: number, kerb: boolean): SurfaceKind {
+export function classifySurface(track: TrackLayout, lateralM: number, kerb: boolean, halfWidthM = track.roadHalfWidthM): SurfaceKind {
   const absLat = Math.abs(lateralM);
   if (absLat > track.barrierOffsetM) return "barrier";
-  if (absLat <= track.roadHalfWidthM + 0.05) return "asphalt";
-  if (kerb && absLat <= track.roadHalfWidthM + track.kerbWidthM + 0.05) return "kerb";
-  return "grass";
+  if (absLat <= halfWidthM + 0.05) return "asphalt";
+  if (kerb && absLat <= halfWidthM + track.kerbWidthM + 0.05) return "kerb";
+  if (absLat <= halfWidthM + track.kerbWidthM + 3.2) return "grass";
+  if (absLat <= track.barrierOffsetM) return "gravel";
+  return "barrier";
 }
 
 export function queryTrack(track: TrackLayout, point: Vec2): TrackQuery {
@@ -79,23 +123,33 @@ export function queryTrack(track: TrackLayout, point: Vec2): TrackQuery {
   const normal = leftNormal(best.tangent);
   const lateralM = dot(sub(point, best.nearest), normal);
   const sample = track.samples[nearestSampleIndex(track, best.nearest)];
-  const surface = classifySurface(track, lateralM, sample.kerb);
+  const halfWidthM = sample.halfWidthM ?? track.roadHalfWidthM;
+  const surface = classifySurface(track, lateralM, sample.kerb, halfWidthM);
   const nextIndex = track.samples.findIndex((entry) => entry.s > best.s);
   const a = sample;
   const b = track.samples[(nextIndex === -1 ? 0 : nextIndex) % track.samples.length];
   const span = b.s > a.s ? b.s - a.s : track.lengthM - a.s;
   const t = span > 1e-9 ? Math.min(1, Math.max(0, (best.s - a.s) / span)) : 0;
   const elevationM = a.elevationM + (b.elevationM - a.elevationM) * t;
+  const bankSlope = (a.bankSlope ?? 0) + ((b.bankSlope ?? 0) - (a.bankSlope ?? 0)) * t;
+  const grade = span > 1e-6 ? (b.elevationM - a.elevationM) / span : 0;
+  const nx = -best.tangent.x * grade + normal.x * bankSlope;
+  const ny = 1;
+  const nz = -(-best.tangent.y * grade + normal.y * bankSlope);
+  const nLen = Math.hypot(nx, ny, nz) || 1;
   return {
     s: best.s,
     lateralM,
     surface,
-    onRoad: surface === "asphalt" || surface === "kerb",
+    onRoad: surface === "asphalt" || surface === "kerb" || surface === "concrete",
     headingRad: Math.atan2(best.tangent.y, best.tangent.x),
     nearest: best.nearest,
     tangent: best.tangent,
     normal,
-    elevationM,
+    elevationM: elevationM + lateralM * bankSlope,
+    bankSlope,
+    normal3: { x: nx / nLen, y: ny / nLen, z: nz / nLen },
+    halfWidthM,
   };
 }
 
@@ -109,8 +163,18 @@ export function surfaceGrip(surface: SurfaceKind): number {
       return 1.38;
     case "kerb":
       return 1.08;
+    case "concrete":
+      return 1.22;
     case "grass":
       return 0.48;
+    case "gravel":
+      return 0.62;
+    case "dirt":
+      return 0.58;
+    case "snow":
+      return 0.34;
+    case "ice":
+      return 0.18;
     case "barrier":
       return 0.9;
   }
@@ -119,4 +183,19 @@ export function surfaceGrip(surface: SurfaceKind): number {
 export function isInsideBarrier(track: TrackLayout, point: Vec2, marginM = 0): boolean {
   const q = queryTrack(track, point);
   return Math.abs(q.lateralM) <= track.barrierOffsetM - marginM;
+}
+
+export function querySurface3(
+  track: TrackLayout,
+  xM: number,
+  yM: number,
+): { heightM: number; normal: { x: number; y: number; z: number }; surface: SurfaceKind; grip: number; bankSlope: number } {
+  const q = queryTrack(track, { x: xM, y: yM });
+  return {
+    heightM: q.elevationM,
+    normal: q.normal3,
+    surface: q.surface === "barrier" ? "grass" : q.surface,
+    grip: surfaceGrip(q.surface === "barrier" ? "grass" : q.surface),
+    bankSlope: q.bankSlope,
+  };
 }

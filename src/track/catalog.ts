@@ -7,10 +7,24 @@ import leMans from "../data/tracks/le-mans.json";
 import portimao from "../data/tracks/portimao.json";
 import spa from "../data/tracks/spa.json";
 import { buildSamples, computeBounds, sectorCheckpoints, startPoseFromSamples } from "./geometry";
+import {
+  FORMULA_PACK_TRACKS,
+  getFormulaPackTrack,
+  loadPackJson,
+  loadPackTrack,
+} from "./pack";
+import {
+  EXPANSION_TRACKS,
+  getExpansionTrack,
+  loadExpansionJson,
+} from "./expansion02";
 import type { TrackLayout, TrackProvenance } from "./types";
 import { wecToDiaoSi } from "./wecCoords";
 
-export const TRACK_IDS = [
+export { preloadPackTrack, preloadAllPackTracks } from "./pack";
+export { EXPANSION_TRACK_IDS, RALLY_STAGE_CATALOG, preloadAllExpansionTracks, preloadExpansionTrack } from "./expansion02";
+
+const BASE_TRACK_IDS = [
   "clayridge",
   "laguna-seca",
   "spa",
@@ -20,6 +34,11 @@ export const TRACK_IDS = [
   "catalunya",
   "buriram",
 ] as const;
+
+export const FORMULA_PACK_TRACK_IDS = FORMULA_PACK_TRACKS.map((track) => track.id);
+export const EXPANSION_PACK_TRACK_IDS = EXPANSION_TRACKS.map((track) => track.id);
+
+export const TRACK_IDS = [...BASE_TRACK_IDS, ...FORMULA_PACK_TRACK_IDS, ...EXPANSION_PACK_TRACK_IDS] as const;
 
 export type TrackId = (typeof TRACK_IDS)[number];
 
@@ -61,7 +80,7 @@ export interface TrackSummary {
   attribution: string;
 }
 
-const CATALOG_FILES: Record<TrackId, CatalogTrackFile> = {
+const CATALOG_FILES: Record<string, CatalogTrackFile> = {
   clayridge: clayridge as CatalogTrackFile,
   "laguna-seca": lagunaSeca as CatalogTrackFile,
   spa: spa as CatalogTrackFile,
@@ -86,6 +105,10 @@ function provenanceFor(file: CatalogTrackFile): TrackProvenance {
   return "estimated-osm-dem";
 }
 
+export function isPackVisualTrack(id: string): boolean {
+  return Boolean(getFormulaPackTrack(id) || getExpansionTrack(id));
+}
+
 function isWecPortedTrack(id: string): boolean {
   return id !== "buriram";
 }
@@ -96,7 +119,6 @@ function centerlineFromFile(file: CatalogTrackFile) {
     if (!isWecPortedTrack(file.id)) {
       return { x: point[0], y: point[1], elevationM };
     }
-    // Catalog arrays are [wec_x, wec_z, elevation_m] for WEC-ported circuits.
     const converted = wecToDiaoSi(point[0], point[1]);
     return { x: converted.xM, y: converted.yM, elevationM };
   });
@@ -109,9 +131,57 @@ function centerlineFromFile(file: CatalogTrackFile) {
   return points;
 }
 
+function packSummary(id: string): CatalogTrackFile {
+  const meta = getFormulaPackTrack(id) ?? getExpansionTrack(id);
+  if (!meta) throw new Error(`Unknown pack track ${id}`);
+  return {
+    id: meta.id,
+    name: meta.name,
+    country: meta.country,
+    description: `Estimated ${meta.status} pack layout`,
+    source: meta.centerlineSource,
+    license: "ODbL 1.0 / MIT / LGPL-3.0",
+    attribution: meta.attribution,
+    accuracy: "Estimated GIS pack, not a survey",
+    officialLength: meta.referenceLengthM,
+    generatedLength: meta.generatedLengthM,
+    width: (meta.widthMinM + meta.widthMaxM) / 2,
+    widthStatus: meta.widthSource,
+    direction: "cw",
+    startStatus: "approximate",
+    geometryStatus: "pack",
+    elevationStatus: meta.elevationSource,
+    bankingStatus: "illustrative",
+    pitLaneStatus: "illustrative",
+    points: [],
+  };
+}
+
 export function loadCatalogTrack(id: TrackId): TrackLayout {
   const cached = cache.get(id);
   if (cached) return cached;
+  const pack = getFormulaPackTrack(id);
+  if (pack) {
+    const layout = loadPackTrack(loadPackJson(pack), pack.visualGlb, pack.collisionGlb, {
+      id: pack.id,
+      name: pack.name,
+      country: pack.country,
+    });
+    cache.set(id, layout);
+    return layout;
+  }
+  const expansion = getExpansionTrack(id);
+  if (expansion) {
+    const layout = loadPackTrack(loadExpansionJson(expansion), expansion.visualGlb, expansion.collisionGlb, {
+      id: expansion.id,
+      name: expansion.name,
+      country: expansion.country,
+    });
+    layout.closed = expansion.closed;
+    layout.layoutType = expansion.layoutType;
+    cache.set(id, layout);
+    return layout;
+  }
   const file = CATALOG_FILES[id];
   const points = centerlineFromFile(file);
   if (points.length < 8) {
@@ -158,7 +228,8 @@ export function loadTrack(id: string = DEFAULT_TRACK_ID): TrackLayout {
 
 export function listTracks(): TrackSummary[] {
   return TRACK_IDS.map((id) => {
-    const file = CATALOG_FILES[id];
+    const pack = getFormulaPackTrack(id) ?? getExpansionTrack(id);
+    const file = pack ? packSummary(id) : CATALOG_FILES[id];
     return {
       id,
       name: file.name,
@@ -166,7 +237,7 @@ export function listTracks(): TrackSummary[] {
       lengthM: file.officialLength ?? file.generatedLength,
       officialLengthM: file.officialLength,
       widthM: file.width,
-      provenance: provenanceFor(file),
+      provenance: pack ? "estimated-osm-dem" : provenanceFor(file),
       accuracyNote: file.accuracy,
       geometryStatus: file.geometryStatus,
       license: file.license ?? "Unknown",
@@ -176,5 +247,5 @@ export function listTracks(): TrackSummary[] {
 }
 
 export function getCatalogFile(id: TrackId): CatalogTrackFile {
-  return CATALOG_FILES[id];
+  return getFormulaPackTrack(id) || getExpansionTrack(id) ? packSummary(id) : CATALOG_FILES[id];
 }

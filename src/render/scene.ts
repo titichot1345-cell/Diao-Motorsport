@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import type { TrackLayout } from "../track/types";
 import type { VehicleState } from "../physics/types";
-import type { FullPhaseCarId } from "../ui/vehicles";
 import { createCarView, disposeCarView, setCockpitBodyVisible, syncCarView, type CarView } from "./car";
+import { disposeTrackGlb, loadTrackGlb } from "./glbTrack";
+import { buildRacingLineMesh } from "./racingLineMesh";
 import { CameraRig, type CameraMode } from "./cameras";
 import { lightingAtHour } from "./lighting";
 import { RainField } from "./rain";
@@ -21,7 +22,7 @@ export interface SceneDrawOptions {
 
 export interface OpponentDraw {
   id: string;
-  visualId: FullPhaseCarId;
+  visualId: string;
   state: VehicleState;
   braking: boolean;
   headlightsOn: boolean;
@@ -37,6 +38,9 @@ export class RaceRenderer {
   private track: TrackLayout;
   private trackRoot: THREE.Group | null = null;
   private sceneryRoot: THREE.Group | null = null;
+  private racingLineRoot: THREE.Group | null = null;
+  racingLineVisible = false;
+  private packTrackToken = 0;
   private readonly canvas: HTMLCanvasElement;
   private readonly sun: THREE.DirectionalLight;
   private readonly hemi: THREE.HemisphereLight;
@@ -45,7 +49,7 @@ export class RaceRenderer {
   private fogSpanM = 280;
   quality: "low" | "auto" | "high" = "high";
 
-  constructor(canvas: HTMLCanvasElement, track: TrackLayout, visualId: FullPhaseCarId) {
+  constructor(canvas: HTMLCanvasElement, track: TrackLayout, visualId: string) {
     this.canvas = canvas;
     this.track = track;
     const context = canvas.getContext("webgl2", { antialias: true, alpha: false });
@@ -114,7 +118,7 @@ export class RaceRenderer {
     this.cameras.resetChase();
   }
 
-  setCar(visualId: FullPhaseCarId): void {
+  setCar(visualId: string): void {
     this.scene.remove(this.car.rig.root);
     disposeCarView(this.car);
     this.car = createCarView(visualId);
@@ -122,7 +126,7 @@ export class RaceRenderer {
     this.cameras.bindCar(this.car.rig.root, this.car.rig);
   }
 
-  setOpponents(visualIds: FullPhaseCarId[]): void {
+  setOpponents(visualIds: string[]): void {
     for (const view of this.opponents) {
       this.scene.remove(view.rig.root);
       disposeCarView(view);
@@ -245,10 +249,48 @@ export class RaceRenderer {
     this.trackRoot = buildTrackMeshes(track);
     this.sceneryRoot = buildScenery(track);
     this.scene.add(this.trackRoot, this.sceneryRoot);
+    this.setRacingLineVisible(this.racingLineVisible);
     this.cameras.bindTrack(track);
+    if (track.visualGlbUrl) {
+      const token = ++this.packTrackToken;
+      void loadTrackGlb(track.visualGlbUrl).then((root) => {
+        if (token !== this.packTrackToken) return;
+        if (this.trackRoot) {
+          this.scene.remove(this.trackRoot);
+          disposeObject3D(this.trackRoot);
+          this.trackRoot = null;
+        }
+        if (this.sceneryRoot) {
+          this.scene.remove(this.sceneryRoot);
+          disposeObject3D(this.sceneryRoot);
+          this.sceneryRoot = null;
+        }
+        this.trackRoot = root;
+        this.scene.add(root);
+      });
+    } else {
+      disposeTrackGlb();
+    }
 
     const span = Math.hypot(track.bounds.maxX - track.bounds.minX, track.bounds.maxY - track.bounds.minY);
     this.fogSpanM = Math.max(320, span * 1.15);
     this.cameras?.setFar(Math.max(2400, span * 2.4));
+  }
+
+  setRacingLineVisible(visible: boolean): void {
+    this.racingLineVisible = visible;
+    if (this.racingLineRoot) {
+      this.scene.remove(this.racingLineRoot);
+      disposeObject3D(this.racingLineRoot);
+      this.racingLineRoot = null;
+    }
+    if (!visible) return;
+    this.racingLineRoot = buildRacingLineMesh(this.track);
+    this.scene.add(this.racingLineRoot);
+  }
+
+  toggleRacingLine(): boolean {
+    this.setRacingLineVisible(!this.racingLineVisible);
+    return this.racingLineVisible;
   }
 }

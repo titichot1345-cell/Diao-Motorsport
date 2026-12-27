@@ -3,6 +3,7 @@ import type { SelectableCarId } from "../physics/params";
 import type { TimeOfDayPreset, WeatherPreset } from "../physics/environment";
 import type { TireCompound } from "../physics/tires";
 import { DEFAULT_ASSISTS, type AssistConfig } from "../physics/assists";
+import { assistsForDifficulty, type PlayerDifficultyLevel } from "../physics/playerDifficulty";
 import type { AiDifficulty } from "../ai/difficulty";
 import type { SessionMode, StartType } from "../race/sessionControl";
 
@@ -24,6 +25,8 @@ export interface SessionSelection {
   aiDifficulty: AiDifficulty;
   aiClassMix: boolean;
   autoPitLimiter: boolean;
+  playerDifficulty: PlayerDifficultyLevel;
+  racingLine: boolean;
 }
 
 export interface SettingsState {
@@ -63,7 +66,6 @@ export function defaultSessionSelection(trackId: TrackId, carId: SelectableCarId
     timeScale: 30,
     compound: "medium",
     dynamicWeather: false,
-    assists: defaultAssists(),
     raceLaps: 3,
     sessionMode: "race",
     startType: "standing",
@@ -71,5 +73,8 @@ export function defaultSessionSelection(trackId: TrackId, carId: SelectableCarId
     aiDifficulty: "medium",
     aiClassMix: true,
     autoPitLimiter: true,
+    playerDifficulty: 3,
+    racingLine: true,
+    assists: assistsForDifficulty(3),
   };
 }

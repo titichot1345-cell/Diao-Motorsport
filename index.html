@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="เกมต้นฉบับของ Diao Motorsport เปิดในเบราว์เซอร์ — ลานตรงสังเคราะห์ คำสั่งขับ และความเร็วจากโมดูลจำลอง ไม่ใช่ผังสนามจริง"
+    />
+    <title>Diao Motorsport — เปิดเกมในเบราว์เซอร์</title>
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./src/ui/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">ข้ามไปยังลานปั้น</a>
+
+    <header class="masthead">
+      <div class="stamp" aria-hidden="true">
+        <img src="./assets/favicon.svg" width="48" height="48" alt="" />
+      </div>
+      <div class="masthead-copy">
+        <p class="eyebrow">DIAO MOTORSPORT</p>
+        <h1>เปิดเกมในเบราว์เซอร์ — โต๊ะเตาเผา</h1>
+        <p class="lede">
+          หน้าเว็บต้นฉบับสำหรับขับบนลานตรงสังเคราะห์ กดคันเร่งแล้วก้อนดินเลื่อนตามตำแหน่งจากโมดูลจำลอง
+          ทิศทางภาพเป็นงานปั้นดินเหนียว ไม่คัดลอก HUD หรือตัวรถจากเกมอื่น และลานนี้ไม่ใช่ผังสนามสำรวจ
+        </p>
+      </div>
+    </header>
+
+    <main id="main" class="shell">
+      <p
+        id="physics-status"
+        class="banner"
+        data-testid="physics-status"
+        role="status"
+        aria-live="polite"
+      >
+        กำลังตรวจโมดูลจำลอง…
+      </p>
+
+      <section class="stage-panel" aria-labelledby="stage-title">
+        <div class="panel-head">
+          <h2 id="stage-title">ลานตรงในสตูดิโอ</h2>
+          <p>
+            ลานสังเคราะห์สำหรับเปิดเกมในเบราว์เซอร์ ขีดบนแท่นเลื่อนตามตำแหน่ง
+            <span data-testid="stage-position">ตำแหน่ง —</span>
+            โมดูลนี้ยังไม่เลี้ยว พวงมาลัยจึงยังไม่เปลี่ยนทิศ
+          </p>
+        </div>
+        <div class="stage" data-testid="studio-stage">
+          <svg
+            class="studio-svg"
+            viewBox="0 0 640 320"
+            role="img"
+            aria-labelledby="studio-title studio-desc"
+          >
+            <title id="studio-title">โต๊ะปั้นดินต้นแบบ</title>
+            <desc id="studio-desc">
+              ลานตรงสังเคราะห์ในสตูดิโอ ขีดระยะเลื่อนตามตำแหน่งจำลอง ก้อนดินทรงลิ่มเป็นเครื่องหมายต้นฉบับ ไม่ใช่รถจริงหรือสนามจริง
+            </desc>
+            <defs>
+              <clipPath id="lane-clip">
+                <rect x="56" y="168" width="528" height="84" rx="10" />
+              </clipPath>
+            </defs>
+            <rect class="studio-wall" x="0" y="0" width="640" height="320" rx="28" />
+            <ellipse class="studio-glow" cx="320" cy="258" rx="210" ry="28" />
+            <rect class="studio-bench" x="48" y="150" width="544" height="120" rx="18" />
+            <rect class="studio-bench-lip" x="40" y="248" width="560" height="22" rx="8" />
+            <g clip-path="url(#lane-clip)">
+              <g class="lane-marks" data-testid="lane-marks">
+                <rect class="lane-mark" x="-64" y="176" width="8" height="68" rx="3" />
+                <rect class="lane-mark" x="56" y="176" width="8" height="68" rx="3" />
+                <rect class="lane-mark" x="176" y="176" width="8" height="68" rx="3" />
+                <rect class="lane-mark" x="296" y="176" width="8" height="68" rx="3" />
+                <rect class="lane-mark" x="416" y="176" width="8" height="68" rx="3" />
+                <rect class="lane-mark" x="536" y="176" width="8" height="68" rx="3" />
+                <rect class="lane-mark" x="656" y="176" width="8" height="68" rx="3" />
+              </g>
+            </g>
+            <g class="clay-token" data-testid="clay-token" data-position-x="" transform="translate(250 168)">
+              <image href="./assets/clay-token.svg" width="140" height="72" />
+            </g>
+            <text class="studio-caption" x="320" y="46" text-anchor="middle">
+              ลานตรงสังเคราะห์ — ยังไม่ใช่เรขาคณิตสนาม
+            </text>
+          </svg>
+        </div>
+      </section>
+
+      <section class="hud-panel" aria-labelledby="hud-title">
+        <div class="panel-head">
+          <h2 id="hud-title">แผงสถานะ</h2>
+          <p>แถบคำสั่งมาจากคีย์บอร์ดหรือปุ่มสัมผัส ความเร็วและเวลาจำลองมาจากโมดูลฟิสิกส์บนหน้านี้</p>
+        </div>
+
+        <div class="meter-grid">
+          <div class="meter" data-testid="throttle-meter">
+            <span class="meter-label" id="throttle-label">คันเร่ง (คำสั่ง)</span>
+            <div
+              class="meter-track"
+              role="meter"
+              aria-labelledby="throttle-label"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              data-bind="throttle"
+            >
+              <span class="meter-fill" data-fill="throttle"></span>
+            </div>
+            <strong data-readout="throttle">0%</strong>
+          </div>
+          <div class="meter" data-testid="brake-meter">
+            <span class="meter-label" id="brake-label">เบรก (คำสั่ง)</span>
+            <div
+              class="meter-track"
+              role="meter"
+              aria-labelledby="brake-label"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              data-bind="brake"
+            >
+              <span class="meter-fill brake" data-fill="brake"></span>
+            </div>
+            <strong data-readout="brake">0%</strong>
+          </div>
+          <div class="meter" data-testid="steer-meter">
+            <span class="meter-label" id="steer-label">พวงมาลัย (คำสั่ง)</span>
+            <div
+              class="meter-track steer"
+              role="meter"
+              aria-labelledby="steer-label"
+              aria-valuemin="-1"
+              aria-valuemax="1"
+              aria-valuenow="0"
+              data-bind="steer"
+            >
+              <span class="steer-zero" aria-hidden="true"></span>
+              <span class="meter-fill steer-fill" data-fill="steer"></span>
+            </div>
+            <strong data-readout="steer">กลาง</strong>
+          </div>
+        </div>
+
+        <dl class="telemetry" data-testid="telemetry-board">
+          <div>
+            <dt>ความเร็ว</dt>
+            <dd data-testid="sim-speed" data-sim="speed">—</dd>
+          </div>
+          <div>
+            <dt>เวลาจำลอง</dt>
+            <dd data-testid="sim-time" data-sim="time">—</dd>
+          </div>
+          <div>
+            <dt>ตำแหน่ง</dt>
+            <dd data-testid="sim-position" data-sim="position">—</dd>
+          </div>
+          <div>
+            <dt>เกียร์</dt>
+            <dd data-sim="gear">—</dd>
+          </div>
+          <div>
+            <dt>แหล่งค่า</dt>
+            <dd data-testid="sim-source" data-sim="source">ยังไม่ใช่ผลจำลอง</dd>
+          </div>
+        </dl>
+        <p class="footnote" data-testid="sim-footnote">
+          ความเร็ว เวลา และตำแหน่งมาจาก getSpeed / getReadout เท่านั้น ถ้าโมดูลหรือสัญญาไม่ครบ ช่องเหล่านี้เป็นขีด ไม่ใส่ตัวเลขสมมติ เกียร์ยังไม่มีใน API นี้ และพวงมาลัยยังไม่ถูกส่งเข้าโมดูลจำลอง
+        </p>
+      </section>
+
+      <section class="control-panel" aria-labelledby="control-title">
+        <div class="panel-head">
+          <h2 id="control-title">วิธีขับในแผงนี้</h2>
+          <p>ใช้คีย์บอร์ดได้ทั้งเดสก์ท็อปและมือถือที่ต่อคีย์บอร์ด หรือกดปุ่มดินด้านล่างค้างไว้</p>
+        </div>
+
+        <table class="legend" data-testid="control-legend">
+          <caption>คีย์บอร์ด</caption>
+          <thead>
+            <tr>
+              <th scope="col">ปุ่ม</th>
+              <th scope="col">คำสั่ง</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><kbd>W</kbd> หรือ <kbd>ลูกศรขึ้น</kbd></td>
+              <td>คันเร่ง</td>
+            </tr>
+            <tr>
+              <td><kbd>S</kbd> หรือ <kbd>ลูกศรลง</kbd></td>
+              <td>เบรก</td>
+            </tr>
+            <tr>
+              <td><kbd>A</kbd> หรือ <kbd>ลูกศรซ้าย</kbd></td>
+              <td>เลี้ยวซ้าย</td>
+            </tr>
+            <tr>
+              <td><kbd>D</kbd> หรือ <kbd>ลูกศรขวา</kbd></td>
+              <td>เลี้ยวขวา</td>
+            </tr>
+            <tr>
+              <td><kbd>Space</kbd></td>
+              <td>เบรกเสริม</td>
+            </tr>
+            <tr>
+              <td><kbd>P</kbd></td>
+              <td>หยุดรับคำสั่งชั่วคราว</td>
+            </tr>
+            <tr>
+              <td><kbd>R</kbd></td>
+              <td>รีเซ็ตคำสั่งบนแผงนี้</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="touch-pad" data-testid="touch-pad">
+          <button type="button" class="clay-btn" data-hold="steer" data-value="-1" aria-label="เลี้ยวซ้าย">
+            ซ้าย
+          </button>
+          <div class="pedals">
+            <button type="button" class="clay-btn" data-hold="brake" data-value="1" aria-label="เบรก" data-testid="touch-brake">
+              เบรก
+            </button>
+            <button
+              type="button"
+              class="clay-btn primary"
+              data-hold="throttle"
+              data-value="1"
+              aria-label="คันเร่ง"
+              data-testid="touch-throttle"
+            >
+              เร่ง
+            </button>
+          </div>
+          <button type="button" class="clay-btn" data-hold="steer" data-value="1" aria-label="เลี้ยวขวา">
+            ขวา
+          </button>
+        </div>
+
+        <div class="utility-row">
+          <button type="button" class="clay-btn ghost" data-action="pause" data-testid="pause-button">
+            หยุดรับคำสั่ง
+          </button>
+          <button type="button" class="clay-btn ghost" data-action="reset" data-testid="reset-button">
+            รีเซ็ตคำสั่ง
+          </button>
+        </div>
+        <p class="pause-flag" data-testid="pause-flag" hidden>แผงนี้หยุดรับคำสั่งอยู่ กดอีกครั้งเพื่อรับต่อ</p>
+      </section>
+
+      <p class="runtime-errors" data-testid="runtime-errors" hidden></p>
+    </main>
+
+    <footer class="colophon">
+      <p>
+        Diao Motorsport — งานต้นฉบับของทีม เปิดเกมจากหน้าเว็บนี้ได้ โมดูลจำลองเป็นจุดมวล พารามิเตอร์ยังเป็นค่าประมาณ และการเผยแพร่ยังไม่ได้รับอนุญาต
+      </p>
+    </footer>
+
+    <script type="module" src="./src/ui/main.js"></script>
+  </body>
+</html>

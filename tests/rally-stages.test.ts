@@ -14,8 +14,8 @@ beforeAll(async () => {
 const rally = EXPANSION_TRACKS.filter((track) => track.kind === "rally");
 
 describe("point-to-point rally stages", () => {
-  it("registers 66 available rally stages and leaves the rest unavailable", () => {
-    expect(rally).toHaveLength(66);
+  it("registers 85 available rally stages and leaves the rest unavailable", () => {
+    expect(rally).toHaveLength(85);
     expect(RALLY_STAGE_CATALOG.filter((stage) => stage.available).map((stage) => stage.id).sort())
       .toEqual(rally.map((track) => track.id).sort());
     for (const stage of RALLY_STAGE_CATALOG) {

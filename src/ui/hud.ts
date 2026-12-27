@@ -22,6 +22,7 @@ export interface HudModel {
   budgetExceeded: boolean;
   trackName: string;
   carName: string;
+  drivingSystem?: string;
   redlineRpm: number;
   weather: WeatherPreset;
   waterDepthMm: number;
@@ -60,6 +61,12 @@ function surfaceLabel(surface: SurfaceKind): string {
       return "OFF TRACK";
     case "gravel":
       return "GRAVEL";
+    case "dirt":
+      return "DIRT";
+    case "snow":
+      return "SNOW";
+    case "ice":
+      return "ICE";
     case "concrete":
       return "CONCRETE";
     case "barrier":
@@ -227,7 +234,7 @@ export class Hud {
 
   update(model: HudModel): void {
     setText(this.titleEl, model.trackName);
-    setText(this.carEl, `${model.carName} · estimated layout · not a surveyed track`);
+    setText(this.carEl, `${model.carName} · ${model.drivingSystem ?? "estimated"} · not a surveyed track`);
     setText(this.speedEl, Math.round(model.readout.speedKmh).toString());
     setText(this.gearEl, model.readout.gear < 0 ? "R" : model.readout.gear === 0 ? "N" : String(model.readout.gear));
     const rpmRatio = Math.min(1, model.readout.rpm / Math.max(1, model.redlineRpm));

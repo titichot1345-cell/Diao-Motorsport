@@ -32,7 +32,7 @@ export function createTrackLimitsState(): TrackLimitsState {
 }
 
 export function isOffTrackSurface(surface: SurfaceKind): boolean {
-  return surface === "grass" || surface === "gravel" || surface === "barrier";
+  return surface === "grass" || surface === "gravel" || surface === "dirt" || surface === "snow" || surface === "ice" || surface === "barrier";
 }
 
 export interface TrackLimitsStep {

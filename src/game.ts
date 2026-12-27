@@ -876,6 +876,7 @@ export class Game {
         budgetExceeded: result.budgetExceeded,
         trackName: this.track.name,
         carName: this.params.displayName,
+        drivingSystem: this.params.drivingSystemLabel,
         redlineRpm: this.params.redlineRpm,
         weather: this.env.weather,
         waterDepthMm: road.waterDepthMm,

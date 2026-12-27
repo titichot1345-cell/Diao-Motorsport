@@ -81,6 +81,11 @@ export function loadPackJson(meta: FormulaPackTrackMeta): PackTrackFile {
 }
 
 export async function preloadPackTrack(id: string): Promise<void> {
+  const { preloadExpansionTrack, getExpansionTrack } = await import("./expansion02");
+  if (getExpansionTrack(id)) {
+    await preloadExpansionTrack(id);
+    return;
+  }
   const meta = getFormulaPackTrack(id);
   if (!meta || PACK_JSON_CACHE.has(meta.jsonFile)) return;
   const key = Object.keys(PACK_LOADERS).find((path) => path.endsWith(`/${meta.jsonFile}`));
@@ -89,7 +94,9 @@ export async function preloadPackTrack(id: string): Promise<void> {
 }
 
 export async function preloadAllPackTracks(): Promise<void> {
+  const { preloadAllExpansionTracks } = await import("./expansion02");
   await Promise.all(FORMULA_PACK_TRACKS.map((track) => preloadPackTrack(track.id)));
+  await preloadAllExpansionTracks();
 }
 
 export function loadPackTrack(
@@ -161,6 +168,8 @@ export function loadPackTrack(
     visualGlbUrl,
     collisionGlbUrl,
     packCoordinates: "glb-y-up-x-east-z-south",
+    closed: file.closed !== false,
+    layoutType: (file.metadata as { layout_type?: string }).layout_type ?? "circuit",
   };
 }
 

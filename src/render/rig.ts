@@ -22,6 +22,7 @@ export interface VehicleRigHandles {
     compression_m?: { fl: number; fr: number; rl: number; rr: number };
   }) => void;
   setBrakeIntensity: (value: number) => void;
+  setDrsActive?: (active: boolean) => void;
   setHeadlightsEnabled?: (enabled: boolean) => void;
   updateRainLight?: (timeS: number, wet: boolean) => void;
   getCameraMount: (mode: CameraMountMode | string) => THREE.Object3D;

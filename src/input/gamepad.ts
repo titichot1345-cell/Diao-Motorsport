@@ -82,6 +82,7 @@ export class GamepadInput {
       handbrake: buttonPressed(pad, 10),
       shiftUp: edge(5),
       shiftDown: edge(4),
+      drs: buttonPressed(pad, 12),
     };
     this.prevButtons = pressed;
     return { connected: true, id: pad.id, drive, actions };

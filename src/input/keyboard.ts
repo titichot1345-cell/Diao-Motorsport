@@ -22,6 +22,7 @@ const PREVENT = new Set([
   "KeyP",
   "KeyL",
   "KeyT",
+  "KeyF",
   "Digit1",
   "Digit2",
   "Digit3",
@@ -129,6 +130,7 @@ export class KeyboardInput {
       handbrake: this.drivingEnabled && this.down.has("Space"),
       shiftUp: this.shiftUpQueued,
       shiftDown: this.shiftDownQueued,
+      drs: this.drivingEnabled && this.down.has("KeyF"),
     };
     this.resetQueued = false;
     this.cameraQueued = false;

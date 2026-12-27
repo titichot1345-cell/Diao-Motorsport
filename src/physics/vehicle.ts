@@ -233,6 +233,7 @@ export function createVehicleState(
     wheels: { fl: emptyWheel(), fr: emptyWheel(), rl: emptyWheel(), rr: emptyWheel() },
     brakeTempC: 80,
     shiftTimerS: 0,
+    drsActive: false,
   };
 }
 
@@ -389,7 +390,13 @@ export function integrateVehicle(
   applyEnergy(next, energy, dryMassKg);
 
   const speedNow = Math.hypot(next.vxMs, next.vzMs);
-  const aero = aeroForces(speedNow, params);
+  next.drsActive = Boolean(params.drsEnabled && input.drs && speedNow > 28 && brake < 0.1);
+  const aero = aeroForces(
+    speedNow,
+    next.drsActive
+      ? { ...params, dragCdA: params.dragCdA * 0.72, downforceClA: params.downforceClA * 0.78 }
+      : params,
+  );
   const g = STANDARD_GRAVITY_M_S2;
   const mass = next.massKg;
   const q = quatOf(next);
@@ -460,10 +467,11 @@ export function integrateVehicle(
   const tc = applyTractionControl(throttle, driveForceTotal + ersForce, gripBudgetN * 0.55, assists.tc);
   throttle = tc.throttle * next.icePowerScale;
   next.tcActive = tc.active;
-  const driveForce =
+  const iceForce =
     next.gear === 0
       ? 0
-      : throttle * ((torque * ratio * params.drivetrainEfficiency * gb.clutch01) / params.wheelRadiusM) + ersForce;
+      : throttle * ((torque * ratio * params.drivetrainEfficiency * gb.clutch01) / params.wheelRadiusM);
+  const driveForce = iceForce + (params.hybridSystem === "lmh-awd" ? 0 : ersForce);
 
   const bodyVel = quatInverseRotate(q, { x: next.vxMs, y: next.vyMs, z: next.vzMs });
   next.surgeMs = bodyVel.x;
@@ -492,7 +500,8 @@ export function integrateVehicle(
     next.wheels[id].slipAngleRad = slipAngle;
     let fx = pacejkaLite(slipRatio, 12, peak);
     let fy = -pacejkaLite(slipAngle, 14, peak);
-    const driveShare = driven.includes(id) ? driveForce / driven.length : 0;
+    let driveShare = driven.includes(id) ? driveForce / driven.length : 0;
+    if (params.hybridSystem === "lmh-awd" && (id === "fl" || id === "fr")) driveShare += ersForce / 2;
     fx += driveShare;
     const bias = front ? params.brakeBiasFront01 : 1 - params.brakeBiasFront01;
     const brakeShare = (brake * params.brakeForceN * fade * bias) / 2 + (input.handbrake && !front ? params.handbrakeForceN / 2 : 0);
@@ -544,6 +553,12 @@ export function integrateVehicle(
   if (Math.abs(next.steerRad) > 0.02 && Math.abs(next.uMs) > 3) {
     const bicycleYaw = (next.uMs / Math.max(1.2, params.wheelbaseM)) * Math.tan(next.steerRad);
     next.yawRateRadS += (bicycleYaw - next.yawRateRadS) * 0.18;
+  }
+  if (params.drivetrain === "fwd" && throttleCmd > 0.2) {
+    next.yawRateRadS += next.steerRad * throttleCmd * 0.55;
+  }
+  if (params.drivetrain === "fwd" && throttleCmd < 0.05 && Math.abs(next.uMs) > 8) {
+    next.yawRateRadS += next.steerRad * 0.12;
   }
   next.rollRateRadS = clamp(next.rollRateRadS, -2.4, 2.4);
   next.pitchRateRadS = clamp(next.pitchRateRadS, -2.4, 2.4);

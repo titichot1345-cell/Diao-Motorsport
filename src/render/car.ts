@@ -78,6 +78,7 @@ export function syncCarView(
     },
   });
   view.rig.setBrakeIntensity(braking ? 1 : 0);
+  view.rig.setDrsActive?.(Boolean(state.drsActive));
   view.rig.setHeadlightsEnabled?.(lights.headlightsOn);
   view.rig.updateRainLight?.(state.timeS, lights.rainLightOn || lights.wet);
   const intensity = lights.headlightsOn ? 2.4 : 0;

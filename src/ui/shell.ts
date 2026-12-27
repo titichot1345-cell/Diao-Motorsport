@@ -221,7 +221,12 @@ export class UiShell {
         this.render();
       });
       card.dataset.carId = car.id;
-      card.append(el("strong", "", car.displayName), el("span", "", car.carClass), el("span", "", `${car.massKg} kg · ${car.powerKw} kW`));
+      card.append(
+        el("strong", "", car.displayName),
+        el("span", "", car.carClass),
+        el("span", "", `${car.massKg} kg · ${car.powerKw} kW`),
+        el("span", "", car.drivingSystemLabel),
+      );
       grid.appendChild(card);
     }
     const previewWrap = el("div", "preview-wrap");
@@ -292,6 +297,9 @@ export class UiShell {
           const level = Number(value) as PlayerDifficultyLevel;
           this.selection.playerDifficulty = level;
           this.selection.assists = assistsForDifficulty(level);
+          const car = listVehiclePresets().find((entry) => entry.id === this.selection.carId);
+          if (car?.nativeAbs && this.selection.assists.abs === "off") this.selection.assists.abs = "low";
+          if (car?.nativeTc && this.selection.assists.tc === 0) this.selection.assists.tc = 2;
         },
       ),
       this.selectField("Weather", WEATHER_PRESETS.map((w) => [w, w]), this.selection.weather, (value) => {
@@ -581,6 +589,8 @@ export class UiShell {
     }
     const rows: Array<[string, string]> = [
       ["Class", car.carClass],
+      ["Drive", car.drivingSystemLabel],
+      ["Layout", `${car.drivetrain.toUpperCase()} · ${car.engineLayout}`],
       ["Mass", `${car.massKg} kg`],
       ["Power", `${car.powerKw} kW`],
       ["Hybrid", car.hybridEnabled ? "ERS estimated" : "none"],

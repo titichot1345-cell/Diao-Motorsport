@@ -1,6 +1,7 @@
 import { GLB_CAR_ROSTER, getGlbCar, type GlbCarRecord, type GlbUiClass } from "../data/cars/catalog";
 import type { EnergySpec } from "./energy";
 import { CLASS_PHYSICS_PROFILES, hash01, type DrivetrainLayout } from "./classProfiles";
+import { drivingSystemFor, gearRatiosForCount, type CarDrivingSystem, type EngineLayout, type HybridSystem } from "./carSystems";
 
 export type SelectableCarId = string;
 
@@ -71,6 +72,14 @@ export interface VehicleParams {
   suspensionTravelM: number;
   unsprungMassKg: number;
   shiftDelayS: number;
+  engineLayout: EngineLayout;
+  hybridSystem: HybridSystem;
+  drsEnabled: boolean;
+  hydraulicHandbrake: boolean;
+  nativeAbs: boolean;
+  nativeTc: boolean;
+  drivingSystemLabel: string;
+  drivingSystem: CarDrivingSystem;
 }
 
 export function energySpecFromParams(params: VehicleParams): EnergySpec {
@@ -94,15 +103,16 @@ function axleFromWeight(wheelbaseM: number, frontWeight: number): { frontAxleM: 
 
 function buildPreset(car: GlbCarRecord): VehicleParams {
   const profile = CLASS_PHYSICS_PROFILES[car.uiClass];
+  const system = drivingSystemFor(car);
   const massJitter = 0.97 + hash01(car.id, 11) * 0.06;
   const powerJitter = 0.96 + hash01(car.id, 23) * 0.08;
   const aeroJitter = 0.95 + hash01(car.id, 37) * 0.1;
   const gripJitter = 0.98 + hash01(car.id, 41) * 0.04;
   const massKg = profile.massKg * massJitter;
   const wheelbaseM = car.wheelbaseM;
-  const frontWeight = car.uiClass === "formula" ? 0.45 : car.uiClass.startsWith("rally") ? 0.52 : 0.48;
+  const frontWeight = system.frontWeight01;
   const axles = axleFromWeight(wheelbaseM, frontWeight);
-  const hybrid = profile.hybridEnabled;
+  const hybrid = system.hybrid !== "none";
   return {
     id: car.id,
     displayName: car.name,
@@ -115,7 +125,7 @@ function buildPreset(car: GlbCarRecord): VehicleParams {
     notes: `${car.subclass} GLB ${car.file}. Dimensions from the attached catalog are estimated. Physics numbers are original class presets, not homologation values.`,
     massKg,
     powerKw: profile.powerKw * powerJitter,
-    yawInertiaKgM2: massKg * (0.22 * car.lengthM * car.lengthM + 0.18 * car.widthM * car.widthM),
+    yawInertiaKgM2: massKg * ((system.engineLayout === "MR" ? 0.2 : 0.24) * car.lengthM * car.lengthM + 0.18 * car.widthM * car.widthM),
     inertiaRollKgM2: massKg * (0.18 * car.widthM * car.widthM + 0.12 * car.heightM * car.heightM),
     inertiaPitchKgM2: massKg * (0.22 * car.lengthM * car.lengthM + 0.12 * car.heightM * car.heightM),
     wheelbaseM,
@@ -129,14 +139,14 @@ function buildPreset(car: GlbCarRecord): VehicleParams {
     downforceClA: profile.downforceClA * aeroJitter,
     rollingResistance: profile.rollingResistance,
     brakeForceN: profile.brakeForceN,
-    handbrakeForceN: profile.brakeForceN * 0.45,
+    handbrakeForceN: system.hydraulicHandbrake ? profile.brakeForceN * 0.72 : profile.brakeForceN * 0.45,
     peakEngineTorqueNm: profile.peakEngineTorqueNm * powerJitter,
     idleRpm: profile.idleRpm,
     redlineRpm: profile.redlineRpm,
     shiftUpRpm: profile.shiftUpRpm,
     shiftDownRpm: profile.shiftDownRpm,
     clutchSpeedMs: 6.2,
-    gearRatios: [...profile.gearRatios],
+    gearRatios: gearRatiosForCount(system.gearCount),
     reverseRatio: profile.reverseRatio,
     finalDrive: profile.finalDrive,
     drivetrainEfficiency: 0.9,
@@ -150,10 +160,10 @@ function buildPreset(car: GlbCarRecord): VehicleParams {
     ersCapacityJ: hybrid ? 4_000_000 : 0,
     ersMaxDeployW: hybrid ? 120_000 : 0,
     ersMaxRegenW: hybrid ? 120_000 : 0,
-    ersMinDeploySpeedMs: hybrid ? 12 : 0,
-    virtualEnergyEnabled: car.uiClass === "hypercar" || car.uiClass === "lmgt3" || car.uiClass === "lmp2",
+    ersMinDeploySpeedMs: system.hybrid === "lmh-awd" ? 190 / 3.6 : hybrid ? 12 : 0,
+    virtualEnergyEnabled: system.hybrid === "lmh-awd" || system.hybrid === "lmdh-rwd" || car.uiClass === "lmgt3" || car.uiClass === "lmp2",
     virtualEnergyStintJ: car.uiClass === "hypercar" ? 480_000_000 : 360_000_000,
-    drivetrain: profile.drivetrain,
+    drivetrain: system.drivetrain,
     brakeBiasFront01: profile.brakeBiasFront01,
     cgHeightM: profile.cgHeightM,
     rideHeightM: profile.rideHeightM,
@@ -164,7 +174,15 @@ function buildPreset(car: GlbCarRecord): VehicleParams {
     arbRearNpm: profile.arbRearNpm,
     suspensionTravelM: profile.suspensionTravelM,
     unsprungMassKg: car.uiClass === "formula" ? 12 : 18,
-    shiftDelayS: 0.08,
+    shiftDelayS: car.uiClass === "formula" ? 0.03 : 0.08,
+    engineLayout: system.engineLayout,
+    hybridSystem: system.hybrid,
+    drsEnabled: system.drs,
+    hydraulicHandbrake: system.hydraulicHandbrake,
+    nativeAbs: system.nativeAbs,
+    nativeTc: system.nativeTc,
+    drivingSystemLabel: system.label,
+    drivingSystem: system,
   };
 }
 

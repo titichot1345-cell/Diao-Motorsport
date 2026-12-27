@@ -70,6 +70,7 @@ export interface VehicleState {
   wheels: Record<WheelCornerId, WheelRuntimeState>;
   brakeTempC: number;
   shiftTimerS: number;
+  drsActive: boolean;
 }
 
 export interface VehicleReadout {

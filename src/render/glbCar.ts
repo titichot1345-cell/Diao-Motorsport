@@ -85,6 +85,7 @@ export function createPlaceholderCar(carId: string): GlbCarView {
       spin.fl += (input.wheel_omega_rad_s ?? input.speed_mps / 0.33) * input.dt_s;
     },
     setBrakeIntensity: () => undefined,
+    setDrsActive: () => undefined,
     getCameraMount: (mode) => {
       if (mode === "cockpit") return mounts.cockpit;
       if (mode === "hood") return mounts.hood;
@@ -136,6 +137,14 @@ export async function attachGlbCar(view: GlbCarView, carId: string): Promise<voi
       }
       if (spinNode) spinNode.rotation.x += omega * input.dt_s;
     }
+  };
+
+  view.setDrsActive = (active) => {
+    const wing = model.getObjectByName("Rear_Wing");
+    if (!wing) return;
+    wing.rotation.x = active ? -0.28 : 0;
+    const flap = wing.getObjectByName("DRS_Flap") ?? wing.children[wing.children.length - 1];
+    if (flap) flap.rotation.x = active ? -0.42 : 0;
   };
 
   view.setBrakeIntensity = (value) => {

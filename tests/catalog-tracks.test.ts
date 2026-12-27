@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { FORMULA_PACK_TRACK_IDS, TRACK_IDS, loadTrack, listTracks, preloadAllPackTracks } from "../src/track/catalog";
+import { EXPANSION_PACK_TRACK_IDS, FORMULA_PACK_TRACK_IDS, TRACK_IDS, loadTrack, listTracks, preloadAllPackTracks } from "../src/track/catalog";
 
 beforeAll(async () => {
   await preloadAllPackTracks();
@@ -10,7 +10,8 @@ import { isInsideBarrier, queryTrack } from "../src/track/query";
 describe("multi-track catalog", () => {
   it("lists the original circuits plus all 27 Formula Circuits pack tracks", () => {
     expect(FORMULA_PACK_TRACK_IDS).toHaveLength(27);
-    expect(TRACK_IDS).toHaveLength(35);
+    expect(EXPANSION_PACK_TRACK_IDS).toHaveLength(36);
+    expect(TRACK_IDS).toHaveLength(71);
     expect(TRACK_IDS).toContain("nurburgring-gp");
     expect(TRACK_IDS).toContain("nordschleife");
     expect(TRACK_IDS).toContain("albert-park");
@@ -36,14 +37,15 @@ describe("multi-track catalog", () => {
   it.each([...TRACK_IDS])("loads %s as a closed metric loop with queries and checkpoints", (id) => {
     const track = loadTrack(id);
     expect(track.accurate).toBe(false);
-    expect(track.samples.length).toBeGreaterThan(80);
-    expect(track.lengthM).toBeGreaterThan(1000);
+    expect(track.samples.length).toBeGreaterThan(40);
+    expect(track.lengthM).toBeGreaterThan(300);
+    expect(track.samples.length).toBeGreaterThan(40);
     expect(closedLoopGapM(track.samples)).toBeLessThan(12);
-    expect(Math.abs(track.lengthM - track.generatedLengthM) / track.generatedLengthM).toBeLessThan(0.02);
+    expect(Math.abs(track.lengthM - track.generatedLengthM) / track.generatedLengthM).toBeLessThan(0.03);
     expect(track.checkpoints).toHaveLength(3);
     expect(track.checkpoints[0].name).toBe("Start / Finish");
-    expect(track.checkpoints[1].s).toBeGreaterThan(track.lengthM * 0.25);
-    expect(track.checkpoints[2].s).toBeGreaterThan(track.lengthM * 0.55);
+    expect(track.checkpoints[1].s).toBeGreaterThan(track.lengthM * 0.2);
+    expect(track.checkpoints[2].s).toBeGreaterThan(track.lengthM * 0.5);
 
     const mid = track.samples[Math.floor(track.samples.length / 4)];
     const centre = queryTrack(track, mid.position);

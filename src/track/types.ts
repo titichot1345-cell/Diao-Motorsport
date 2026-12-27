@@ -1,6 +1,6 @@
 import type { Vec2 } from "../core/math";
 
-export type SurfaceKind = "asphalt" | "kerb" | "grass" | "gravel" | "concrete" | "barrier";
+export type SurfaceKind = "asphalt" | "kerb" | "grass" | "gravel" | "dirt" | "snow" | "ice" | "concrete" | "barrier";
 
 export type TrackProvenance =
   | "synthetic-estimated"
@@ -82,4 +82,7 @@ export interface TrackLayout {
   visualGlbUrl?: string;
   collisionGlbUrl?: string;
   packCoordinates?: "glb-y-up-x-east-z-south";
+  closed?: boolean;
+  layoutType?: string;
+  defaultSurface?: SurfaceKind;
 }

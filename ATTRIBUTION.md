@@ -39,6 +39,10 @@ All 27 Formula Circuits pack layouts are estimated GIS models, not surveys. Comp
 
 ODbL-derived `track.json` waypoint databases remain under ODbL 1.0. See `docs/licenses/formula-circuits-2026/Sources.md` and `docs/licenses/nurburgring/Sources.md`.
 
+## Track Expansion 02 (Batch 1)
+
+Additional estimated circuits from `Diao-Motorsport-Track-Expansion-02` are stored under `public/models/tracks-expansion-02`. Full catalog metadata is in `Catalog.json`, `Catalog.csv`, and `Series_Index.json`. Rally stage catalog metadata is retained for later batches. See `docs/licenses/track-expansion-02/Sources.md`.
+
 ## Coordinate transform
 
 WEC-ported centrelines are converted into Diao SI with ADR-0004: `x_m = wec_x`, `y_m = -wec_z`, `heading_rad = wrapPi(π/2 − θ_cw_from_z)`.

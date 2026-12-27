@@ -5,6 +5,7 @@ export interface DriveInput {
   handbrake: boolean;
   shiftUp: boolean;
   shiftDown: boolean;
+  drs: boolean;
 }
 
 export interface FrameActions {
@@ -27,7 +28,7 @@ export interface FrameActions {
 }
 
 export function emptyDriveInput(): DriveInput {
-  return { throttle: 0, brake: 0, steer: 0, handbrake: false, shiftUp: false, shiftDown: false };
+  return { throttle: 0, brake: 0, steer: 0, handbrake: false, shiftUp: false, shiftDown: false, drs: false };
 }
 
 export function emptyFrameActions(): FrameActions {

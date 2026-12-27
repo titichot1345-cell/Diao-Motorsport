@@ -169,6 +169,12 @@ export function surfaceGrip(surface: SurfaceKind): number {
       return 0.48;
     case "gravel":
       return 0.62;
+    case "dirt":
+      return 0.58;
+    case "snow":
+      return 0.34;
+    case "ice":
+      return 0.18;
     case "barrier":
       return 0.9;
   }

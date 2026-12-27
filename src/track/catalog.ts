@@ -13,10 +13,16 @@ import {
   loadPackJson,
   loadPackTrack,
 } from "./pack";
+import {
+  EXPANSION_TRACKS,
+  getExpansionTrack,
+  loadExpansionJson,
+} from "./expansion02";
 import type { TrackLayout, TrackProvenance } from "./types";
 import { wecToDiaoSi } from "./wecCoords";
 
 export { preloadPackTrack, preloadAllPackTracks } from "./pack";
+export { EXPANSION_TRACK_IDS, RALLY_STAGE_CATALOG, preloadAllExpansionTracks, preloadExpansionTrack } from "./expansion02";
 
 const BASE_TRACK_IDS = [
   "clayridge",
@@ -30,8 +36,9 @@ const BASE_TRACK_IDS = [
 ] as const;
 
 export const FORMULA_PACK_TRACK_IDS = FORMULA_PACK_TRACKS.map((track) => track.id);
+export const EXPANSION_PACK_TRACK_IDS = EXPANSION_TRACKS.map((track) => track.id);
 
-export const TRACK_IDS = [...BASE_TRACK_IDS, ...FORMULA_PACK_TRACK_IDS] as const;
+export const TRACK_IDS = [...BASE_TRACK_IDS, ...FORMULA_PACK_TRACK_IDS, ...EXPANSION_PACK_TRACK_IDS] as const;
 
 export type TrackId = (typeof TRACK_IDS)[number];
 
@@ -99,7 +106,7 @@ function provenanceFor(file: CatalogTrackFile): TrackProvenance {
 }
 
 export function isPackVisualTrack(id: string): boolean {
-  return Boolean(getFormulaPackTrack(id));
+  return Boolean(getFormulaPackTrack(id) || getExpansionTrack(id));
 }
 
 function isWecPortedTrack(id: string): boolean {
@@ -125,7 +132,7 @@ function centerlineFromFile(file: CatalogTrackFile) {
 }
 
 function packSummary(id: string): CatalogTrackFile {
-  const meta = getFormulaPackTrack(id);
+  const meta = getFormulaPackTrack(id) ?? getExpansionTrack(id);
   if (!meta) throw new Error(`Unknown pack track ${id}`);
   return {
     id: meta.id,
@@ -160,6 +167,18 @@ export function loadCatalogTrack(id: TrackId): TrackLayout {
       name: pack.name,
       country: pack.country,
     });
+    cache.set(id, layout);
+    return layout;
+  }
+  const expansion = getExpansionTrack(id);
+  if (expansion) {
+    const layout = loadPackTrack(loadExpansionJson(expansion), expansion.visualGlb, expansion.collisionGlb, {
+      id: expansion.id,
+      name: expansion.name,
+      country: expansion.country,
+    });
+    layout.closed = expansion.closed;
+    layout.layoutType = expansion.layoutType;
     cache.set(id, layout);
     return layout;
   }
@@ -209,7 +228,7 @@ export function loadTrack(id: string = DEFAULT_TRACK_ID): TrackLayout {
 
 export function listTracks(): TrackSummary[] {
   return TRACK_IDS.map((id) => {
-    const pack = getFormulaPackTrack(id);
+    const pack = getFormulaPackTrack(id) ?? getExpansionTrack(id);
     const file = pack ? packSummary(id) : CATALOG_FILES[id];
     return {
       id,
@@ -228,5 +247,5 @@ export function listTracks(): TrackSummary[] {
 }
 
 export function getCatalogFile(id: TrackId): CatalogTrackFile {
-  return getFormulaPackTrack(id) ? packSummary(id) : CATALOG_FILES[id];
+  return getFormulaPackTrack(id) || getExpansionTrack(id) ? packSummary(id) : CATALOG_FILES[id];
 }

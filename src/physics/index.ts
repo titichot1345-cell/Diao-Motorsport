@@ -8,3 +8,7 @@ export * from "./aero";
 export * from "./environment";
 export * from "./realroad";
 export * from "./assists";
+export * from "./gearbox";
+export * from "./playerDifficulty";
+export * from "./quat";
+export * from "./classProfiles";

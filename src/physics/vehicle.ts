@@ -7,15 +7,16 @@ import {
   wrapAngle,
 } from "../core/units";
 import type { DriveInput } from "../input/types";
-import { queryTrack, surfaceGrip } from "../track/query";
+import { querySurface3, queryTrack, surfaceGrip } from "../track/query";
 import type { TrackLayout } from "../track/types";
 import { aeroForces, availableGripN } from "./aero";
 import {
   applyAbs,
+  applyBrakingAssist,
   applyStabilitySteer,
+  applySteeringAssist,
   applyTractionControl,
   clampAssistConfig,
-  nextManualGear,
   PHYSICS_ASSISTS_OFF,
   type AssistConfig,
 } from "./assists";
@@ -29,18 +30,38 @@ import {
   type ErsMode,
 } from "./energy";
 import { createEnvironmentState, type EnvironmentState } from "./environment";
+import {
+  applyRevLimiter,
+  autoSelectGear,
+  ratioForGear,
+  requestManualShift,
+  revMatchRpm,
+  stepGearbox,
+} from "./gearbox";
+
 import { VEHICLE_PARAMS, energySpecFromParams, type VehicleParams } from "./params";
+import {
+  pitchFromQuat,
+  quatFromEulerYxz,
+  quatFromYaw,
+  quatInverseRotate,
+  quatRotate,
+  rollFromQuat,
+  slerpQuat,
+  yawFromQuat,
+  type Quat,
+  type Vec3,
+} from "./quat";
 import { sampleRealRoad, type RealRoadState } from "./realroad";
 import {
   averageTireGrip,
-  axleTireGrip,
   cloneTireSet,
   createTireSet,
   stepTireSet,
   type TireCompound,
   type WheelId,
 } from "./tires";
-import type { VehicleReadout, VehicleState } from "./types";
+import type { VehicleReadout, VehicleState, WheelCornerId, WheelRuntimeState } from "./types";
 
 export interface VehicleInitOptions {
   compound?: TireCompound;
@@ -52,13 +73,19 @@ export interface VehicleInitOptions {
 export interface SimContext {
   env?: EnvironmentState;
   realroad?: RealRoadState;
-  assists?: AssistConfig;
+  assists?: Partial<AssistConfig>;
   pitLimiterActive?: boolean;
   pitSpeedLimitMs?: number;
   holdOnGrid?: boolean;
+  targetHeadingRad?: number;
+  cornerSpeedMs?: number;
+  handlingForgiveness01?: number;
+  steerAssist01?: number;
+  brakeAssist01?: number;
 }
 
 const DEFAULT_ENV = createEnvironmentState({ weather: "dry", timeOfDayH: 13, timeScale: 0 });
+const WHEEL_IDS: WheelCornerId[] = ["fl", "fr", "rl", "rr"];
 
 function chassisDryMassKg(params: VehicleParams): number {
   return Math.max(80, params.massKg - fuelKgFromLitres(params.fuelCapacityL));
@@ -94,6 +121,49 @@ function applyEnergy(state: VehicleState, energy: EnergyState, dryMassKg: number
   state.massKg = liveVehicleMassKg(dryMassKg, energy.fuelKg);
 }
 
+function emptyWheel(): WheelRuntimeState {
+  return {
+    compressionM: 0.02,
+    compressionVelMs: 0,
+    omegaRadS: 0,
+    steerRad: 0,
+    loadN: 0,
+    slipRatio: 0,
+    slipAngleRad: 0,
+    surface: "asphalt",
+  };
+}
+
+function wheelOffsets(params: VehicleParams): Record<WheelCornerId, Vec3> {
+  const hw = params.halfWidthM * 0.82;
+  return {
+    fl: { x: params.frontAxleM, y: 0, z: hw },
+    fr: { x: params.frontAxleM, y: 0, z: -hw },
+    rl: { x: -params.rearAxleM, y: 0, z: hw },
+    rr: { x: -params.rearAxleM, y: 0, z: -hw },
+  };
+}
+
+function quatOf(state: VehicleState): Quat {
+  return { x: state.qx, y: state.qy, z: state.qz, w: state.qw };
+}
+
+function writeQuat(state: VehicleState, q: Quat): void {
+  state.qx = q.x;
+  state.qy = q.y;
+  state.qz = q.z;
+  state.qw = q.w;
+}
+
+function cloneWheels(wheels: VehicleState["wheels"]): VehicleState["wheels"] {
+  return {
+    fl: { ...wheels.fl },
+    fr: { ...wheels.fr },
+    rl: { ...wheels.rl },
+    rr: { ...wheels.rr },
+  };
+}
+
 export function createVehicleState(
   track: TrackLayout,
   params: VehicleParams = VEHICLE_PARAMS,
@@ -110,6 +180,9 @@ export function createVehicleState(
     yM: track.startPose.position.y,
     headingRad: track.startPose.headingRad,
   };
+  const q = quatFromYaw(pose.headingRad);
+  const ground = queryTrack(track, { x: pose.xM, y: pose.yM });
+  const zM = ground.elevationM + params.rideHeightM + params.wheelRadiusM;
   return {
     timeS: 0,
     xM: pose.xM,
@@ -144,6 +217,22 @@ export function createVehicleState(
     absActive: false,
     tcActive: false,
     stabilityActive: false,
+    zM,
+    qx: q.x,
+    qy: q.y,
+    qz: q.z,
+    qw: q.w,
+    vxMs: 0,
+    vyMs: 0,
+    vzMs: 0,
+    rollRateRadS: 0,
+    pitchRateRadS: 0,
+    heaveMs: 0,
+    surgeMs: 0,
+    swayMs: 0,
+    wheels: { fl: emptyWheel(), fr: emptyWheel(), rl: emptyWheel(), rr: emptyWheel() },
+    brakeTempC: 80,
+    shiftTimerS: 0,
   };
 }
 
@@ -153,30 +242,23 @@ function engineTorque(rpm: number, params: VehicleParams): number {
   return params.peakEngineTorqueNm * curve;
 }
 
-function autoShift(state: VehicleState, params: VehicleParams): void {
-  if (state.gear < params.gearRatios.length && state.rpm > params.shiftUpRpm && state.uMs > 4) {
-    state.gear += 1;
-  } else if (state.gear > 1 && state.rpm < params.shiftDownRpm) {
-    state.gear -= 1;
-  }
-}
-
-function updateRpm(state: VehicleState, params: VehicleParams, throttle = 0): void {
-  const ratio = params.gearRatios[state.gear - 1] * params.finalDrive;
-  const wheelRpm = radSToRpm(Math.abs(state.uMs) / params.wheelRadiusM);
-  const gearedRpm = wheelRpm * ratio;
-  const launchRpm = params.idleRpm + throttle * 2800;
-  const clutch = clamp(1 - Math.abs(state.uMs) / params.clutchSpeedMs, 0, 1);
-  const blended = gearedRpm * (1 - clutch) + Math.max(gearedRpm, launchRpm) * clutch;
-  state.rpm = clamp(Math.max(params.idleRpm, blended), params.idleRpm, params.redlineRpm + 200);
-  state.wheelOmegaRadS = state.uMs / params.wheelRadiusM;
-}
-
 function cloneVehicle(state: VehicleState): VehicleState {
   return {
     ...state,
     tires: cloneTireSet(state.tires),
+    wheels: cloneWheels(state.wheels),
   };
+}
+
+function drivenCorners(params: VehicleParams): WheelCornerId[] {
+  if (params.drivetrain === "awd") return WHEEL_IDS;
+  if (params.drivetrain === "fwd") return ["fl", "fr"];
+  return ["rl", "rr"];
+}
+
+function pacejkaLite(slip: number, stiffness: number, peak: number): number {
+  const x = slip * stiffness;
+  return peak * Math.sin(1.35 * Math.atan(x / Math.max(1, peak)));
 }
 
 export function integrateVehicle(
@@ -188,6 +270,13 @@ export function integrateVehicle(
   context: SimContext = {},
 ): VehicleState {
   const next = cloneVehicle(state);
+  if (Math.hypot(next.vxMs, next.vzMs) < 1e-5 && Math.hypot(next.uMs, next.vMs) > 1e-5) {
+    const q0 = quatOf(next);
+    const world = quatRotate(q0, { x: next.uMs, y: 0, z: -next.vMs });
+    next.vxMs = world.x;
+    next.vyMs = world.y;
+    next.vzMs = world.z;
+  }
   const env = context.env ?? DEFAULT_ENV;
   const assists = context.assists ? clampAssistConfig(context.assists) : PHYSICS_ASSISTS_OFF;
   let throttleCmd = clamp(input.throttle, 0, 1);
@@ -208,12 +297,31 @@ export function integrateVehicle(
       throttleCmd = Math.min(throttleCmd, 0.58);
     }
   }
-  const spec = energySpecFromParams(params);
-  const dryMassKg = chassisDryMassKg(params);
 
-  const energyBefore = energyFromVehicle(next, params);
+  const query = queryTrack(track, { x: next.xM, y: next.yM });
+  const forgiveness = context.handlingForgiveness01 ?? 0;
+  if (assists.steeringAssist) {
+    steerCmd = applySteeringAssist(
+      steerCmd,
+      next.headingRad,
+      context.targetHeadingRad ?? query.headingRad,
+      true,
+      context.steerAssist01 ?? 0.25,
+    );
+  }
+  const brakeAssist = applyBrakingAssist(
+    brake,
+    throttleCmd,
+    Math.hypot(next.uMs, next.vMs),
+    context.cornerSpeedMs ?? 80,
+    assists.brakingAssist,
+    context.brakeAssist01 ?? 0.3,
+  );
+  brake = brakeAssist.brake;
+  throttleCmd = brakeAssist.throttle;
 
-  const stability = applyStabilitySteer(steerCmd, next.yawRateRadS, speedNowPreview(next), assists.stability01);
+  const stabilityGain = assists.esp ? Math.max(assists.stability01, 0.2) : assists.stability01;
+  const stability = applyStabilitySteer(steerCmd, next.yawRateRadS, Math.hypot(next.uMs, next.vMs), stabilityGain);
   steerCmd = stability.steer;
   next.stabilityActive = stability.active;
 
@@ -221,30 +329,52 @@ export function integrateVehicle(
   const maxDelta = params.steerRateRadS * dtS;
   next.steerRad += clamp(steerTarget - next.steerRad, -maxDelta, maxDelta);
 
-  const query = queryTrack(track, { x: next.xM, y: next.yM });
   next.surface = query.surface === "barrier" ? "grass" : query.surface;
   const road = context.realroad ? sampleRealRoad(context.realroad, query.s) : null;
   const waterDepthMm = road?.waterDepthMm ?? env.waterHintMm;
   const realroadGrip = road?.gripMul ?? 1;
   const tireGrip = averageTireGrip(next.tires);
-  const mu =
-    surfaceGrip(next.surface) * (params.tireGrip / 1.38) * tireGrip * realroadGrip;
-  const g = STANDARD_GRAVITY_M_S2;
-  const mass = next.massKg;
-  const speedNow = Math.hypot(next.uMs, next.vMs);
-  const aero = aeroForces(speedNow, params);
-  const fz = mass * g + aero.downforceN;
-  const fzFront = fz * (params.rearAxleM / params.wheelbaseM) * 0.5 + aero.downforceFrontN * 0.5;
-  const fzRear = fz * (params.frontAxleM / params.wheelbaseM) * 0.5 + aero.downforceRearN * 0.5;
-  const axleFront = (fzFront + fzFront) * axleTireGrip(next.tires, "front");
-  const axleRear = (fzRear + fzRear) * axleTireGrip(next.tires, "rear");
+  const spec = energySpecFromParams(params);
+  const dryMassKg = chassisDryMassKg(params);
+  const energyBefore = energyFromVehicle(next, params);
 
+  const gearSpec = {
+    gearRatios: params.gearRatios,
+    reverseRatio: params.reverseRatio,
+    shiftDelayS: params.shiftDelayS,
+    idleRpm: params.idleRpm,
+    redlineRpm: params.redlineRpm,
+    shiftUpRpm: params.shiftUpRpm,
+    shiftDownRpm: params.shiftDownRpm,
+  };
+  let requested = next.gear;
   if (assists.gearbox === "auto") {
-    autoShift(next, params);
-  } else {
-    next.gear = nextManualGear(next.gear, params.gearRatios.length, Boolean(input.shiftUp), Boolean(input.shiftDown));
+    requested = autoSelectGear(next.gear, next.rpm, next.uMs, throttleCmd, brake, gearSpec);
+  } else if (input.shiftUp || input.shiftDown) {
+    requested = requestManualShift(next.gear, params.gearRatios.length, Boolean(input.shiftUp), Boolean(input.shiftDown));
   }
-  updateRpm(next, params, throttleCmd);
+  const gb = stepGearbox(
+    { gear: next.gear, pendingGear: requested, shiftTimerS: next.shiftTimerS, clutch01: 1, limiterActive: false },
+    requested,
+    assists.gearbox,
+    next.rpm,
+    gearSpec,
+    dtS,
+  );
+  if (requested !== next.gear && assists.gearbox === "manual") {
+    next.rpm = revMatchRpm(next.wheelOmegaRadS, requested, gearSpec, params.finalDrive);
+  }
+  next.gear = requested;
+  next.shiftTimerS = gb.shiftTimerS;
+
+  const ratio = ratioForGear(next.gear, gearSpec) * params.finalDrive;
+  const wheelRpm = radSToRpm(Math.abs(next.uMs) / Math.max(0.15, params.wheelRadiusM));
+  const gearedRpm = Math.abs(ratio) > 1e-4 ? wheelRpm * Math.abs(ratio) : params.idleRpm + throttleCmd * 2800;
+  const clutch = next.gear === 0 ? 1 : clamp(1 - Math.abs(next.uMs) / params.clutchSpeedMs, 0, 1);
+  const blended = gearedRpm * (1 - clutch) + Math.max(gearedRpm, params.idleRpm + throttleCmd * 2800) * clutch;
+  next.rpm = clamp(Math.max(params.idleRpm, blended), params.idleRpm, params.redlineRpm + 200);
+  const limited = applyRevLimiter(throttleCmd, next.rpm, params.redlineRpm);
+  throttleCmd = limited.throttle;
 
   const torque = engineTorque(next.rpm, params);
   const energy = stepEnergy(energyBefore, spec, {
@@ -252,109 +382,238 @@ export function integrateVehicle(
     brake,
     rpm: next.rpm,
     engineTorqueNm: torque,
-    speedMs: speedNow,
-    massKg: mass,
+    speedMs: Math.hypot(next.uMs, next.vMs),
+    massKg: next.massKg,
     dtS,
   });
   applyEnergy(next, energy, dryMassKg);
 
-  const gripBudgetN = availableGripN(fz, mu);
-  const abs = applyAbs(brake, params.brakeForceN, gripBudgetN, assists.abs);
+  const speedNow = Math.hypot(next.vxMs, next.vzMs);
+  const aero = aeroForces(speedNow, params);
+  const g = STANDARD_GRAVITY_M_S2;
+  const mass = next.massKg;
+  const q = quatOf(next);
+  const offsets = wheelOffsets(params);
+  const driven = drivenCorners(params);
+
+  let force: Vec3 = { x: 0, y: -mass * g, z: 0 };
+  let torqueBody: Vec3 = { x: 0, y: 0, z: 0 };
+  const loads: number[] = [];
+
+  for (const id of WHEEL_IDS) {
+    const local = offsets[id];
+    const worldOff = quatRotate(q, local);
+    const wx = next.xM + worldOff.x;
+    const wy = next.yM - worldOff.z;
+    const surface = querySurface3(track, wx, wy);
+    const staticSagM = (mass * g) / (4 * Math.max(1, params.springRateNpm));
+    const ride = params.rideHeightM + params.wheelRadiusM + staticSagM;
+    const compression = clamp(ride - (next.zM + worldOff.y - surface.heightM), 0, params.suspensionTravelM + staticSagM);
+    const prev = next.wheels[id].compressionM;
+    const vel = (compression - prev) / Math.max(dtS, 1e-4);
+    const damper = vel > 0 ? params.damperBumpNsM : params.damperReboundNsM;
+    let spring = compression * params.springRateNpm + vel * damper;
+    if (compression >= params.suspensionTravelM - 1e-4) spring += (compression - params.suspensionTravelM + 0.004) * params.springRateNpm * 8;
+    spring = Math.max(0, spring);
+    const onSurface = next.zM - surface.heightM < params.wheelRadiusM + params.rideHeightM + params.suspensionTravelM + 0.12;
+    if (spring < mass * g * 0.08 && onSurface) spring = mass * g * 0.22;
+    next.wheels[id].compressionM = Math.max(compression, onSurface ? 0.008 : 0);
+    next.wheels[id].compressionVelMs = vel;
+    next.wheels[id].surface = surface.surface;
+    next.wheels[id].loadN = spring;
+    loads.push(spring);
+    const n = surface.normal;
+    force.x += n.x * spring;
+    force.y += n.y * spring;
+    force.z += n.z * spring;
+  }
+
+  const arbF = (next.wheels.fl.compressionM - next.wheels.fr.compressionM) * params.arbFrontNpm;
+  const arbR = (next.wheels.rl.compressionM - next.wheels.rr.compressionM) * params.arbRearNpm;
+  next.wheels.fl.loadN = Math.max(0, next.wheels.fl.loadN + arbF);
+  next.wheels.fr.loadN = Math.max(0, next.wheels.fr.loadN - arbF);
+  next.wheels.rl.loadN = Math.max(0, next.wheels.rl.loadN + arbR);
+  next.wheels.rr.loadN = Math.max(0, next.wheels.rr.loadN - arbR);
+
+  const downEach = aero.downforceN * 0.25;
+  force.y -= aero.downforceN;
+
+  const muBase = (params.tireGrip / 1.38) * tireGrip * realroadGrip * (1 + forgiveness * 0.25);
+  const wet = clamp(waterDepthMm / 4.5, 0, 1);
+  const hydro = wet > 0.55 && speedNow > 28 ? 1 - (wet - 0.55) * 0.7 : 1;
+
+  const fade = clamp(1 - Math.max(0, next.brakeTempC - 650) / 700, 0.45, 1);
+  next.brakeTempC += (brake * speedNow * 18 - (next.brakeTempC - env.ambientTempC) * 0.35) * dtS;
+  next.brakeTempC = clamp(next.brakeTempC, env.ambientTempC, 980);
+
+  const gripBudgetN = availableGripN(mass * g + aero.downforceN, surfaceGrip(next.surface) * muBase);
+  const abs = applyAbs(brake, params.brakeForceN * fade, gripBudgetN, assists.abs);
   brake = abs.brake;
   next.absActive = abs.active;
 
   let throttle = throttleCmd * next.icePowerScale;
-  const ratio = params.gearRatios[next.gear - 1] * params.finalDrive;
-  let iceForce =
-    throttle * ((torque * ratio * params.drivetrainEfficiency) / params.wheelRadiusM);
+  const driveForceTotal =
+    next.gear === 0
+      ? 0
+      : throttle * ((torque * ratio * params.drivetrainEfficiency * gb.clutch01) / params.wheelRadiusM);
   const ersForce = next.ersDeployW / Math.max(4, Math.abs(next.uMs) || 4);
-  const tc = applyTractionControl(throttle, iceForce + ersForce, gripBudgetN * 0.55, assists.tc);
+  const tc = applyTractionControl(throttle, driveForceTotal + ersForce, gripBudgetN * 0.55, assists.tc);
   throttle = tc.throttle * next.icePowerScale;
   next.tcActive = tc.active;
-  iceForce = throttle * ((torque * ratio * params.drivetrainEfficiency) / params.wheelRadiusM);
-  const driveForce = iceForce + ersForce;
-  const speed = Math.hypot(next.uMs, next.vMs);
-  const brakeForce = brake * params.brakeForceN + (input.handbrake ? params.handbrakeForceN : 0);
-  const rolling = params.rollingResistance * fz * (speed > 0.15 ? 1 : 0);
-  const drag = aero.dragN * Math.sign(next.uMs || 1);
+  const driveForce =
+    next.gear === 0
+      ? 0
+      : throttle * ((torque * ratio * params.drivetrainEfficiency * gb.clutch01) / params.wheelRadiusM) + ersForce;
 
-  let fx = driveForce - drag - signNonZero(next.uMs) * rolling;
-  if (Math.abs(next.uMs) > 0.05 || brake + (input.handbrake ? 1 : 0) > 0) {
-    fx -= signNonZero(next.uMs || 1) * brakeForce;
+  const bodyVel = quatInverseRotate(q, { x: next.vxMs, y: next.vyMs, z: next.vzMs });
+  next.surgeMs = bodyVel.x;
+  next.heaveMs = bodyVel.y;
+  next.swayMs = bodyVel.z;
+  next.uMs = bodyVel.x;
+  next.vMs = -bodyVel.z;
+
+  let fxSum = 0;
+  let fySum = 0;
+  for (const id of WHEEL_IDS) {
+    const front = id === "fl" || id === "fr";
+    const steer = front ? next.steerRad : 0;
+    next.wheels[id].steerRad = steer;
+    const load = next.wheels[id].loadN + downEach;
+    const mu = surfaceGrip(next.wheels[id].surface) * muBase * hydro * (0.92 + 0.08 * Math.min(1, load / (mass * g * 0.3)));
+    const peak = mu * Math.max(80, load);
+    const vx = bodyVel.x - next.yawRateRadS * offsets[id].z;
+    const vz = bodyVel.z + next.yawRateRadS * offsets[id].x;
+    const long = vx * Math.cos(steer) + vz * Math.sin(steer);
+    const lat = -vx * Math.sin(steer) + vz * Math.cos(steer);
+    const omega = next.wheels[id].omegaRadS;
+    const slipRatio = (omega * params.wheelRadiusM - long) / Math.max(2.2, Math.abs(long));
+    const slipAngle = Math.atan2(lat, Math.max(2.2, Math.abs(long)));
+    next.wheels[id].slipRatio = slipRatio;
+    next.wheels[id].slipAngleRad = slipAngle;
+    let fx = pacejkaLite(slipRatio, 12, peak);
+    let fy = -pacejkaLite(slipAngle, 14, peak);
+    const driveShare = driven.includes(id) ? driveForce / driven.length : 0;
+    fx += driveShare;
+    const bias = front ? params.brakeBiasFront01 : 1 - params.brakeBiasFront01;
+    const brakeShare = (brake * params.brakeForceN * fade * bias) / 2 + (input.handbrake && !front ? params.handbrakeForceN / 2 : 0);
+    fx -= signNonZero(long || 1) * brakeShare;
+    const combined = Math.hypot(fx, fy);
+    if (combined > peak && combined > 1e-6) {
+      const scale = peak / combined;
+      fx *= scale;
+      fy *= scale;
+    }
+    const fxBody = fx * Math.cos(steer) - fy * Math.sin(steer);
+    const fyBody = fx * Math.sin(steer) + fy * Math.cos(steer);
+    fxSum += fxBody;
+    fySum += fyBody;
+    const worldF = quatRotate(q, { x: fxBody, y: 0, z: fyBody });
+    force.x += worldF.x;
+    force.y += worldF.y;
+    force.z += worldF.z;
+    torqueBody.y += offsets[id].x * fyBody - offsets[id].z * fxBody;
+    torqueBody.x += offsets[id].z * (next.wheels[id].loadN - mass * g * 0.25) * 0.12;
+    torqueBody.z += -offsets[id].x * (next.wheels[id].loadN - mass * g * 0.25) * 0.12;
+    const driveOmega = long / Math.max(0.15, params.wheelRadiusM);
+    next.wheels[id].omegaRadS += ((driveOmega - omega) * 18 + (fx * params.wheelRadiusM) / 1.4) * dtS;
   }
 
-  const uSafe = Math.max(2.4, Math.abs(next.uMs));
-  const slipFront = Math.atan2(next.vMs + params.frontAxleM * next.yawRateRadS, uSafe) - next.steerRad;
-  const slipRear = Math.atan2(next.vMs - params.rearAxleM * next.yawRateRadS, uSafe);
-  let fyFront = -params.corneringStiffnessFront * slipFront;
-  let fyRear = -params.corneringStiffnessRear * slipRear;
-
-  const maxFront = mu * (axleFront / Math.max(0.2, axleTireGrip(next.tires, "front")));
-  const maxRear = mu * (axleRear / Math.max(0.2, axleTireGrip(next.tires, "rear")));
-  fyFront = clamp(fyFront, -maxFront, maxFront);
-  fyRear = clamp(fyRear, -maxRear, maxRear);
-
-  const maxFx = mu * fz;
-  const fyTotal = fyFront + fyRear;
-  const combined = Math.hypot(fx, fyTotal);
-  if (combined > maxFx && combined > 1e-6) {
-    const scale = maxFx / combined;
-    fx *= scale;
-    fyFront *= scale;
-    fyRear *= scale;
+  const drag = aero.dragN;
+  const speedHoriz = Math.hypot(next.vxMs, next.vzMs);
+  if (speedHoriz > 0.05) {
+    force.x -= (next.vxMs / speedHoriz) * drag;
+    force.z -= (next.vzMs / speedHoriz) * drag;
+  }
+  const rolling = params.rollingResistance * (mass * g + aero.downforceN);
+  if (speedHoriz > 0.15) {
+    force.x -= (next.vxMs / speedHoriz) * rolling;
+    force.z -= (next.vzMs / speedHoriz) * rolling;
   }
 
-  const ax = fx / next.massKg + next.vMs * next.yawRateRadS;
-  const ay = (fyFront + fyRear) / next.massKg - next.uMs * next.yawRateRadS;
-  const yawAcc = (params.frontAxleM * fyFront * Math.cos(next.steerRad) - params.rearAxleM * fyRear) / params.yawInertiaKgM2;
+  next.vxMs += (force.x / mass) * dtS;
+  next.vyMs += (force.y / mass) * dtS;
+  next.vzMs += (force.z / mass) * dtS;
 
-  next.uMs += ax * dtS;
-  next.vMs += ay * dtS;
-  next.yawRateRadS += yawAcc * dtS;
+  const omegaBody: Vec3 = { x: next.rollRateRadS, y: next.yawRateRadS, z: next.pitchRateRadS };
+  next.rollRateRadS += (torqueBody.x / Math.max(40, params.inertiaRollKgM2)) * dtS;
+  next.yawRateRadS += (torqueBody.y / Math.max(40, params.yawInertiaKgM2)) * dtS;
+  next.pitchRateRadS += (torqueBody.z / Math.max(40, params.inertiaPitchKgM2)) * dtS;
+  next.rollRateRadS *= 0.86;
+  next.pitchRateRadS *= 0.86;
+  next.yawRateRadS *= 0.999;
+  if (Math.abs(next.steerRad) > 0.02 && Math.abs(next.uMs) > 3) {
+    const bicycleYaw = (next.uMs / Math.max(1.2, params.wheelbaseM)) * Math.tan(next.steerRad);
+    next.yawRateRadS += (bicycleYaw - next.yawRateRadS) * 0.18;
+  }
+  next.rollRateRadS = clamp(next.rollRateRadS, -2.4, 2.4);
+  next.pitchRateRadS = clamp(next.pitchRateRadS, -2.4, 2.4);
+
+  const yaw = wrapAngle(yawFromQuat(q) + next.yawRateRadS * dtS);
+  const pitch = clamp(pitchFromQuat(q) + next.pitchRateRadS * dtS, -0.18, 0.18);
+  const roll = clamp(rollFromQuat(q) + next.rollRateRadS * dtS, -0.16, 0.16);
+  const qNext = quatFromEulerYxz(yaw, pitch, roll);
+  writeQuat(next, qNext);
+
+  next.xM += next.vxMs * dtS;
+  next.zM += next.vyMs * dtS;
+  next.yM += -next.vzMs * dtS;
+  next.headingRad = wrapAngle(yawFromQuat(qNext));
+  next.timeS += dtS;
+
+  const after = queryTrack(track, { x: next.xM, y: next.yM });
+  const minZ = after.elevationM + params.wheelRadiusM * 0.35;
+  if (next.zM < minZ) {
+    next.zM = minZ;
+    if (next.vyMs < 0) next.vyMs *= -0.12;
+  }
+  const staticSagM = (next.massKg * g) / (4 * Math.max(1, params.springRateNpm));
+  const targetZ = after.elevationM + params.rideHeightM + params.wheelRadiusM;
+  next.zM += (targetZ - next.zM) * clamp(10 * dtS, 0, 0.4);
+  next.zM = clamp(next.zM, after.elevationM + params.wheelRadiusM * 0.45, targetZ + params.suspensionTravelM + staticSagM + 0.08);
+  if (next.vyMs > 2.5) next.vyMs = 2.5;
+  if (next.vyMs < -3.5) next.vyMs = -3.5;
+
+  const bodyAfter = quatInverseRotate(qNext, { x: next.vxMs, y: next.vyMs, z: next.vzMs });
+  next.uMs = bodyAfter.x;
+  next.vMs = -bodyAfter.z;
+  next.surgeMs = bodyAfter.x;
+  next.heaveMs = bodyAfter.y;
+  next.swayMs = -bodyAfter.z;
+  next.wheelOmegaRadS = (next.wheels.rl.omegaRadS + next.wheels.rr.omegaRadS) * 0.5;
+  next.lastAxMs2 = (bodyAfter.x - bodyVel.x) / Math.max(dtS, 1e-4);
+  next.lastAyMs2 = (bodyAfter.z - bodyVel.z) / Math.max(dtS, 1e-4);
+  next.lastDownforceN = aero.downforceN;
+  next.lastDragN = aero.dragN;
+  next.lastGripN = gripBudgetN;
 
   if (Math.abs(next.uMs) < 0.12 && throttleCmd < 0.02 && brake > 0.1) {
     next.uMs = 0;
+    next.vxMs *= 0.2;
+    next.vzMs *= 0.2;
     next.vMs *= 0.4;
     next.yawRateRadS *= 0.4;
   }
-  if (speed < 0.4) {
-    next.yawRateRadS *= 0.85;
-    next.vMs *= 0.85;
-  }
 
-  next.headingRad = wrapAngle(next.headingRad + next.yawRateRadS * dtS);
-  const cos = Math.cos(next.headingRad);
-  const sin = Math.sin(next.headingRad);
-  next.xM += (next.uMs * cos - next.vMs * sin) * dtS;
-  next.yM += (next.uMs * sin + next.vMs * cos) * dtS;
-  next.timeS += dtS;
-  next.lastAxMs2 = ax;
-  next.lastAyMs2 = ay;
-  next.lastDownforceN = aero.downforceN;
-  next.lastDragN = aero.dragN;
-  next.lastGripN = maxFx;
-
-  const slipEnergy = Math.abs(fx) * Math.abs(next.uMs) * 0.018 + Math.abs(fyTotal) * Math.abs(speed) * 0.012 + Math.abs(slipFront) * 1800 + Math.abs(slipRear) * 1800;
-  const cornerEnergy = (id: WheelId): number => {
-    const front = id === "fl" || id === "fr";
-    const left = id === "fl" || id === "rl";
-    const latBias = left ? 1 + clamp(ay / 18, -0.25, 0.25) : 1 - clamp(ay / 18, -0.25, 0.25);
-    const longBias = front ? 1 + clamp(-ax / 22, -0.2, 0.2) : 1 + clamp(ax / 22, -0.2, 0.2);
-    return slipEnergy * latBias * longBias * (front ? 0.52 : 0.48);
-  };
+  const slipEnergy =
+    Math.abs(fxSum) * Math.abs(next.uMs) * 0.018 +
+    Math.abs(fySum) * speedNow * 0.012 +
+    Math.abs(next.wheels.fl.slipAngleRad) * 1800 +
+    Math.abs(next.wheels.rl.slipAngleRad) * 1800;
+  const cornerEnergy = (id: WheelId): number => slipEnergy * (id === "fl" || id === "fr" ? 0.52 : 0.48);
   next.tires = stepTireSet(
     next.tires,
     {
-      fl: { slipEnergyJ: cornerEnergy("fl"), speedMs: speed },
-      fr: { slipEnergyJ: cornerEnergy("fr"), speedMs: speed },
-      rl: { slipEnergyJ: cornerEnergy("rl"), speedMs: speed },
-      rr: { slipEnergyJ: cornerEnergy("rr"), speedMs: speed },
+      fl: { slipEnergyJ: cornerEnergy("fl"), speedMs: speedNow },
+      fr: { slipEnergyJ: cornerEnergy("fr"), speedMs: speedNow },
+      rl: { slipEnergyJ: cornerEnergy("rl"), speedMs: speedNow },
+      rr: { slipEnergyJ: cornerEnergy("rr"), speedMs: speedNow },
     },
     { ambientTempC: env.ambientTempC, waterDepthMm, dtS },
   );
 
   resolveBarrier(next, track, params);
-  updateRpm(next, params, throttleCmd);
+  void omegaBody;
+  void loads;
   return next;
 }
 
@@ -372,23 +631,16 @@ function resolveBarrier(state: VehicleState, track: TrackLayout, params: Vehicle
   state.xM = q.nearest.x + q.normal.x * targetLat;
   state.yM = q.nearest.y + q.normal.y * targetLat;
 
-  const cos = Math.cos(state.headingRad);
-  const sin = Math.sin(state.headingRad);
-  const vx = state.uMs * cos - state.vMs * sin;
-  const vy = state.uMs * sin + state.vMs * cos;
-  const outward = q.normal.x * sign;
-  const outwardY = q.normal.y * sign;
-  const vn = vx * outward + vy * outwardY;
-  let nvx = vx;
-  let nvy = vy;
+  const vn = state.vxMs * q.normal.x * sign + -state.vzMs * q.normal.y * sign;
   if (vn > 0) {
-    nvx -= 1.35 * vn * outward;
-    nvy -= 1.35 * vn * outwardY;
+    state.vxMs -= 1.35 * vn * q.normal.x * sign;
+    state.vzMs -= 1.35 * vn * -q.normal.y * sign;
   }
-  nvx *= 0.72;
-  nvy *= 0.72;
-  state.uMs = nvx * cos + nvy * sin;
-  state.vMs = -nvx * sin + nvy * cos;
+  state.vxMs *= 0.72;
+  state.vzMs *= 0.72;
+  const body = quatInverseRotate(quatOf(state), { x: state.vxMs, y: state.vyMs, z: state.vzMs });
+  state.uMs = body.x;
+  state.vMs = -body.z;
   state.yawRateRadS *= 0.55;
   state.surface = "barrier";
 }
@@ -424,10 +676,6 @@ export function getVehicleReadout(state: VehicleState, params: VehicleParams = V
   };
 }
 
-function speedNowPreview(state: VehicleState): number {
-  return Math.hypot(state.uMs, state.vMs);
-}
-
 export function interpolateVehicle(prev: VehicleState, curr: VehicleState, alpha: number): VehicleState {
   let dHeading = curr.headingRad - prev.headingRad;
   while (dHeading > Math.PI) dHeading -= Math.PI * 2;
@@ -441,11 +689,18 @@ export function interpolateVehicle(prev: VehicleState, curr: VehicleState, alpha
       gripMul: prev.tires[id].gripMul + (curr.tires[id].gripMul - prev.tires[id].gripMul) * alpha,
     };
   }
+  const q = slerpQuat(
+    { x: prev.qx, y: prev.qy, z: prev.qz, w: prev.qw },
+    { x: curr.qx, y: curr.qy, z: curr.qz, w: curr.qw },
+    alpha,
+  );
   return {
     ...curr,
     tires,
+    wheels: cloneWheels(curr.wheels),
     xM: prev.xM + (curr.xM - prev.xM) * alpha,
     yM: prev.yM + (curr.yM - prev.yM) * alpha,
+    zM: prev.zM + (curr.zM - prev.zM) * alpha,
     headingRad: wrapAngle(prev.headingRad + dHeading * alpha),
     uMs: prev.uMs + (curr.uMs - prev.uMs) * alpha,
     vMs: prev.vMs + (curr.vMs - prev.vMs) * alpha,
@@ -457,6 +712,13 @@ export function interpolateVehicle(prev: VehicleState, curr: VehicleState, alpha
     fuelL: prev.fuelL + (curr.fuelL - prev.fuelL) * alpha,
     massKg: prev.massKg + (curr.massKg - prev.massKg) * alpha,
     ersSoc01: prev.ersSoc01 + (curr.ersSoc01 - prev.ersSoc01) * alpha,
+    qx: q.x,
+    qy: q.y,
+    qz: q.z,
+    qw: q.w,
+    vxMs: prev.vxMs + (curr.vxMs - prev.vxMs) * alpha,
+    vyMs: prev.vyMs + (curr.vyMs - prev.vyMs) * alpha,
+    vzMs: prev.vzMs + (curr.vzMs - prev.vzMs) * alpha,
   };
 }
 

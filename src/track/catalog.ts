@@ -6,7 +6,10 @@ import lagunaSeca from "../data/tracks/laguna-seca.json";
 import leMans from "../data/tracks/le-mans.json";
 import portimao from "../data/tracks/portimao.json";
 import spa from "../data/tracks/spa.json";
+import nurburgringGp from "../data/tracks/nurburgring-gp.pack.json";
+import nordschleife from "../data/tracks/nordschleife.pack.json";
 import { buildSamples, computeBounds, sectorCheckpoints, startPoseFromSamples } from "./geometry";
+import { loadPackTrack, type PackTrackFile } from "./pack";
 import type { TrackLayout, TrackProvenance } from "./types";
 import { wecToDiaoSi } from "./wecCoords";
 
@@ -19,6 +22,8 @@ export const TRACK_IDS = [
   "portimao",
   "catalunya",
   "buriram",
+  "nurburgring-gp",
+  "nordschleife",
 ] as const;
 
 export type TrackId = (typeof TRACK_IDS)[number];
@@ -70,6 +75,50 @@ const CATALOG_FILES: Record<TrackId, CatalogTrackFile> = {
   portimao: portimao as CatalogTrackFile,
   catalunya: catalunya as CatalogTrackFile,
   buriram: buriram as CatalogTrackFile,
+  "nurburgring-gp": {
+    id: "nurburgring-gp",
+    name: "Nürburgring GP",
+    country: "Germany",
+    description: "Estimated Nürburgring GP pack layout",
+    source: "Bacinger / OpenTrackData / TUMFTM pack",
+    license: "ODbL 1.0 / MIT / LGPL-3.0",
+    attribution:
+      "© OpenStreetMap contributors (ODbL 1.0); OpenTrackData; AWS Terrain Tiles; Bacinger f1-circuits (MIT); TUMFTM (LGPL-3.0 when used)",
+    accuracy: "Estimated GIS pack, not a survey",
+    officialLength: 5148,
+    generatedLength: 5148,
+    width: 12,
+    widthStatus: "Variable pack width",
+    direction: "cw",
+    startStatus: "approximate",
+    geometryStatus: "pack",
+    elevationStatus: "DEM estimated",
+    bankingStatus: "illustrative",
+    pitLaneStatus: "illustrative",
+    points: [],
+  },
+  nordschleife: {
+    id: "nordschleife",
+    name: "Nürburgring Nordschleife",
+    country: "Germany",
+    description: "Estimated Nordschleife pack layout",
+    source: "OpenTrackData OSM lap profile",
+    license: "ODbL 1.0 / MIT / LGPL-3.0",
+    attribution:
+      "© OpenStreetMap contributors (ODbL 1.0); OpenTrackData; AWS Terrain Tiles; Bacinger f1-circuits (MIT); TUMFTM (LGPL-3.0 when used)",
+    accuracy: "Estimated GIS pack, not a survey",
+    officialLength: 20832,
+    generatedLength: 20832,
+    width: 8.5,
+    widthStatus: "Variable pack width",
+    direction: "cw",
+    startStatus: "approximate",
+    geometryStatus: "pack",
+    elevationStatus: "DEM estimated",
+    bankingStatus: "illustrative Karussell",
+    pitLaneStatus: "illustrative staging",
+    points: [],
+  },
 };
 
 const KERB_WIDTH_M = 1.25;
@@ -84,6 +133,10 @@ function provenanceFor(file: CatalogTrackFile): TrackProvenance {
   if (file.id === "clayridge") return "fictional-design";
   if (file.id === "buriram") return "estimated-original";
   return "estimated-osm-dem";
+}
+
+export function isPackVisualTrack(id: string): boolean {
+  return id === "nurburgring-gp" || id === "nordschleife";
 }
 
 function isWecPortedTrack(id: string): boolean {
@@ -112,6 +165,24 @@ function centerlineFromFile(file: CatalogTrackFile) {
 export function loadCatalogTrack(id: TrackId): TrackLayout {
   const cached = cache.get(id);
   if (cached) return cached;
+  if (id === "nurburgring-gp") {
+    const layout = loadPackTrack(
+      nurburgringGp as PackTrackFile,
+      "models/tracks/T26_nurburgring-gp/nurburgring-gp.glb",
+      "models/tracks/T26_nurburgring-gp/nurburgring-gp_collision.glb",
+    );
+    cache.set(id, layout);
+    return layout;
+  }
+  if (id === "nordschleife") {
+    const layout = loadPackTrack(
+      nordschleife as PackTrackFile,
+      "models/tracks/T27_nordschleife/nordschleife.glb",
+      "models/tracks/T27_nordschleife/nordschleife_collision.glb",
+    );
+    cache.set(id, layout);
+    return layout;
+  }
   const file = CATALOG_FILES[id];
   const points = centerlineFromFile(file);
   if (points.length < 8) {

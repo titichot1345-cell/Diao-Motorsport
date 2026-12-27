@@ -4,8 +4,10 @@ import { closedLoopGapM } from "../src/track/geometry";
 import { isInsideBarrier, queryTrack } from "../src/track/query";
 
 describe("multi-track catalog", () => {
-  it("lists eight selectable circuits including Buriram", () => {
-    expect(TRACK_IDS).toHaveLength(8);
+  it("lists ten selectable circuits including Buriram and Nürburgring pack", () => {
+    expect(TRACK_IDS).toHaveLength(10);
+    expect(TRACK_IDS).toContain("nurburgring-gp");
+    expect(TRACK_IDS).toContain("nordschleife");
     expect(listTracks().map((track) => track.id)).toEqual([...TRACK_IDS]);
     const buriram = listTracks().find((track) => track.id === "buriram");
     expect(buriram?.country).toBe("Thailand");

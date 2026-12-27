@@ -56,9 +56,9 @@ Every default vehicle/environment number in `DEFAULT_PARAMS` is **estimated**. S
 - `getSpeed(state)` — m/s
 - `getReadout(state)` — time, pose, speed
 
-## Phase 1 playable solver (`vehicle.ts`)
+## 6DOF playable solver (`vehicle.ts`)
 
-Planar prototype used by the browser game. Parameters in `params.ts` are **estimated**.
+The browser game uses a 6DOF rigid-body chassis: world position, quaternion orientation, surge/sway/heave, roll/pitch/yaw, four-corner suspension, combined-slip tyres, class presets, and auto/manual gears including reverse and neutral. Parameters in `params.ts` and `classProfiles.ts` are **estimated**. Fixed tick remains 120 Hz.
 
 ### Clock and units
 

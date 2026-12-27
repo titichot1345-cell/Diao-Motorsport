@@ -20,6 +20,13 @@ function mergeActions(a: FrameActions, b: FrameActions): FrameActions {
     pause: a.pause || b.pause,
     mfdAdjust: a.mfdAdjust !== 0 ? a.mfdAdjust : b.mfdAdjust,
     togglePitLimiter: a.togglePitLimiter || b.togglePitLimiter,
+    toggleRacingLine: a.toggleRacingLine || b.toggleRacingLine,
+    toggleAbs: a.toggleAbs || b.toggleAbs,
+    toggleTc: a.toggleTc || b.toggleTc,
+    toggleEsp: a.toggleEsp || b.toggleEsp,
+    toggleSteerAssist: a.toggleSteerAssist || b.toggleSteerAssist,
+    toggleBrakeAssist: a.toggleBrakeAssist || b.toggleBrakeAssist,
+    toggleGearbox: a.toggleGearbox || b.toggleGearbox,
   };
 }
 

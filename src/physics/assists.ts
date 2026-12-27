@@ -13,8 +13,11 @@ export interface AssistConfig {
   abs: AbsMode;
   tc: TcLevel;
   gearbox: GearboxMode;
-  /** Stability / steering assist in [0, 1]. */
+  /** Combined stability / ESP blend in [0, 1]. */
   stability01: number;
+  steeringAssist: boolean;
+  brakingAssist: boolean;
+  esp: boolean;
 }
 
 export const DEFAULT_ASSISTS: AssistConfig = {
@@ -22,6 +25,9 @@ export const DEFAULT_ASSISTS: AssistConfig = {
   tc: 2,
   gearbox: "auto",
   stability01: 0.25,
+  steeringAssist: false,
+  brakingAssist: false,
+  esp: true,
 };
 
 /** Integrator default when the caller omits assists, so Phase 1–3 tests stay unchanged. */
@@ -30,6 +36,9 @@ export const PHYSICS_ASSISTS_OFF: AssistConfig = {
   tc: 0,
   gearbox: "auto",
   stability01: 0,
+  steeringAssist: false,
+  brakingAssist: false,
+  esp: false,
 };
 
 export const ABS_MODES: readonly AbsMode[] = ["off", "low", "high"];
@@ -41,11 +50,16 @@ export function clampAssistConfig(config: Partial<AssistConfig> | undefined): As
   const gearbox = config?.gearbox && GEARBOX_MODES.includes(config.gearbox) ? config.gearbox : DEFAULT_ASSISTS.gearbox;
   const tcRaw = Math.round(config?.tc ?? DEFAULT_ASSISTS.tc);
   const tc = clamp(tcRaw, 0, 5) as TcLevel;
+  const esp = config?.esp ?? DEFAULT_ASSISTS.esp;
+  const stabilityFallback = esp ? (config?.stability01 ?? DEFAULT_ASSISTS.stability01) : 0;
   return {
     abs,
     tc,
     gearbox,
-    stability01: clamp(config?.stability01 ?? DEFAULT_ASSISTS.stability01, 0, 1),
+    stability01: clamp(config?.stability01 ?? stabilityFallback, 0, 1),
+    steeringAssist: Boolean(config?.steeringAssist ?? DEFAULT_ASSISTS.steeringAssist),
+    brakingAssist: Boolean(config?.brakingAssist ?? DEFAULT_ASSISTS.brakingAssist),
+    esp,
   };
 }
 
@@ -58,10 +72,6 @@ export interface AssistIntervention {
   stabilityActive: boolean;
 }
 
-/**
- * Limit brake demand when ABS is enabled and the commanded force would exceed
- * a fraction of available longitudinal grip. High ABS intervenes earlier.
- */
 export function applyAbs(
   brake: number,
   brakeForceN: number,
@@ -76,9 +86,6 @@ export function applyAbs(
   return { brake: clamp(cap / Math.max(1, brakeForceN), 0, 1), active: true };
 }
 
-/**
- * Cut throttle when driven-axle demand exceeds grip. Higher TC cuts more.
- */
 export function applyTractionControl(
   throttle: number,
   driveForceN: number,
@@ -93,7 +100,6 @@ export function applyTractionControl(
   return { throttle: throttle * (1 - cut), active: true };
 }
 
-/** Blend driver steer toward a yaw-damping correction. */
 export function applyStabilitySteer(
   steer: number,
   yawRateRadS: number,
@@ -104,6 +110,34 @@ export function applyStabilitySteer(
   const correction = clamp(-yawRateRadS * 0.18 * stability01, -0.35, 0.35);
   const next = clamp(steer + correction, -1, 1);
   return { steer: next, active: Math.abs(correction) > 0.01 };
+}
+
+export function applySteeringAssist(
+  steer: number,
+  headingRad: number,
+  targetHeadingRad: number,
+  enabled: boolean,
+  gain01: number,
+): number {
+  if (!enabled || gain01 <= 0.01) return steer;
+  let delta = targetHeadingRad - headingRad;
+  while (delta > Math.PI) delta -= Math.PI * 2;
+  while (delta < -Math.PI) delta += Math.PI * 2;
+  return clamp(steer + delta * gain01, -1, 1);
+}
+
+export function applyBrakingAssist(
+  brake: number,
+  throttle: number,
+  speedMs: number,
+  cornerSpeedMs: number,
+  enabled: boolean,
+  gain01: number,
+): { brake: number; throttle: number } {
+  if (!enabled || gain01 <= 0.01) return { brake, throttle };
+  if (speedMs <= cornerSpeedMs + 1.5) return { brake, throttle };
+  const extra = clamp(((speedMs - cornerSpeedMs) / Math.max(8, speedMs)) * gain01, 0, 0.65);
+  return { brake: Math.max(brake, extra), throttle: throttle * (1 - extra * 0.7) };
 }
 
 export function nextManualGear(gear: number, gearCount: number, shiftUp: boolean, shiftDown: boolean): number {

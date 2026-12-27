@@ -3,7 +3,7 @@ import type { VehicleState } from "../physics/types";
 import type { TrackLayout } from "../track/types";
 import { queryTrack } from "../track/query";
 import { headingToYaw, toWorld } from "./coords";
-import type { FullPhaseVehicleRigHandles } from "../ui/vehicles";
+import type { VehicleRigHandles } from "./rig";
 
 export type CameraMode = "cockpit" | "hood" | "bumper" | "chase" | "tv";
 
@@ -31,7 +31,7 @@ export class CameraRig {
   private readonly tvLook = new THREE.Vector3();
   private track: TrackLayout | null = null;
   private carRoot: THREE.Object3D | null = null;
-  private rig: FullPhaseVehicleRigHandles | null = null;
+  private rig: VehicleRigHandles | null = null;
 
   constructor(aspect: number) {
     this.camera = new THREE.PerspectiveCamera(CAMERA_FOV_DEG.chase, aspect, 0.08, 2400);
@@ -68,7 +68,7 @@ export class CameraRig {
     this.track = track;
   }
 
-  bindCar(root: THREE.Object3D, rig: FullPhaseVehicleRigHandles): void {
+  bindCar(root: THREE.Object3D, rig: VehicleRigHandles): void {
     this.carRoot = root;
     this.rig = rig;
   }

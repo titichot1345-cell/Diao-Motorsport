@@ -1,0 +1,3394 @@
+{
+  "collection": "Diao Motorsport World Racing 2026",
+  "count": 77,
+  "models": [
+    {
+      "asset_id": "F01",
+      "model_name": "Rivaryn S26",
+      "family": "formula",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.42,
+        "width": 1.9,
+        "height": 0.96,
+        "wheelbase": 3.4
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7725,
+          0.34,
+          -1.7
+        ],
+        "FR": [
+          0.7725,
+          0.34,
+          -1.7
+        ],
+        "RL": [
+          -0.7725,
+          0.34,
+          1.7
+        ],
+        "RR": [
+          0.7725,
+          0.34,
+          1.7
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Formula/F01_Rivaryn_S26.glb",
+      "unique_mesh_triangles": 8956,
+      "nodes": 45,
+      "size_bytes": 787968,
+      "sha256": "0dd3b5d78e7ac0ced78b34eabd102d2dab97b77c7188f2ac6674f87545c4afa6"
+    },
+    {
+      "asset_id": "F02",
+      "model_name": "Selyrix A26",
+      "family": "formula",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.44,
+        "width": 1.9,
+        "height": 0.95,
+        "wheelbase": 3.45
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7725,
+          0.34,
+          -1.725
+        ],
+        "FR": [
+          0.7725,
+          0.34,
+          -1.725
+        ],
+        "RL": [
+          -0.7725,
+          0.34,
+          1.725
+        ],
+        "RR": [
+          0.7725,
+          0.34,
+          1.725
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Formula/F02_Selyrix_A26.glb",
+      "unique_mesh_triangles": 8988,
+      "nodes": 45,
+      "size_bytes": 792244,
+      "sha256": "6bd99fb354697cc18c9a725bc52d9935525379d9bf38d0fd59e3073f1f877b05"
+    },
+    {
+      "asset_id": "F03",
+      "model_name": "Dravex R26",
+      "family": "formula",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.43,
+        "width": 1.9,
+        "height": 0.97,
+        "wheelbase": 3.42
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7725,
+          0.34,
+          -1.71
+        ],
+        "FR": [
+          0.7725,
+          0.34,
+          -1.71
+        ],
+        "RL": [
+          -0.7725,
+          0.34,
+          1.71
+        ],
+        "RR": [
+          0.7725,
+          0.34,
+          1.71
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Formula/F03_Dravex_R26.glb",
+      "unique_mesh_triangles": 9020,
+      "nodes": 45,
+      "size_bytes": 794948,
+      "sha256": "319abdfea59ac8eeed3cb8b09d94d10dd924cb2b1732f8d46a2a00d1f2c65131"
+    },
+    {
+      "asset_id": "F04",
+      "model_name": "Veyrano F26",
+      "family": "formula",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.39,
+        "width": 1.9,
+        "height": 0.96,
+        "wheelbase": 3.39
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7725,
+          0.34,
+          -1.695
+        ],
+        "FR": [
+          0.7725,
+          0.34,
+          -1.695
+        ],
+        "RL": [
+          -0.7725,
+          0.34,
+          1.695
+        ],
+        "RR": [
+          0.7725,
+          0.34,
+          1.695
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Formula/F04_Veyrano_F26.glb",
+      "unique_mesh_triangles": 9052,
+      "nodes": 45,
+      "size_bytes": 795544,
+      "sha256": "6e845b6eeabd3bac83d0c575e911df4d3b9a7943327e36ac9a113af0fc5a567f"
+    },
+    {
+      "asset_id": "F05",
+      "model_name": "Orvellan W26",
+      "family": "formula",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.47,
+        "width": 1.9,
+        "height": 0.97,
+        "wheelbase": 3.46
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7725,
+          0.34,
+          -1.73
+        ],
+        "FR": [
+          0.7725,
+          0.34,
+          -1.73
+        ],
+        "RL": [
+          -0.7725,
+          0.34,
+          1.73
+        ],
+        "RR": [
+          0.7725,
+          0.34,
+          1.73
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Formula/F05_Orvellan_W26.glb",
+      "unique_mesh_triangles": 9084,
+      "nodes": 45,
+      "size_bytes": 799632,
+      "sha256": "cda5686495159aacdf145da4ae3aa2a934c2003e3d1b48c97be560347c95a0ef"
+    },
+    {
+      "asset_id": "F06",
+      "model_name": "Tessaryn C26",
+      "family": "formula",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.38,
+        "width": 1.9,
+        "height": 0.96,
+        "wheelbase": 3.39
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7725,
+          0.34,
+          -1.695
+        ],
+        "FR": [
+          0.7725,
+          0.34,
+          -1.695
+        ],
+        "RL": [
+          -0.7725,
+          0.34,
+          1.695
+        ],
+        "RR": [
+          0.7725,
+          0.34,
+          1.695
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Formula/F06_Tessaryn_C26.glb",
+      "unique_mesh_triangles": 8956,
+      "nodes": 45,
+      "size_bytes": 789880,
+      "sha256": "01f77355716a6dd6d0683ce529dbaf506d2e9a58765de7bed6b638e00ff4e7cc"
+    },
+    {
+      "asset_id": "F07",
+      "model_name": "Verdrix M26",
+      "family": "formula",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.45,
+        "width": 1.9,
+        "height": 0.98,
+        "wheelbase": 3.48
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7725,
+          0.34,
+          -1.74
+        ],
+        "FR": [
+          0.7725,
+          0.34,
+          -1.74
+        ],
+        "RL": [
+          -0.7725,
+          0.34,
+          1.74
+        ],
+        "RR": [
+          0.7725,
+          0.34,
+          1.74
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Formula/F07_Verdrix_M26.glb",
+      "unique_mesh_triangles": 8988,
+      "nodes": 45,
+      "size_bytes": 791672,
+      "sha256": "f57402d435dc34ff0cbf913901f01937ffbc17a57ce1c3f7a738b2b45292fcaa"
+    },
+    {
+      "asset_id": "F08",
+      "model_name": "Korravin V26",
+      "family": "formula",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.42,
+        "width": 1.9,
+        "height": 0.97,
+        "wheelbase": 3.42
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7725,
+          0.34,
+          -1.71
+        ],
+        "FR": [
+          0.7725,
+          0.34,
+          -1.71
+        ],
+        "RL": [
+          -0.7725,
+          0.34,
+          1.71
+        ],
+        "RR": [
+          0.7725,
+          0.34,
+          1.71
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Formula/F08_Korravin_V26.glb",
+      "unique_mesh_triangles": 9020,
+      "nodes": 45,
+      "size_bytes": 795828,
+      "sha256": "2084f974a46e62a4cae2b813de9a9faf843833cbfe2971a2d13c8248de02241e"
+    },
+    {
+      "asset_id": "F09",
+      "model_name": "Auvren Q26",
+      "family": "formula",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.41,
+        "width": 1.9,
+        "height": 0.96,
+        "wheelbase": 3.44
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7725,
+          0.34,
+          -1.72
+        ],
+        "FR": [
+          0.7725,
+          0.34,
+          -1.72
+        ],
+        "RL": [
+          -0.7725,
+          0.34,
+          1.72
+        ],
+        "RR": [
+          0.7725,
+          0.34,
+          1.72
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Formula/F09_Auvren_Q26.glb",
+      "unique_mesh_triangles": 9052,
+      "nodes": 45,
+      "size_bytes": 796912,
+      "sha256": "18a405ad7825c513e3a7f2b579b73cf493c77bf6a4a6ed6b408c4fa08ddc6061"
+    },
+    {
+      "asset_id": "F10",
+      "model_name": "Ceryvane A526",
+      "family": "formula",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.45,
+        "width": 1.9,
+        "height": 0.97,
+        "wheelbase": 3.43
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7725,
+          0.34,
+          -1.715
+        ],
+        "FR": [
+          0.7725,
+          0.34,
+          -1.715
+        ],
+        "RL": [
+          -0.7725,
+          0.34,
+          1.715
+        ],
+        "RR": [
+          0.7725,
+          0.34,
+          1.715
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Formula/F10_Ceryvane_A526.glb",
+      "unique_mesh_triangles": 9084,
+      "nodes": 45,
+      "size_bytes": 798644,
+      "sha256": "6820f2c9c68ef690be9e65c424382c70ac6e92723532dec1be0ef04108fa7270"
+    },
+    {
+      "asset_id": "F11",
+      "model_name": "Mavryx C26",
+      "family": "formula",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.46,
+        "width": 1.9,
+        "height": 0.97,
+        "wheelbase": 3.46
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7725,
+          0.34,
+          -1.73
+        ],
+        "FR": [
+          0.7725,
+          0.34,
+          -1.73
+        ],
+        "RL": [
+          -0.7725,
+          0.34,
+          1.73
+        ],
+        "RR": [
+          0.7725,
+          0.34,
+          1.73
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Formula/F11_Mavryx_C26.glb",
+      "unique_mesh_triangles": 8956,
+      "nodes": 45,
+      "size_bytes": 785840,
+      "sha256": "d31c9a73eee90cf21623661d0239287b84b74380ebfe418779198b5bf72386da"
+    },
+    {
+      "asset_id": "H01",
+      "model_name": "Azeryn H424",
+      "family": "hyper",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.05,
+        "width": 2.0,
+        "height": 1.1,
+        "wheelbase": 3.12
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.815,
+          0.34,
+          -1.56
+        ],
+        "FR": [
+          0.815,
+          0.34,
+          -1.56
+        ],
+        "RL": [
+          -0.815,
+          0.34,
+          1.56
+        ],
+        "RR": [
+          0.815,
+          0.34,
+          1.56
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "WEC/H01_Azeryn_H424.glb",
+      "unique_mesh_triangles": 6072,
+      "nodes": 48,
+      "size_bytes": 547852,
+      "sha256": "fac5d9119ac9b6323f9e45fedf71c29acb2c22a6c3316cc5ef7485c2787a7feb"
+    },
+    {
+      "asset_id": "H02",
+      "model_name": "Verdaryn H12",
+      "family": "hyper",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.03,
+        "width": 2.0,
+        "height": 1.06,
+        "wheelbase": 2.99
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.815,
+          0.34,
+          -1.495
+        ],
+        "FR": [
+          0.815,
+          0.34,
+          -1.495
+        ],
+        "RL": [
+          -0.815,
+          0.34,
+          1.495
+        ],
+        "RR": [
+          0.815,
+          0.34,
+          1.495
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "WEC/H02_Verdaryn_H12.glb",
+      "unique_mesh_triangles": 6016,
+      "nodes": 48,
+      "size_bytes": 545852,
+      "sha256": "33db936cbb778a7ac216b7bfc1e1cca0db07252d54ed08ab253e9372563aa005"
+    },
+    {
+      "asset_id": "H03",
+      "model_name": "Brevaryn H8",
+      "family": "hyper",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.08,
+        "width": 2.0,
+        "height": 1.1,
+        "wheelbase": 3.14
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.815,
+          0.34,
+          -1.57
+        ],
+        "FR": [
+          0.815,
+          0.34,
+          -1.57
+        ],
+        "RL": [
+          -0.815,
+          0.34,
+          1.57
+        ],
+        "RR": [
+          0.815,
+          0.34,
+          1.57
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "WEC/H03_Brevaryn_H8.glb",
+      "unique_mesh_triangles": 6072,
+      "nodes": 48,
+      "size_bytes": 550252,
+      "sha256": "3638ed5f8e1919e0580082378da615f139bbc9984df8bcc1f2da3802f35dd05f"
+    },
+    {
+      "asset_id": "H04",
+      "model_name": "Korvex HV8",
+      "family": "hyper",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.11,
+        "width": 2.0,
+        "height": 1.1,
+        "wheelbase": 3.16
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.815,
+          0.34,
+          -1.58
+        ],
+        "FR": [
+          0.815,
+          0.34,
+          -1.58
+        ],
+        "RL": [
+          -0.815,
+          0.34,
+          1.58
+        ],
+        "RR": [
+          0.815,
+          0.34,
+          1.58
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "WEC/H04_Korvex_HV8.glb",
+      "unique_mesh_triangles": 6168,
+      "nodes": 48,
+      "size_bytes": 555500,
+      "sha256": "3d3b85711707cee9e1d8be51e150951e9b662b90b7b74167e6d530ebcdbb2345"
+    },
+    {
+      "asset_id": "H05",
+      "model_name": "Scalvyr H499",
+      "family": "hyper",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.05,
+        "width": 2.0,
+        "height": 1.08,
+        "wheelbase": 3.05
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.815,
+          0.34,
+          -1.525
+        ],
+        "FR": [
+          0.815,
+          0.34,
+          -1.525
+        ],
+        "RL": [
+          -0.815,
+          0.34,
+          1.525
+        ],
+        "RR": [
+          0.815,
+          0.34,
+          1.525
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "WEC/H05_Scalvyr_H499.glb",
+      "unique_mesh_triangles": 6112,
+      "nodes": 48,
+      "size_bytes": 553124,
+      "sha256": "ca7847410ff9fc415311dbb70ab2ba3833a49f17ee3cf00c29ebef582b075d47"
+    },
+    {
+      "asset_id": "H06",
+      "model_name": "Genvaryn H01",
+      "family": "hyper",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.08,
+        "width": 2.0,
+        "height": 1.09,
+        "wheelbase": 3.1
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.815,
+          0.34,
+          -1.55
+        ],
+        "FR": [
+          0.815,
+          0.34,
+          -1.55
+        ],
+        "RL": [
+          -0.815,
+          0.34,
+          1.55
+        ],
+        "RR": [
+          0.815,
+          0.34,
+          1.55
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "WEC/H06_Genvaryn_H01.glb",
+      "unique_mesh_triangles": 6008,
+      "nodes": 48,
+      "size_bytes": 545052,
+      "sha256": "edafb846532111bfc1f585947483aefc173f76e0151459d33100b4c82badcb5c"
+    },
+    {
+      "asset_id": "H07",
+      "model_name": "Pryvellan H98",
+      "family": "hyper",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.02,
+        "width": 2.0,
+        "height": 1.09,
+        "wheelbase": 3.1
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.815,
+          0.34,
+          -1.55
+        ],
+        "FR": [
+          0.815,
+          0.34,
+          -1.55
+        ],
+        "RL": [
+          -0.815,
+          0.34,
+          1.55
+        ],
+        "RR": [
+          0.815,
+          0.34,
+          1.55
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "WEC/H07_Pryvellan_H98.glb",
+      "unique_mesh_triangles": 6104,
+      "nodes": 48,
+      "size_bytes": 551588,
+      "sha256": "3587219add9a2d3677ed598933cd3ac19f86e241d6cd6478bf967ba010bab20d"
+    },
+    {
+      "asset_id": "H08",
+      "model_name": "Torvayn HT10",
+      "family": "hyper",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.08,
+        "width": 2.0,
+        "height": 1.09,
+        "wheelbase": 3.12
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.815,
+          0.34,
+          -1.56
+        ],
+        "FR": [
+          0.815,
+          0.34,
+          -1.56
+        ],
+        "RL": [
+          -0.815,
+          0.34,
+          1.56
+        ],
+        "RR": [
+          0.815,
+          0.34,
+          1.56
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "WEC/H08_Torvayn_HT10.glb",
+      "unique_mesh_triangles": 6048,
+      "nodes": 48,
+      "size_bytes": 549292,
+      "sha256": "9ea9fc27a9389b1c84fc68b29cbb3ccc6072a872784b5e44dc98e069e18e85e3"
+    },
+    {
+      "asset_id": "E01",
+      "model_name": "Verdaryn G12",
+      "family": "gtfront",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.76,
+        "width": 2.03,
+        "height": 1.25,
+        "wheelbase": 2.71
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.83,
+          0.335,
+          -1.355
+        ],
+        "FR": [
+          0.83,
+          0.335,
+          -1.355
+        ],
+        "RL": [
+          -0.83,
+          0.335,
+          1.355
+        ],
+        "RR": [
+          0.83,
+          0.335,
+          1.355
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "WEC/E01_Verdaryn_G12.glb",
+      "unique_mesh_triangles": 5984,
+      "nodes": 46,
+      "size_bytes": 540156,
+      "sha256": "6dbcb81c425bf139e7ae5b967f54ec5566a0efc314037a090e8384297e5c5153"
+    },
+    {
+      "asset_id": "E02",
+      "model_name": "Brevaryn G4E",
+      "family": "gtfront",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.98,
+        "width": 2.04,
+        "height": 1.31,
+        "wheelbase": 2.9
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.835,
+          0.335,
+          -1.45
+        ],
+        "FR": [
+          0.835,
+          0.335,
+          -1.45
+        ],
+        "RL": [
+          -0.835,
+          0.335,
+          1.45
+        ],
+        "RR": [
+          0.835,
+          0.335,
+          1.45
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "WEC/E02_Brevaryn_G4E.glb",
+      "unique_mesh_triangles": 5996,
+      "nodes": 46,
+      "size_bytes": 543108,
+      "sha256": "17b06ff921e18d66ce2ab65d182be5abbd32d0c33282053f2c9cf70b515c0b52"
+    },
+    {
+      "asset_id": "E03",
+      "model_name": "Korvex G06",
+      "family": "gtmid",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.68,
+        "width": 2.04,
+        "height": 1.23,
+        "wheelbase": 2.72
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.835,
+          0.335,
+          -1.36
+        ],
+        "FR": [
+          0.835,
+          0.335,
+          -1.36
+        ],
+        "RL": [
+          -0.835,
+          0.335,
+          1.36
+        ],
+        "RR": [
+          0.835,
+          0.335,
+          1.36
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "WEC/E03_Korvex_G06.glb",
+      "unique_mesh_triangles": 5960,
+      "nodes": 46,
+      "size_bytes": 540716,
+      "sha256": "06302f15201195e5f9c0e0b9132fe1b6a05649e93c1acf34878599e051169550"
+    },
+    {
+      "asset_id": "E04",
+      "model_name": "Scalvyr G296",
+      "family": "gtmid",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.6,
+        "width": 2.04,
+        "height": 1.23,
+        "wheelbase": 2.61
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.835,
+          0.335,
+          -1.305
+        ],
+        "FR": [
+          0.835,
+          0.335,
+          -1.305
+        ],
+        "RL": [
+          -0.835,
+          0.335,
+          1.305
+        ],
+        "RR": [
+          0.835,
+          0.335,
+          1.305
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "WEC/E04_Scalvyr_G296.glb",
+      "unique_mesh_triangles": 6016,
+      "nodes": 46,
+      "size_bytes": 544636,
+      "sha256": "71de1185e5df5316ac8cdebfc746dfe2d057508fb82018a106b0f530af2940bf"
+    },
+    {
+      "asset_id": "E05",
+      "model_name": "Rovaryn GT8",
+      "family": "gtfront",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.95,
+        "width": 2.05,
+        "height": 1.3,
+        "wheelbase": 2.83
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.84,
+          0.335,
+          -1.415
+        ],
+        "FR": [
+          0.84,
+          0.335,
+          -1.415
+        ],
+        "RL": [
+          -0.84,
+          0.335,
+          1.415
+        ],
+        "RR": [
+          0.84,
+          0.335,
+          1.415
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "WEC/E05_Rovaryn_GT8.glb",
+      "unique_mesh_triangles": 6036,
+      "nodes": 46,
+      "size_bytes": 545416,
+      "sha256": "6e877365837a84ca6282960c8b49538a777f6ef003eebc11d79ac3522126f834"
+    },
+    {
+      "asset_id": "E06",
+      "model_name": "Luravex GCF",
+      "family": "gtfront",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.88,
+        "width": 2.03,
+        "height": 1.29,
+        "wheelbase": 2.74
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.83,
+          0.335,
+          -1.37
+        ],
+        "FR": [
+          0.83,
+          0.335,
+          -1.37
+        ],
+        "RL": [
+          -0.83,
+          0.335,
+          1.37
+        ],
+        "RR": [
+          0.83,
+          0.335,
+          1.37
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "WEC/E06_Luravex_GCF.glb",
+      "unique_mesh_triangles": 6080,
+      "nodes": 46,
+      "size_bytes": 549128,
+      "sha256": "71e524fbe6d08dccdd824296f005a2d80d6df505bd0ed08750e19f74c22be733"
+    },
+    {
+      "asset_id": "E07",
+      "model_name": "Rivaryn G720",
+      "family": "gtmid",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.73,
+        "width": 2.04,
+        "height": 1.22,
+        "wheelbase": 2.68
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.835,
+          0.335,
+          -1.34
+        ],
+        "FR": [
+          0.835,
+          0.335,
+          -1.34
+        ],
+        "RL": [
+          -0.835,
+          0.335,
+          1.34
+        ],
+        "RR": [
+          0.835,
+          0.335,
+          1.34
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "WEC/E07_Rivaryn_G720.glb",
+      "unique_mesh_triangles": 6072,
+      "nodes": 46,
+      "size_bytes": 548284,
+      "sha256": "37e4b2aa12fba33bd8db053872204ea0d7cd8ba92d028d06d9e614c746218b74"
+    },
+    {
+      "asset_id": "E08",
+      "model_name": "Selyrix G63",
+      "family": "gtfront",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.76,
+        "width": 2.04,
+        "height": 1.24,
+        "wheelbase": 2.63
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.835,
+          0.335,
+          -1.315
+        ],
+        "FR": [
+          0.835,
+          0.335,
+          -1.315
+        ],
+        "RL": [
+          -0.835,
+          0.335,
+          1.315
+        ],
+        "RR": [
+          0.835,
+          0.335,
+          1.315
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "WEC/E08_Selyrix_G63.glb",
+      "unique_mesh_triangles": 6092,
+      "nodes": 46,
+      "size_bytes": 551308,
+      "sha256": "a142f7292bb901c1578573db83a75ab892d5e9846755893ef3d9065a868e8815"
+    },
+    {
+      "asset_id": "E09",
+      "model_name": "Eldrynn G92",
+      "family": "gtrear",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.58,
+        "width": 2.03,
+        "height": 1.24,
+        "wheelbase": 2.51
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.83,
+          0.335,
+          -1.255
+        ],
+        "FR": [
+          0.83,
+          0.335,
+          -1.255
+        ],
+        "RL": [
+          -0.83,
+          0.335,
+          1.255
+        ],
+        "RR": [
+          0.83,
+          0.335,
+          1.255
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "WEC/E09_Eldrynn_G92.glb",
+      "unique_mesh_triangles": 6072,
+      "nodes": 46,
+      "size_bytes": 549016,
+      "sha256": "00a74a3526a8b7ecdc50ded27e514c5b4da6dcb2d7fec752f052b277a2595697"
+    },
+    {
+      "asset_id": "E10",
+      "model_name": "Oryvex P07",
+      "family": "lmp",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.75,
+        "width": 1.9,
+        "height": 1.06,
+        "wheelbase": 3.02
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.765,
+          0.34,
+          -1.51
+        ],
+        "FR": [
+          0.765,
+          0.34,
+          -1.51
+        ],
+        "RL": [
+          -0.765,
+          0.34,
+          1.51
+        ],
+        "RR": [
+          0.765,
+          0.34,
+          1.51
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "WEC/E10_Oryvex_P07.glb",
+      "unique_mesh_triangles": 6072,
+      "nodes": 48,
+      "size_bytes": 547760,
+      "sha256": "f08d1e89f2cae3e28452af77800c553ed29dbea457b09a6e54c2d5d71f13bad3"
+    },
+    {
+      "asset_id": "R01",
+      "model_name": "Torvayn RY1",
+      "family": "rally1",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.22,
+        "width": 1.87,
+        "height": 1.34,
+        "wheelbase": 2.63
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7625,
+          0.345,
+          -1.315
+        ],
+        "FR": [
+          0.7625,
+          0.345,
+          -1.315
+        ],
+        "RL": [
+          -0.7625,
+          0.345,
+          1.315
+        ],
+        "RR": [
+          0.7625,
+          0.345,
+          1.315
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Rally/R01_Torvayn_RY1.glb",
+      "unique_mesh_triangles": 6600,
+      "nodes": 51,
+      "size_bytes": 586228,
+      "sha256": "08c2fc0f5fc6c6da2f9ecf014dcd3949c499aeef2843ecaa0c63cb42851b1044"
+    },
+    {
+      "asset_id": "R02",
+      "model_name": "Hyvoryn RI1",
+      "family": "rally1",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.2,
+        "width": 1.88,
+        "height": 1.38,
+        "wheelbase": 2.64
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7675,
+          0.345,
+          -1.32
+        ],
+        "FR": [
+          0.7675,
+          0.345,
+          -1.32
+        ],
+        "RL": [
+          -0.7675,
+          0.345,
+          1.32
+        ],
+        "RR": [
+          0.7675,
+          0.345,
+          1.32
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Rally/R02_Hyvoryn_RI1.glb",
+      "unique_mesh_triangles": 6656,
+      "nodes": 51,
+      "size_bytes": 592112,
+      "sha256": "f1032f656cbefcccf336724a5fc888a3285601b0004b0478e0bbfa48720cb4d1"
+    },
+    {
+      "asset_id": "R03",
+      "model_name": "Rovaryn RP1",
+      "family": "rally1",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.25,
+        "width": 1.88,
+        "height": 1.43,
+        "wheelbase": 2.62
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7675,
+          0.345,
+          -1.31
+        ],
+        "FR": [
+          0.7675,
+          0.345,
+          -1.31
+        ],
+        "RL": [
+          -0.7675,
+          0.345,
+          1.31
+        ],
+        "RR": [
+          0.7675,
+          0.345,
+          1.31
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Rally/R03_Rovaryn_RP1.glb",
+      "unique_mesh_triangles": 6712,
+      "nodes": 51,
+      "size_bytes": 596336,
+      "sha256": "a8127738da05f5e66b2e8616a58e19eba93806357c417fad2cf345954192723b"
+    },
+    {
+      "asset_id": "R04",
+      "model_name": "Torvayn RY2",
+      "family": "rally2",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.05,
+        "width": 1.82,
+        "height": 1.45,
+        "wheelbase": 2.58
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7375,
+          0.345,
+          -1.29
+        ],
+        "FR": [
+          0.7375,
+          0.345,
+          -1.29
+        ],
+        "RL": [
+          -0.7375,
+          0.345,
+          1.29
+        ],
+        "RR": [
+          0.7375,
+          0.345,
+          1.29
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Rally/R04_Torvayn_RY2.glb",
+      "unique_mesh_triangles": 6600,
+      "nodes": 51,
+      "size_bytes": 586632,
+      "sha256": "30cca632d6515a022714ad7af2457ec531c4ef97ecd63a05d55f2c30c7f9a61f"
+    },
+    {
+      "asset_id": "R05",
+      "model_name": "Hyvoryn RI2",
+      "family": "rally2",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.12,
+        "width": 1.82,
+        "height": 1.43,
+        "wheelbase": 2.61
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7375,
+          0.345,
+          -1.305
+        ],
+        "FR": [
+          0.7375,
+          0.345,
+          -1.305
+        ],
+        "RL": [
+          -0.7375,
+          0.345,
+          1.305
+        ],
+        "RR": [
+          0.7375,
+          0.345,
+          1.305
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Rally/R05_Hyvoryn_RI2.glb",
+      "unique_mesh_triangles": 6656,
+      "nodes": 51,
+      "size_bytes": 592120,
+      "sha256": "60a6cc4ec32a5041dd52074c1ef5fcb02536b3d4706e98fec8c8ff8a8fd1575f"
+    },
+    {
+      "asset_id": "R06",
+      "model_name": "Zevrune RF2",
+      "family": "rally2",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.12,
+        "width": 1.83,
+        "height": 1.44,
+        "wheelbase": 2.59
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7425,
+          0.345,
+          -1.295
+        ],
+        "FR": [
+          0.7425,
+          0.345,
+          -1.295
+        ],
+        "RL": [
+          -0.7425,
+          0.345,
+          1.295
+        ],
+        "RR": [
+          0.7425,
+          0.345,
+          1.295
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Rally/R06_Zevrune_RF2.glb",
+      "unique_mesh_triangles": 6712,
+      "nodes": 51,
+      "size_bytes": 596228,
+      "sha256": "951718bcbc34eceeeba1e45ce1d5f7476530ae97d0cb4363db0bc83d6dccc7c1"
+    },
+    {
+      "asset_id": "R07",
+      "model_name": "Cyrellix RC2",
+      "family": "rally2",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.04,
+        "width": 1.82,
+        "height": 1.46,
+        "wheelbase": 2.54
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7375,
+          0.345,
+          -1.27
+        ],
+        "FR": [
+          0.7375,
+          0.345,
+          -1.27
+        ],
+        "RL": [
+          -0.7375,
+          0.345,
+          1.27
+        ],
+        "RR": [
+          0.7375,
+          0.345,
+          1.27
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Rally/R07_Cyrellix_RC2.glb",
+      "unique_mesh_triangles": 6696,
+      "nodes": 51,
+      "size_bytes": 593992,
+      "sha256": "09cb24d160a55fee9933c8123510bdcf62a34c3f10e497dbc69033089043a44f"
+    },
+    {
+      "asset_id": "R08",
+      "model_name": "Rovaryn RFi2",
+      "family": "rally2",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.06,
+        "width": 1.82,
+        "height": 1.43,
+        "wheelbase": 2.52
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7375,
+          0.345,
+          -1.26
+        ],
+        "FR": [
+          0.7375,
+          0.345,
+          -1.26
+        ],
+        "RL": [
+          -0.7375,
+          0.345,
+          1.26
+        ],
+        "RR": [
+          0.7375,
+          0.345,
+          1.26
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Rally/R08_Rovaryn_RFi2.glb",
+      "unique_mesh_triangles": 6752,
+      "nodes": 51,
+      "size_bytes": 600036,
+      "sha256": "151e1f01c68b51f769b12810d911d6fcd8722599f0ef81bb9aaa11c4d1f14c7b"
+    },
+    {
+      "asset_id": "R09",
+      "model_name": "Vellorin RP2",
+      "family": "rally2",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.07,
+        "width": 1.82,
+        "height": 1.44,
+        "wheelbase": 2.56
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7375,
+          0.345,
+          -1.28
+        ],
+        "FR": [
+          0.7375,
+          0.345,
+          -1.28
+        ],
+        "RL": [
+          -0.7375,
+          0.345,
+          1.28
+        ],
+        "RR": [
+          0.7375,
+          0.345,
+          1.28
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Rally/R09_Vellorin_RP2.glb",
+      "unique_mesh_triangles": 6648,
+      "nodes": 51,
+      "size_bytes": 591328,
+      "sha256": "616f8c56131adafdceea2e481c9be4e0b2dc05cdb528c4c47d6e5fc66c0142fc"
+    },
+    {
+      "asset_id": "R10",
+      "model_name": "Nivaroq RY2",
+      "family": "rally2",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.09,
+        "width": 1.83,
+        "height": 1.43,
+        "wheelbase": 2.55
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7425,
+          0.345,
+          -1.275
+        ],
+        "FR": [
+          0.7425,
+          0.345,
+          -1.275
+        ],
+        "RL": [
+          -0.7425,
+          0.345,
+          1.275
+        ],
+        "RR": [
+          0.7425,
+          0.345,
+          1.275
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Rally/R10_Nivaroq_RY2.glb",
+      "unique_mesh_triangles": 6632,
+      "nodes": 51,
+      "size_bytes": 589388,
+      "sha256": "7f1c782d5f0d3e350f4d2b97069ae9a36f107f8207f86b0ab332da4b13877d30"
+    },
+    {
+      "asset_id": "R11",
+      "model_name": "Rovaryn RFi3",
+      "family": "rally3",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.02,
+        "width": 1.76,
+        "height": 1.45,
+        "wheelbase": 2.5
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7075,
+          0.345,
+          -1.25
+        ],
+        "FR": [
+          0.7075,
+          0.345,
+          -1.25
+        ],
+        "RL": [
+          -0.7075,
+          0.345,
+          1.25
+        ],
+        "RR": [
+          0.7075,
+          0.345,
+          1.25
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Rally/R11_Rovaryn_RFi3.glb",
+      "unique_mesh_triangles": 6600,
+      "nodes": 51,
+      "size_bytes": 584096,
+      "sha256": "e995ace9087217e1e83e5b498846ae1748ac721869becb7a36912148598c2d29"
+    },
+    {
+      "asset_id": "R12",
+      "model_name": "Runeyr RC3",
+      "family": "rally3",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.1,
+        "width": 1.77,
+        "height": 1.45,
+        "wheelbase": 2.58
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7125,
+          0.345,
+          -1.29
+        ],
+        "FR": [
+          0.7125,
+          0.345,
+          -1.29
+        ],
+        "RL": [
+          -0.7125,
+          0.345,
+          1.29
+        ],
+        "RR": [
+          0.7125,
+          0.345,
+          1.29
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Rally/R12_Runeyr_RC3.glb",
+      "unique_mesh_triangles": 6656,
+      "nodes": 51,
+      "size_bytes": 590536,
+      "sha256": "0ab576c164ed969d3ceebaff02316fbc09947577ce5174d07bc98785bf72915c"
+    },
+    {
+      "asset_id": "R13",
+      "model_name": "Rovaryn RFi4",
+      "family": "rally4",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.0,
+        "width": 1.74,
+        "height": 1.46,
+        "wheelbase": 2.49
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.6975,
+          0.345,
+          -1.245
+        ],
+        "FR": [
+          0.6975,
+          0.345,
+          -1.245
+        ],
+        "RL": [
+          -0.6975,
+          0.345,
+          1.245
+        ],
+        "RR": [
+          0.6975,
+          0.345,
+          1.245
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Rally/R13_Rovaryn_RFi4.glb",
+      "unique_mesh_triangles": 6600,
+      "nodes": 51,
+      "size_bytes": 585812,
+      "sha256": "2139e85f33a4bb1f37687d4927f5fca69e35806e187235ecfb6ac71f92ff7098"
+    },
+    {
+      "asset_id": "R14",
+      "model_name": "Nivaroq RY4",
+      "family": "rally4",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.08,
+        "width": 1.75,
+        "height": 1.45,
+        "wheelbase": 2.55
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7025,
+          0.345,
+          -1.275
+        ],
+        "FR": [
+          0.7025,
+          0.345,
+          -1.275
+        ],
+        "RL": [
+          -0.7025,
+          0.345,
+          1.275
+        ],
+        "RR": [
+          0.7025,
+          0.345,
+          1.275
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Rally/R14_Nivaroq_RY4.glb",
+      "unique_mesh_triangles": 6656,
+      "nodes": 51,
+      "size_bytes": 589768,
+      "sha256": "7033214e044e8b7216bfee8cdbe60c9ebdecd5d6d6397c4d20a5085424ada046"
+    },
+    {
+      "asset_id": "R15",
+      "model_name": "Ophelrix RC4",
+      "family": "rally4",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.07,
+        "width": 1.74,
+        "height": 1.43,
+        "wheelbase": 2.54
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.6975,
+          0.345,
+          -1.27
+        ],
+        "FR": [
+          0.6975,
+          0.345,
+          -1.27
+        ],
+        "RL": [
+          -0.6975,
+          0.345,
+          1.27
+        ],
+        "RR": [
+          0.6975,
+          0.345,
+          1.27
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Rally/R15_Ophelrix_RC4.glb",
+      "unique_mesh_triangles": 6712,
+      "nodes": 51,
+      "size_bytes": 593784,
+      "sha256": "1362810823efbfa0bea50cf78a212c4ab23eae90e91afb942f57ac42dc7b9a48"
+    },
+    {
+      "asset_id": "R16",
+      "model_name": "Pryvellan R208",
+      "family": "rally4",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.06,
+        "width": 1.75,
+        "height": 1.44,
+        "wheelbase": 2.54
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7025,
+          0.345,
+          -1.27
+        ],
+        "FR": [
+          0.7025,
+          0.345,
+          -1.27
+        ],
+        "RL": [
+          -0.7025,
+          0.345,
+          1.27
+        ],
+        "RR": [
+          0.7025,
+          0.345,
+          1.27
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Rally/R16_Pryvellan_R208.glb",
+      "unique_mesh_triangles": 6696,
+      "nodes": 51,
+      "size_bytes": 593168,
+      "sha256": "07c14d0c1339219216af3161edf502c3bb75996775d86e0dd6d650c7997fa110"
+    },
+    {
+      "asset_id": "R17",
+      "model_name": "Runeyr RC4",
+      "family": "rally4",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.1,
+        "width": 1.75,
+        "height": 1.45,
+        "wheelbase": 2.58
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.7025,
+          0.345,
+          -1.29
+        ],
+        "FR": [
+          0.7025,
+          0.345,
+          -1.29
+        ],
+        "RL": [
+          -0.7025,
+          0.345,
+          1.29
+        ],
+        "RR": [
+          0.7025,
+          0.345,
+          1.29
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Rally/R17_Runeyr_RC4.glb",
+      "unique_mesh_triangles": 6752,
+      "nodes": 51,
+      "size_bytes": 597540,
+      "sha256": "9e6b2beb7749ba8f56135c912879e37a6a665b0ec28f4a8d49714185fb5dd73c"
+    },
+    {
+      "asset_id": "R18",
+      "model_name": "Runeyr RC5",
+      "family": "rally5",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.08,
+        "width": 1.73,
+        "height": 1.46,
+        "wheelbase": 2.58
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.6925,
+          0.345,
+          -1.29
+        ],
+        "FR": [
+          0.6925,
+          0.345,
+          -1.29
+        ],
+        "RL": [
+          -0.6925,
+          0.345,
+          1.29
+        ],
+        "RR": [
+          0.6925,
+          0.345,
+          1.29
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Rally/R18_Runeyr_RC5.glb",
+      "unique_mesh_triangles": 6600,
+      "nodes": 51,
+      "size_bytes": 586456,
+      "sha256": "e659367f4bafe50e15745794d9c18dd47139fa9d5f13a1cc1dbdce1329c06061"
+    },
+    {
+      "asset_id": "R19",
+      "model_name": "Rovaryn RFi5",
+      "family": "rally5",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.02,
+        "width": 1.72,
+        "height": 1.46,
+        "wheelbase": 2.49
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.6875,
+          0.345,
+          -1.245
+        ],
+        "FR": [
+          0.6875,
+          0.345,
+          -1.245
+        ],
+        "RL": [
+          -0.6875,
+          0.345,
+          1.245
+        ],
+        "RR": [
+          0.6875,
+          0.345,
+          1.245
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Rally/R19_Rovaryn_RFi5.glb",
+      "unique_mesh_triangles": 6656,
+      "nodes": 51,
+      "size_bytes": 591168,
+      "sha256": "bdc4c27fe267e7c97b6d8ddc983788ba5e8457d9418fbff239b02a724f66ee66"
+    },
+    {
+      "asset_id": "N01",
+      "model_name": "Korvex O-Z1",
+      "family": "stockcup",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.93,
+        "width": 1.99,
+        "height": 1.3,
+        "wheelbase": 2.79
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.81,
+          0.335,
+          -1.395
+        ],
+        "FR": [
+          0.81,
+          0.335,
+          -1.395
+        ],
+        "RL": [
+          -0.81,
+          0.335,
+          1.395
+        ],
+        "RR": [
+          0.81,
+          0.335,
+          1.395
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Stock/N01_Korvex_O-Z1.glb",
+      "unique_mesh_triangles": 5708,
+      "nodes": 45,
+      "size_bytes": 519064,
+      "sha256": "97144c1832818b39749579a0c03fe7606c5923a45bc6cddba667d9c645cde011"
+    },
+    {
+      "asset_id": "N02",
+      "model_name": "Rovaryn O-D8",
+      "family": "stockcup",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.95,
+        "width": 1.99,
+        "height": 1.31,
+        "wheelbase": 2.79
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.81,
+          0.335,
+          -1.395
+        ],
+        "FR": [
+          0.81,
+          0.335,
+          -1.395
+        ],
+        "RL": [
+          -0.81,
+          0.335,
+          1.395
+        ],
+        "RR": [
+          0.81,
+          0.335,
+          1.395
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Stock/N02_Rovaryn_O-D8.glb",
+      "unique_mesh_triangles": 5740,
+      "nodes": 45,
+      "size_bytes": 523328,
+      "sha256": "0637f033d2478d6524553755bbef4997bbf9ce2429a63e52093502349133c8a9"
+    },
+    {
+      "asset_id": "N03",
+      "model_name": "Torvayn O-CX",
+      "family": "stockcup",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.94,
+        "width": 1.99,
+        "height": 1.31,
+        "wheelbase": 2.79
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.81,
+          0.335,
+          -1.395
+        ],
+        "FR": [
+          0.81,
+          0.335,
+          -1.395
+        ],
+        "RL": [
+          -0.81,
+          0.335,
+          1.395
+        ],
+        "RR": [
+          0.81,
+          0.335,
+          1.395
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Stock/N03_Torvayn_O-CX.glb",
+      "unique_mesh_triangles": 5772,
+      "nodes": 45,
+      "size_bytes": 525612,
+      "sha256": "ed21ef753d3c680ec2d4af91f593ab629825817f5530004e040bdf1ebe0363a9"
+    },
+    {
+      "asset_id": "N04",
+      "model_name": "Korvex O-S2",
+      "family": "stock2",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.06,
+        "width": 1.94,
+        "height": 1.29,
+        "wheelbase": 2.67
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.785,
+          0.335,
+          -1.335
+        ],
+        "FR": [
+          0.785,
+          0.335,
+          -1.335
+        ],
+        "RL": [
+          -0.785,
+          0.335,
+          1.335
+        ],
+        "RR": [
+          0.785,
+          0.335,
+          1.335
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Stock/N04_Korvex_O-S2.glb",
+      "unique_mesh_triangles": 5708,
+      "nodes": 45,
+      "size_bytes": 519560,
+      "sha256": "9a8fca54ec81a35935776aff25344bcfd41ac700cebb94e7f8201e36519fa8eb"
+    },
+    {
+      "asset_id": "N05",
+      "model_name": "Rovaryn O-M2",
+      "family": "stock2",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.06,
+        "width": 1.94,
+        "height": 1.29,
+        "wheelbase": 2.67
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.785,
+          0.335,
+          -1.335
+        ],
+        "FR": [
+          0.785,
+          0.335,
+          -1.335
+        ],
+        "RL": [
+          -0.785,
+          0.335,
+          1.335
+        ],
+        "RR": [
+          0.785,
+          0.335,
+          1.335
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Stock/N05_Rovaryn_O-M2.glb",
+      "unique_mesh_triangles": 5740,
+      "nodes": 45,
+      "size_bytes": 523280,
+      "sha256": "d8d09f4d44c86fbdca78507e47adbe91ee8970a850c9e006cddce3c60f523096"
+    },
+    {
+      "asset_id": "N06",
+      "model_name": "Torvayn O-SP",
+      "family": "stock2",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.05,
+        "width": 1.94,
+        "height": 1.28,
+        "wheelbase": 2.67
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.785,
+          0.335,
+          -1.335
+        ],
+        "FR": [
+          0.785,
+          0.335,
+          -1.335
+        ],
+        "RL": [
+          -0.785,
+          0.335,
+          1.335
+        ],
+        "RR": [
+          0.785,
+          0.335,
+          1.335
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Stock/N06_Torvayn_O-SP.glb",
+      "unique_mesh_triangles": 5772,
+      "nodes": 45,
+      "size_bytes": 526164,
+      "sha256": "9e312f6666e25eba82415fc09fef19266ac82c90de6f5d20eb4920eb8d6e8c1d"
+    },
+    {
+      "asset_id": "N07",
+      "model_name": "Korvex T-S7",
+      "family": "truck",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.38,
+        "width": 2.03,
+        "height": 1.54,
+        "wheelbase": 2.85
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.83,
+          0.36,
+          -1.425
+        ],
+        "FR": [
+          0.83,
+          0.36,
+          -1.425
+        ],
+        "RL": [
+          -0.83,
+          0.36,
+          1.425
+        ],
+        "RR": [
+          0.83,
+          0.36,
+          1.425
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Stock/N07_Korvex_T-S7.glb",
+      "unique_mesh_triangles": 5756,
+      "nodes": 46,
+      "size_bytes": 524496,
+      "sha256": "61fdfc3f6e4c37bc16d59311e754cee2337168b45484423df09b3599b329a678"
+    },
+    {
+      "asset_id": "N08",
+      "model_name": "Rovaryn T-F8",
+      "family": "truck",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.37,
+        "width": 2.03,
+        "height": 1.55,
+        "wheelbase": 2.85
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.83,
+          0.36,
+          -1.425
+        ],
+        "FR": [
+          0.83,
+          0.36,
+          -1.425
+        ],
+        "RL": [
+          -0.83,
+          0.36,
+          1.425
+        ],
+        "RR": [
+          0.83,
+          0.36,
+          1.425
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Stock/N08_Rovaryn_T-F8.glb",
+      "unique_mesh_triangles": 5788,
+      "nodes": 46,
+      "size_bytes": 529044,
+      "sha256": "2f16bfb3731184a8c76242a7c9244bc6f4cfcc4f7f392acbf12f06011c7905ba"
+    },
+    {
+      "asset_id": "N09",
+      "model_name": "Torvayn T-N9",
+      "family": "truck",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.38,
+        "width": 2.03,
+        "height": 1.55,
+        "wheelbase": 2.85
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.83,
+          0.36,
+          -1.425
+        ],
+        "FR": [
+          0.83,
+          0.36,
+          -1.425
+        ],
+        "RL": [
+          -0.83,
+          0.36,
+          1.425
+        ],
+        "RR": [
+          0.83,
+          0.36,
+          1.425
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Stock/N09_Torvayn_T-N9.glb",
+      "unique_mesh_triangles": 5820,
+      "nodes": 46,
+      "size_bytes": 530944,
+      "sha256": "7d5fcc23c0d9eb62c7bca4f2454d1d7521620315f90a31034f0e9ea77b471cea"
+    },
+    {
+      "asset_id": "N10",
+      "model_name": "Dunvex T-X0",
+      "family": "truck",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 5.39,
+        "width": 2.03,
+        "height": 1.56,
+        "wheelbase": 2.85
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.83,
+          0.36,
+          -1.425
+        ],
+        "FR": [
+          0.83,
+          0.36,
+          -1.425
+        ],
+        "RL": [
+          -0.83,
+          0.36,
+          1.425
+        ],
+        "RR": [
+          0.83,
+          0.36,
+          1.425
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "Stock/N10_Dunvex_T-X0.glb",
+      "unique_mesh_triangles": 5852,
+      "nodes": 46,
+      "size_bytes": 531072,
+      "sha256": "8a01af024a8391f8b4a977f3c7556dca45eee48ec44b010b7ebde8ec167f7681"
+    },
+    {
+      "asset_id": "S01",
+      "model_name": "Torvayn J500S",
+      "family": "gt500",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.73,
+        "width": 1.95,
+        "height": 1.15,
+        "wheelbase": 2.75
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.79,
+          0.34,
+          -1.375
+        ],
+        "FR": [
+          0.79,
+          0.34,
+          -1.375
+        ],
+        "RL": [
+          -0.79,
+          0.34,
+          1.375
+        ],
+        "RR": [
+          0.79,
+          0.34,
+          1.375
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "SuperGT/S01_Torvayn_J500S.glb",
+      "unique_mesh_triangles": 5960,
+      "nodes": 46,
+      "size_bytes": 541232,
+      "sha256": "26216530695c8d8715d1ee73a411a689b23698e3f442285ffe907ad1a942fbc9"
+    },
+    {
+      "asset_id": "S02",
+      "model_name": "Ishvane J500P",
+      "family": "gt500",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.7,
+        "width": 1.95,
+        "height": 1.14,
+        "wheelbase": 2.75
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.79,
+          0.34,
+          -1.375
+        ],
+        "FR": [
+          0.79,
+          0.34,
+          -1.375
+        ],
+        "RL": [
+          -0.79,
+          0.34,
+          1.375
+        ],
+        "RR": [
+          0.79,
+          0.34,
+          1.375
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "SuperGT/S02_Ishvane_J500P.glb",
+      "unique_mesh_triangles": 6016,
+      "nodes": 46,
+      "size_bytes": 547280,
+      "sha256": "648a91d8f4349a976749d95566bdc9af03ee988dbbec73d49693a6fe061e894e"
+    },
+    {
+      "asset_id": "S03",
+      "model_name": "Neryvex J500Z",
+      "family": "gt500",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.75,
+        "width": 1.95,
+        "height": 1.14,
+        "wheelbase": 2.75
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.79,
+          0.34,
+          -1.375
+        ],
+        "FR": [
+          0.79,
+          0.34,
+          -1.375
+        ],
+        "RL": [
+          -0.79,
+          0.34,
+          1.375
+        ],
+        "RR": [
+          0.79,
+          0.34,
+          1.375
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "SuperGT/S03_Neryvex_J500Z.glb",
+      "unique_mesh_triangles": 6072,
+      "nodes": 46,
+      "size_bytes": 551136,
+      "sha256": "a3def210f18a1a954242c653ecc7739af7b967f83c096012a7a80bb0c01c0598"
+    },
+    {
+      "asset_id": "S04",
+      "model_name": "Verdaryn J300V",
+      "family": "gtfront",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.76,
+        "width": 2.03,
+        "height": 1.25,
+        "wheelbase": 2.71
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.83,
+          0.335,
+          -1.355
+        ],
+        "FR": [
+          0.83,
+          0.335,
+          -1.355
+        ],
+        "RL": [
+          -0.83,
+          0.335,
+          1.355
+        ],
+        "RR": [
+          0.83,
+          0.335,
+          1.355
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "SuperGT/S04_Verdaryn_J300V.glb",
+      "unique_mesh_triangles": 5984,
+      "nodes": 46,
+      "size_bytes": 542496,
+      "sha256": "b7f104b9f5bef831419c5fbb4ffbe3ad7e8b0a6054a1c05c8d977b1f0f7defbd"
+    },
+    {
+      "asset_id": "S05",
+      "model_name": "Brevaryn J300M",
+      "family": "gtfront",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.98,
+        "width": 2.04,
+        "height": 1.31,
+        "wheelbase": 2.9
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.835,
+          0.335,
+          -1.45
+        ],
+        "FR": [
+          0.835,
+          0.335,
+          -1.45
+        ],
+        "RL": [
+          -0.835,
+          0.335,
+          1.45
+        ],
+        "RR": [
+          0.835,
+          0.335,
+          1.45
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "SuperGT/S05_Brevaryn_J300M.glb",
+      "unique_mesh_triangles": 5996,
+      "nodes": 46,
+      "size_bytes": 544756,
+      "sha256": "bd9dbc01f5d00b54e71b6f7ecd81853cb4c8071a0bc73f9f40e8b6387f7741b1"
+    },
+    {
+      "asset_id": "S06",
+      "model_name": "Scalvyr J300F",
+      "family": "gtmid",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.6,
+        "width": 2.04,
+        "height": 1.23,
+        "wheelbase": 2.61
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.835,
+          0.335,
+          -1.305
+        ],
+        "FR": [
+          0.835,
+          0.335,
+          -1.305
+        ],
+        "RL": [
+          -0.835,
+          0.335,
+          1.305
+        ],
+        "RR": [
+          0.835,
+          0.335,
+          1.305
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "SuperGT/S06_Scalvyr_J300F.glb",
+      "unique_mesh_triangles": 6016,
+      "nodes": 46,
+      "size_bytes": 547732,
+      "sha256": "58a736512c5330c4f36bacc82af8225748324d73cef498223ffd83686c564e4c"
+    },
+    {
+      "asset_id": "S07",
+      "model_name": "Scalvyr J300E",
+      "family": "gtmid",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.6,
+        "width": 2.04,
+        "height": 1.23,
+        "wheelbase": 2.61
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.835,
+          0.335,
+          -1.305
+        ],
+        "FR": [
+          0.835,
+          0.335,
+          -1.305
+        ],
+        "RL": [
+          -0.835,
+          0.335,
+          1.305
+        ],
+        "RR": [
+          0.835,
+          0.335,
+          1.305
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "SuperGT/S07_Scalvyr_J300E.glb",
+      "unique_mesh_triangles": 6056,
+      "nodes": 46,
+      "size_bytes": 549024,
+      "sha256": "fbced3c4a20b42508f449f8c23ae49bb33c99d9a7af03adfd4c0d65bb062e64a"
+    },
+    {
+      "asset_id": "S08",
+      "model_name": "Velkaryn J300H",
+      "family": "gtmid",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.55,
+        "width": 2.04,
+        "height": 1.18,
+        "wheelbase": 2.62
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.835,
+          0.335,
+          -1.31
+        ],
+        "FR": [
+          0.835,
+          0.335,
+          -1.31
+        ],
+        "RL": [
+          -0.835,
+          0.335,
+          1.31
+        ],
+        "RR": [
+          0.835,
+          0.335,
+          1.31
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "SuperGT/S08_Velkaryn_J300H.glb",
+      "unique_mesh_triangles": 6112,
+      "nodes": 46,
+      "size_bytes": 555152,
+      "sha256": "dad780ea0e118ed2831fe7a970b00b2c0aed93926dd330149ea27d9e1a1a6ad4"
+    },
+    {
+      "asset_id": "S09",
+      "model_name": "Luravex J300R",
+      "family": "gtfront",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.88,
+        "width": 2.03,
+        "height": 1.29,
+        "wheelbase": 2.74
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.83,
+          0.335,
+          -1.37
+        ],
+        "FR": [
+          0.83,
+          0.335,
+          -1.37
+        ],
+        "RL": [
+          -0.83,
+          0.335,
+          1.37
+        ],
+        "RR": [
+          0.83,
+          0.335,
+          1.37
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "SuperGT/S09_Luravex_J300R.glb",
+      "unique_mesh_triangles": 6080,
+      "nodes": 46,
+      "size_bytes": 551060,
+      "sha256": "0291aa831de5a65f6a7e6fa55f40fd8d2e2aa73420598453895be5f388ba699a"
+    },
+    {
+      "asset_id": "S10",
+      "model_name": "Luravex J300LH",
+      "family": "gtfront",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.88,
+        "width": 1.98,
+        "height": 1.3,
+        "wheelbase": 2.87
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.805,
+          0.335,
+          -1.435
+        ],
+        "FR": [
+          0.805,
+          0.335,
+          -1.435
+        ],
+        "RL": [
+          -0.805,
+          0.335,
+          1.435
+        ],
+        "RR": [
+          0.805,
+          0.335,
+          1.435
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "SuperGT/S10_Luravex_J300LH.glb",
+      "unique_mesh_triangles": 6032,
+      "nodes": 46,
+      "size_bytes": 545556,
+      "sha256": "1073ce8df54562cb738ef0fa96cbb99d1f1e34882a4241c676e8488ca1a0a2cd"
+    },
+    {
+      "asset_id": "S11",
+      "model_name": "Luravex J300L",
+      "family": "gtfront",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.87,
+        "width": 1.98,
+        "height": 1.29,
+        "wheelbase": 2.87
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.805,
+          0.335,
+          -1.435
+        ],
+        "FR": [
+          0.805,
+          0.335,
+          -1.435
+        ],
+        "RL": [
+          -0.805,
+          0.335,
+          1.435
+        ],
+        "RR": [
+          0.805,
+          0.335,
+          1.435
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "SuperGT/S11_Luravex_J300L.glb",
+      "unique_mesh_triangles": 6016,
+      "nodes": 46,
+      "size_bytes": 543240,
+      "sha256": "0f4c64c973068e63cb2df3a8a5777d4648622ee6b58760630d73030ad9cbebc7"
+    },
+    {
+      "asset_id": "S12",
+      "model_name": "Selyrix J300A",
+      "family": "gtfront",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.76,
+        "width": 2.04,
+        "height": 1.24,
+        "wheelbase": 2.63
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.835,
+          0.335,
+          -1.315
+        ],
+        "FR": [
+          0.835,
+          0.335,
+          -1.315
+        ],
+        "RL": [
+          -0.835,
+          0.335,
+          1.315
+        ],
+        "RR": [
+          0.835,
+          0.335,
+          1.315
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "SuperGT/S12_Selyrix_J300A.glb",
+      "unique_mesh_triangles": 6092,
+      "nodes": 46,
+      "size_bytes": 550656,
+      "sha256": "b63d9817117023b9174ef2e1e1e0f04c0282495d8cdb159838dc91d9a57ce129"
+    },
+    {
+      "asset_id": "S13",
+      "model_name": "Neryvex J300Z",
+      "family": "gt300",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.48,
+        "width": 1.95,
+        "height": 1.23,
+        "wheelbase": 2.55
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.79,
+          0.335,
+          -1.275
+        ],
+        "FR": [
+          0.79,
+          0.335,
+          -1.275
+        ],
+        "RL": [
+          -0.79,
+          0.335,
+          1.275
+        ],
+        "RR": [
+          0.79,
+          0.335,
+          1.275
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "SuperGT/S13_Neryvex_J300Z.glb",
+      "unique_mesh_triangles": 5960,
+      "nodes": 46,
+      "size_bytes": 540928,
+      "sha256": "0ed190625feac654542962f7713197df452aaf9376f7e0c1dffbb13c74e2bfa1"
+    },
+    {
+      "asset_id": "S14",
+      "model_name": "Neryvex J300R",
+      "family": "gtfront",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.72,
+        "width": 2.03,
+        "height": 1.3,
+        "wheelbase": 2.78
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.83,
+          0.335,
+          -1.39
+        ],
+        "FR": [
+          0.83,
+          0.335,
+          -1.39
+        ],
+        "RL": [
+          -0.83,
+          0.335,
+          1.39
+        ],
+        "RR": [
+          0.83,
+          0.335,
+          1.39
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "SuperGT/S14_Neryvex_J300R.glb",
+      "unique_mesh_triangles": 6028,
+      "nodes": 46,
+      "size_bytes": 544516,
+      "sha256": "58874da9072b54d3839a138b133fdd7167fc45cd19ce0baa3e3f6377afa7bd47"
+    },
+    {
+      "asset_id": "S15",
+      "model_name": "Eldrynn J300P",
+      "family": "gtrear",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.58,
+        "width": 2.03,
+        "height": 1.24,
+        "wheelbase": 2.51
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.83,
+          0.335,
+          -1.255
+        ],
+        "FR": [
+          0.83,
+          0.335,
+          -1.255
+        ],
+        "RL": [
+          -0.83,
+          0.335,
+          1.255
+        ],
+        "RR": [
+          0.83,
+          0.335,
+          1.255
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "SuperGT/S15_Eldrynn_J300P.glb",
+      "unique_mesh_triangles": 6072,
+      "nodes": 46,
+      "size_bytes": 548572,
+      "sha256": "942950a46b46434ba62fdd44c1c1f10cf8ce381aa07a31396bceca12852a30cd"
+    },
+    {
+      "asset_id": "S16",
+      "model_name": "Kairune J300B",
+      "family": "gt300",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.43,
+        "width": 1.95,
+        "height": 1.22,
+        "wheelbase": 2.58
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.79,
+          0.335,
+          -1.29
+        ],
+        "FR": [
+          0.79,
+          0.335,
+          -1.29
+        ],
+        "RL": [
+          -0.79,
+          0.335,
+          1.29
+        ],
+        "RR": [
+          0.79,
+          0.335,
+          1.29
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "SuperGT/S16_Kairune_J300B.glb",
+      "unique_mesh_triangles": 6016,
+      "nodes": 46,
+      "size_bytes": 546240,
+      "sha256": "e8c3881eadea47d38a74b688186a28dcb07f5e39d5c5657d31fbfedb437c0c4e"
+    },
+    {
+      "asset_id": "S17",
+      "model_name": "Torvayn J300S",
+      "family": "gt300",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.45,
+        "width": 1.95,
+        "height": 1.23,
+        "wheelbase": 2.48
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.79,
+          0.335,
+          -1.24
+        ],
+        "FR": [
+          0.79,
+          0.335,
+          -1.24
+        ],
+        "RL": [
+          -0.79,
+          0.335,
+          1.24
+        ],
+        "RR": [
+          0.79,
+          0.335,
+          1.24
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "SuperGT/S17_Torvayn_J300S.glb",
+      "unique_mesh_triangles": 6072,
+      "nodes": 46,
+      "size_bytes": 549104,
+      "sha256": "652f2e0ee1dce58aa121bf365df828de73c9afee9c82fc033523f7fe50cc3d07"
+    },
+    {
+      "asset_id": "S18",
+      "model_name": "Torvayn J300MC",
+      "family": "gt300",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.4,
+        "width": 1.95,
+        "height": 1.24,
+        "wheelbase": 2.56
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.79,
+          0.335,
+          -1.28
+        ],
+        "FR": [
+          0.79,
+          0.335,
+          -1.28
+        ],
+        "RL": [
+          -0.79,
+          0.335,
+          1.28
+        ],
+        "RR": [
+          0.79,
+          0.335,
+          1.28
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "SuperGT/S18_Torvayn_J300MC.glb",
+      "unique_mesh_triangles": 6056,
+      "nodes": 46,
+      "size_bytes": 548684,
+      "sha256": "454b89c52747359aa9abf65bfc2a68050ddaad83959eb778d510641bf10cf7bf"
+    },
+    {
+      "asset_id": "S19",
+      "model_name": "Torvayn J30086",
+      "family": "gt300",
+      "scale": "meters",
+      "up_axis": "Y",
+      "forward": "-Z",
+      "dimensions_target_m": {
+        "length": 4.42,
+        "width": 1.95,
+        "height": 1.24,
+        "wheelbase": 2.56
+      },
+      "wheel_centers_m": {
+        "FL": [
+          -0.79,
+          0.335,
+          -1.28
+        ],
+        "FR": [
+          0.79,
+          0.335,
+          -1.28
+        ],
+        "RL": [
+          -0.79,
+          0.335,
+          1.28
+        ],
+        "RR": [
+          0.79,
+          0.335,
+          1.28
+        ]
+      },
+      "estimated_dimensions": true,
+      "livery": "Original procedural Diao graphic",
+      "status": "prototype game asset; no physics or homologation claim",
+      "file": "SuperGT/S19_Torvayn_J30086.glb",
+      "unique_mesh_triangles": 6112,
+      "nodes": 46,
+      "size_bytes": 553472,
+      "sha256": "9857c179ddb86051f365b1a2df2f926b1b018d5a69f614a553a869edbd0756b2"
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import { clamp, wrapAngle } from "../core/units";
 import type { UiClassGroup, VehicleParams } from "../physics/params";
 import type { VehicleState } from "../physics/types";
 import { queryTrack } from "../track/query";
+import { generateRacingLine } from "../track/racingLine";
 import type { TrackLayout } from "../track/types";
 import { pitLanePose, type PitLaneSpec } from "../track/pitLane";
 import {
@@ -118,7 +119,10 @@ export function stepAiDriver(driver: AiDriverState, params: VehicleParams, ctx: 
   let targetSpeed =
     Math.min(CLASS_TOP_SPEED_M_S[next.classId], cornerSpeedMS(ctx.track, query.s, next.classId, profile.brakeLookaheadM)) *
     profile.paceScale;
-  let targetLat = Math.sign(sampleAtS(ctx.track, query.s + 18).curvature || 1) * -1.15;
+  const line = generateRacingLine(ctx.track);
+  const linePoint = line.points[Math.min(line.points.length - 1, Math.floor((query.s / ctx.track.lengthM) * line.points.length))];
+  let targetLat = linePoint?.lateralM ?? Math.sign(sampleAtS(ctx.track, query.s + 18).curvature || 1) * -1.15;
+  targetLat += (profile.mistake01 - 0.05) * 1.4;
 
   if (next.pitRequested || next.inPit) {
     targetSpeed = Math.min(targetSpeed, 16.2);
@@ -131,10 +135,16 @@ export function stepAiDriver(driver: AiDriverState, params: VehicleParams, ctx: 
     const ahead = wrapDeltaS(query.s, other.sM, ctx.track.lengthM);
     const behind = wrapDeltaS(other.sM, query.s, ctx.track.lengthM);
     if (ahead > 3 && ahead < 22) {
-      targetSpeed = Math.min(targetSpeed, Math.max(8, other.speedMS - 1.2));
+      const slipstream = ahead < 14 && Math.abs(other.lateralM - query.lateralM) < 1.6;
+      if (slipstream) targetSpeed = Math.max(targetSpeed, other.speedMS + 1.4 * profile.paceScale);
+      else targetSpeed = Math.min(targetSpeed, Math.max(8, other.speedMS - 1.2));
       if (Math.abs(other.lateralM - query.lateralM) < 2.1) {
-        targetLat = query.lateralM + (query.lateralM >= 0 ? -2.6 : 2.6);
+        const passSide = profile.skillPct >= 90 ? (query.lateralM >= 0 ? -2.8 : 2.8) : query.lateralM >= 0 ? -2.2 : 2.2;
+        targetLat = query.lateralM + passSide;
       }
+    }
+    if (behind > 2 && behind < 16 && Math.abs(other.lateralM - query.lateralM) < 2.4 && profile.skillPct >= 100) {
+      targetLat = query.lateralM + (other.lateralM >= query.lateralM ? -1.1 : 1.1);
     }
     if (CLASS_RANK[other.classId] > classRank && behind > 3 && behind < 38) {
       targetLat = query.lateralM >= 0 ? ctx.track.roadHalfWidthM - 1.1 : -(ctx.track.roadHalfWidthM - 1.1);

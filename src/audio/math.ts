@@ -25,7 +25,16 @@ export const CLASS_TONE: Record<UiClassGroup, ClassToneProfile> = {
   lmp2: { cylinders: 8, idleHz: 58, redlineHz: 290, brightness: 0.66 },
   lmgt3: { cylinders: 6, idleHz: 54, redlineHz: 250, brightness: 0.58 },
   formula: { cylinders: 4, idleHz: 70, redlineHz: 360, brightness: 0.84 },
-  heritage: { cylinders: 6, idleHz: 48, redlineHz: 220, brightness: 0.5 },
+  gt500: { cylinders: 6, idleHz: 56, redlineHz: 270, brightness: 0.64 },
+  gt300: { cylinders: 6, idleHz: 52, redlineHz: 250, brightness: 0.58 },
+  rally1: { cylinders: 4, idleHz: 50, redlineHz: 240, brightness: 0.55 },
+  rally2: { cylinders: 4, idleHz: 48, redlineHz: 230, brightness: 0.52 },
+  rally3: { cylinders: 4, idleHz: 46, redlineHz: 220, brightness: 0.5 },
+  rally4: { cylinders: 4, idleHz: 44, redlineHz: 210, brightness: 0.48 },
+  rally5: { cylinders: 3, idleHz: 42, redlineHz: 200, brightness: 0.46 },
+  stockcup: { cylinders: 8, idleHz: 50, redlineHz: 240, brightness: 0.54 },
+  stock2: { cylinders: 8, idleHz: 48, redlineHz: 220, brightness: 0.5 },
+  truck: { cylinders: 8, idleHz: 44, redlineHz: 200, brightness: 0.46 },
 };
 
 export function rpmToEngineTone(

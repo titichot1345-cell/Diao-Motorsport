@@ -1,0 +1,3553 @@
+{
+  "collection": "Diao Motorsport World Racing 2026",
+  "count": 77,
+  "units": "meters",
+  "upAxis": "Y",
+  "forward": "-Z",
+  "origin": "ground center",
+  "provenance": "original procedural prototype GLB; estimated dimensions; not homologation",
+  "cars": [
+    {
+      "id": "F01",
+      "name": "Rivaryn S26",
+      "family": "formula",
+      "folder": "Formula",
+      "category": "formula",
+      "subclass": "Formula",
+      "uiClass": "formula",
+      "file": "Formula/F01_Rivaryn_S26.glb",
+      "url": "models/cars/Formula/F01_Rivaryn_S26.glb",
+      "sha256": "0dd3b5d78e7ac0ced78b34eabd102d2dab97b77c7188f2ac6674f87545c4afa6",
+      "bytes": 787968,
+      "nodes": 45,
+      "triangles": 8956,
+      "lengthM": 5.431,
+      "widthM": 1.951,
+      "heightM": 0.96,
+      "wheelbaseM": 3.4,
+      "wheelCentersM": {
+        "FL": [
+          -0.7725,
+          0.34,
+          -1.7
+        ],
+        "FR": [
+          0.7725,
+          0.34,
+          -1.7
+        ],
+        "RL": [
+          -0.7725,
+          0.34,
+          1.7
+        ],
+        "RR": [
+          0.7725,
+          0.34,
+          1.7
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "F02",
+      "name": "Selyrix A26",
+      "family": "formula",
+      "folder": "Formula",
+      "category": "formula",
+      "subclass": "Formula",
+      "uiClass": "formula",
+      "file": "Formula/F02_Selyrix_A26.glb",
+      "url": "models/cars/Formula/F02_Selyrix_A26.glb",
+      "sha256": "6bd99fb354697cc18c9a725bc52d9935525379d9bf38d0fd59e3073f1f877b05",
+      "bytes": 792244,
+      "nodes": 45,
+      "triangles": 8988,
+      "lengthM": 5.451,
+      "widthM": 1.951,
+      "heightM": 0.951,
+      "wheelbaseM": 3.45,
+      "wheelCentersM": {
+        "FL": [
+          -0.7725,
+          0.34,
+          -1.725
+        ],
+        "FR": [
+          0.7725,
+          0.34,
+          -1.725
+        ],
+        "RL": [
+          -0.7725,
+          0.34,
+          1.725
+        ],
+        "RR": [
+          0.7725,
+          0.34,
+          1.725
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "F03",
+      "name": "Dravex R26",
+      "family": "formula",
+      "folder": "Formula",
+      "category": "formula",
+      "subclass": "Formula",
+      "uiClass": "formula",
+      "file": "Formula/F03_Dravex_R26.glb",
+      "url": "models/cars/Formula/F03_Dravex_R26.glb",
+      "sha256": "319abdfea59ac8eeed3cb8b09d94d10dd924cb2b1732f8d46a2a00d1f2c65131",
+      "bytes": 794948,
+      "nodes": 45,
+      "triangles": 9020,
+      "lengthM": 5.441,
+      "widthM": 1.951,
+      "heightM": 0.969,
+      "wheelbaseM": 3.42,
+      "wheelCentersM": {
+        "FL": [
+          -0.7725,
+          0.34,
+          -1.71
+        ],
+        "FR": [
+          0.7725,
+          0.34,
+          -1.71
+        ],
+        "RL": [
+          -0.7725,
+          0.34,
+          1.71
+        ],
+        "RR": [
+          0.7725,
+          0.34,
+          1.71
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "F04",
+      "name": "Veyrano F26",
+      "family": "formula",
+      "folder": "Formula",
+      "category": "formula",
+      "subclass": "Formula",
+      "uiClass": "formula",
+      "file": "Formula/F04_Veyrano_F26.glb",
+      "url": "models/cars/Formula/F04_Veyrano_F26.glb",
+      "sha256": "6e845b6eeabd3bac83d0c575e911df4d3b9a7943327e36ac9a113af0fc5a567f",
+      "bytes": 795544,
+      "nodes": 45,
+      "triangles": 9052,
+      "lengthM": 5.401,
+      "widthM": 1.951,
+      "heightM": 0.96,
+      "wheelbaseM": 3.39,
+      "wheelCentersM": {
+        "FL": [
+          -0.7725,
+          0.34,
+          -1.695
+        ],
+        "FR": [
+          0.7725,
+          0.34,
+          -1.695
+        ],
+        "RL": [
+          -0.7725,
+          0.34,
+          1.695
+        ],
+        "RR": [
+          0.7725,
+          0.34,
+          1.695
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "F05",
+      "name": "Orvellan W26",
+      "family": "formula",
+      "folder": "Formula",
+      "category": "formula",
+      "subclass": "Formula",
+      "uiClass": "formula",
+      "file": "Formula/F05_Orvellan_W26.glb",
+      "url": "models/cars/Formula/F05_Orvellan_W26.glb",
+      "sha256": "cda5686495159aacdf145da4ae3aa2a934c2003e3d1b48c97be560347c95a0ef",
+      "bytes": 799632,
+      "nodes": 45,
+      "triangles": 9084,
+      "lengthM": 5.481,
+      "widthM": 1.951,
+      "heightM": 0.969,
+      "wheelbaseM": 3.46,
+      "wheelCentersM": {
+        "FL": [
+          -0.7725,
+          0.34,
+          -1.73
+        ],
+        "FR": [
+          0.7725,
+          0.34,
+          -1.73
+        ],
+        "RL": [
+          -0.7725,
+          0.34,
+          1.73
+        ],
+        "RR": [
+          0.7725,
+          0.34,
+          1.73
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "F06",
+      "name": "Tessaryn C26",
+      "family": "formula",
+      "folder": "Formula",
+      "category": "formula",
+      "subclass": "Formula",
+      "uiClass": "formula",
+      "file": "Formula/F06_Tessaryn_C26.glb",
+      "url": "models/cars/Formula/F06_Tessaryn_C26.glb",
+      "sha256": "01f77355716a6dd6d0683ce529dbaf506d2e9a58765de7bed6b638e00ff4e7cc",
+      "bytes": 789880,
+      "nodes": 45,
+      "triangles": 8956,
+      "lengthM": 5.391,
+      "widthM": 1.951,
+      "heightM": 0.96,
+      "wheelbaseM": 3.39,
+      "wheelCentersM": {
+        "FL": [
+          -0.7725,
+          0.34,
+          -1.695
+        ],
+        "FR": [
+          0.7725,
+          0.34,
+          -1.695
+        ],
+        "RL": [
+          -0.7725,
+          0.34,
+          1.695
+        ],
+        "RR": [
+          0.7725,
+          0.34,
+          1.695
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "F07",
+      "name": "Verdrix M26",
+      "family": "formula",
+      "folder": "Formula",
+      "category": "formula",
+      "subclass": "Formula",
+      "uiClass": "formula",
+      "file": "Formula/F07_Verdrix_M26.glb",
+      "url": "models/cars/Formula/F07_Verdrix_M26.glb",
+      "sha256": "f57402d435dc34ff0cbf913901f01937ffbc17a57ce1c3f7a738b2b45292fcaa",
+      "bytes": 791672,
+      "nodes": 45,
+      "triangles": 8988,
+      "lengthM": 5.461,
+      "widthM": 1.951,
+      "heightM": 0.977,
+      "wheelbaseM": 3.48,
+      "wheelCentersM": {
+        "FL": [
+          -0.7725,
+          0.34,
+          -1.74
+        ],
+        "FR": [
+          0.7725,
+          0.34,
+          -1.74
+        ],
+        "RL": [
+          -0.7725,
+          0.34,
+          1.74
+        ],
+        "RR": [
+          0.7725,
+          0.34,
+          1.74
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "F08",
+      "name": "Korravin V26",
+      "family": "formula",
+      "folder": "Formula",
+      "category": "formula",
+      "subclass": "Formula",
+      "uiClass": "formula",
+      "file": "Formula/F08_Korravin_V26.glb",
+      "url": "models/cars/Formula/F08_Korravin_V26.glb",
+      "sha256": "2084f974a46e62a4cae2b813de9a9faf843833cbfe2971a2d13c8248de02241e",
+      "bytes": 795828,
+      "nodes": 45,
+      "triangles": 9020,
+      "lengthM": 5.431,
+      "widthM": 1.951,
+      "heightM": 0.969,
+      "wheelbaseM": 3.42,
+      "wheelCentersM": {
+        "FL": [
+          -0.7725,
+          0.34,
+          -1.71
+        ],
+        "FR": [
+          0.7725,
+          0.34,
+          -1.71
+        ],
+        "RL": [
+          -0.7725,
+          0.34,
+          1.71
+        ],
+        "RR": [
+          0.7725,
+          0.34,
+          1.71
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "F09",
+      "name": "Auvren Q26",
+      "family": "formula",
+      "folder": "Formula",
+      "category": "formula",
+      "subclass": "Formula",
+      "uiClass": "formula",
+      "file": "Formula/F09_Auvren_Q26.glb",
+      "url": "models/cars/Formula/F09_Auvren_Q26.glb",
+      "sha256": "18a405ad7825c513e3a7f2b579b73cf493c77bf6a4a6ed6b408c4fa08ddc6061",
+      "bytes": 796912,
+      "nodes": 45,
+      "triangles": 9052,
+      "lengthM": 5.421,
+      "widthM": 1.951,
+      "heightM": 0.96,
+      "wheelbaseM": 3.44,
+      "wheelCentersM": {
+        "FL": [
+          -0.7725,
+          0.34,
+          -1.72
+        ],
+        "FR": [
+          0.7725,
+          0.34,
+          -1.72
+        ],
+        "RL": [
+          -0.7725,
+          0.34,
+          1.72
+        ],
+        "RR": [
+          0.7725,
+          0.34,
+          1.72
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "F10",
+      "name": "Ceryvane A526",
+      "family": "formula",
+      "folder": "Formula",
+      "category": "formula",
+      "subclass": "Formula",
+      "uiClass": "formula",
+      "file": "Formula/F10_Ceryvane_A526.glb",
+      "url": "models/cars/Formula/F10_Ceryvane_A526.glb",
+      "sha256": "6820f2c9c68ef690be9e65c424382c70ac6e92723532dec1be0ef04108fa7270",
+      "bytes": 798644,
+      "nodes": 45,
+      "triangles": 9084,
+      "lengthM": 5.461,
+      "widthM": 1.951,
+      "heightM": 0.969,
+      "wheelbaseM": 3.43,
+      "wheelCentersM": {
+        "FL": [
+          -0.7725,
+          0.34,
+          -1.715
+        ],
+        "FR": [
+          0.7725,
+          0.34,
+          -1.715
+        ],
+        "RL": [
+          -0.7725,
+          0.34,
+          1.715
+        ],
+        "RR": [
+          0.7725,
+          0.34,
+          1.715
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "F11",
+      "name": "Mavryx C26",
+      "family": "formula",
+      "folder": "Formula",
+      "category": "formula",
+      "subclass": "Formula",
+      "uiClass": "formula",
+      "file": "Formula/F11_Mavryx_C26.glb",
+      "url": "models/cars/Formula/F11_Mavryx_C26.glb",
+      "sha256": "d31c9a73eee90cf21623661d0239287b84b74380ebfe418779198b5bf72386da",
+      "bytes": 785840,
+      "nodes": 45,
+      "triangles": 8956,
+      "lengthM": 5.471,
+      "widthM": 1.951,
+      "heightM": 0.969,
+      "wheelbaseM": 3.46,
+      "wheelCentersM": {
+        "FL": [
+          -0.7725,
+          0.34,
+          -1.73
+        ],
+        "FR": [
+          0.7725,
+          0.34,
+          -1.73
+        ],
+        "RL": [
+          -0.7725,
+          0.34,
+          1.73
+        ],
+        "RR": [
+          0.7725,
+          0.34,
+          1.73
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "H01",
+      "name": "Azeryn H424",
+      "family": "hyper",
+      "folder": "WEC",
+      "category": "wec",
+      "subclass": "Hypercar",
+      "uiClass": "hypercar",
+      "file": "WEC/H01_Azeryn_H424.glb",
+      "url": "models/cars/WEC/H01_Azeryn_H424.glb",
+      "sha256": "fac5d9119ac9b6323f9e45fedf71c29acb2c22a6c3316cc5ef7485c2787a7feb",
+      "bytes": 547852,
+      "nodes": 48,
+      "triangles": 6072,
+      "lengthM": 5.16,
+      "widthM": 2.19,
+      "heightM": 1.094,
+      "wheelbaseM": 3.12,
+      "wheelCentersM": {
+        "FL": [
+          -0.815,
+          0.34,
+          -1.56
+        ],
+        "FR": [
+          0.815,
+          0.34,
+          -1.56
+        ],
+        "RL": [
+          -0.815,
+          0.34,
+          1.56
+        ],
+        "RR": [
+          0.815,
+          0.34,
+          1.56
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "H02",
+      "name": "Verdaryn H12",
+      "family": "hyper",
+      "folder": "WEC",
+      "category": "wec",
+      "subclass": "Hypercar",
+      "uiClass": "hypercar",
+      "file": "WEC/H02_Verdaryn_H12.glb",
+      "url": "models/cars/WEC/H02_Verdaryn_H12.glb",
+      "sha256": "33db936cbb778a7ac216b7bfc1e1cca0db07252d54ed08ab253e9372563aa005",
+      "bytes": 545852,
+      "nodes": 48,
+      "triangles": 6016,
+      "lengthM": 5.14,
+      "widthM": 2.19,
+      "heightM": 1.058,
+      "wheelbaseM": 2.99,
+      "wheelCentersM": {
+        "FL": [
+          -0.815,
+          0.34,
+          -1.495
+        ],
+        "FR": [
+          0.815,
+          0.34,
+          -1.495
+        ],
+        "RL": [
+          -0.815,
+          0.34,
+          1.495
+        ],
+        "RR": [
+          0.815,
+          0.34,
+          1.495
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "H03",
+      "name": "Brevaryn H8",
+      "family": "hyper",
+      "folder": "WEC",
+      "category": "wec",
+      "subclass": "Hypercar",
+      "uiClass": "hypercar",
+      "file": "WEC/H03_Brevaryn_H8.glb",
+      "url": "models/cars/WEC/H03_Brevaryn_H8.glb",
+      "sha256": "3638ed5f8e1919e0580082378da615f139bbc9984df8bcc1f2da3802f35dd05f",
+      "bytes": 550252,
+      "nodes": 48,
+      "triangles": 6072,
+      "lengthM": 5.19,
+      "widthM": 2.19,
+      "heightM": 1.094,
+      "wheelbaseM": 3.14,
+      "wheelCentersM": {
+        "FL": [
+          -0.815,
+          0.34,
+          -1.57
+        ],
+        "FR": [
+          0.815,
+          0.34,
+          -1.57
+        ],
+        "RL": [
+          -0.815,
+          0.34,
+          1.57
+        ],
+        "RR": [
+          0.815,
+          0.34,
+          1.57
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "H04",
+      "name": "Korvex HV8",
+      "family": "hyper",
+      "folder": "WEC",
+      "category": "wec",
+      "subclass": "Hypercar",
+      "uiClass": "hypercar",
+      "file": "WEC/H04_Korvex_HV8.glb",
+      "url": "models/cars/WEC/H04_Korvex_HV8.glb",
+      "sha256": "3d3b85711707cee9e1d8be51e150951e9b662b90b7b74167e6d530ebcdbb2345",
+      "bytes": 555500,
+      "nodes": 48,
+      "triangles": 6168,
+      "lengthM": 5.22,
+      "widthM": 2.19,
+      "heightM": 1.094,
+      "wheelbaseM": 3.16,
+      "wheelCentersM": {
+        "FL": [
+          -0.815,
+          0.34,
+          -1.58
+        ],
+        "FR": [
+          0.815,
+          0.34,
+          -1.58
+        ],
+        "RL": [
+          -0.815,
+          0.34,
+          1.58
+        ],
+        "RR": [
+          0.815,
+          0.34,
+          1.58
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "H05",
+      "name": "Scalvyr H499",
+      "family": "hyper",
+      "folder": "WEC",
+      "category": "wec",
+      "subclass": "Hypercar",
+      "uiClass": "hypercar",
+      "file": "WEC/H05_Scalvyr_H499.glb",
+      "url": "models/cars/WEC/H05_Scalvyr_H499.glb",
+      "sha256": "ca7847410ff9fc415311dbb70ab2ba3833a49f17ee3cf00c29ebef582b075d47",
+      "bytes": 553124,
+      "nodes": 48,
+      "triangles": 6112,
+      "lengthM": 5.16,
+      "widthM": 2.19,
+      "heightM": 1.076,
+      "wheelbaseM": 3.05,
+      "wheelCentersM": {
+        "FL": [
+          -0.815,
+          0.34,
+          -1.525
+        ],
+        "FR": [
+          0.815,
+          0.34,
+          -1.525
+        ],
+        "RL": [
+          -0.815,
+          0.34,
+          1.525
+        ],
+        "RR": [
+          0.815,
+          0.34,
+          1.525
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "H06",
+      "name": "Genvaryn H01",
+      "family": "hyper",
+      "folder": "WEC",
+      "category": "wec",
+      "subclass": "Hypercar",
+      "uiClass": "hypercar",
+      "file": "WEC/H06_Genvaryn_H01.glb",
+      "url": "models/cars/WEC/H06_Genvaryn_H01.glb",
+      "sha256": "edafb846532111bfc1f585947483aefc173f76e0151459d33100b4c82badcb5c",
+      "bytes": 545052,
+      "nodes": 48,
+      "triangles": 6008,
+      "lengthM": 5.19,
+      "widthM": 2.19,
+      "heightM": 1.085,
+      "wheelbaseM": 3.1,
+      "wheelCentersM": {
+        "FL": [
+          -0.815,
+          0.34,
+          -1.55
+        ],
+        "FR": [
+          0.815,
+          0.34,
+          -1.55
+        ],
+        "RL": [
+          -0.815,
+          0.34,
+          1.55
+        ],
+        "RR": [
+          0.815,
+          0.34,
+          1.55
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "H07",
+      "name": "Pryvellan H98",
+      "family": "hyper",
+      "folder": "WEC",
+      "category": "wec",
+      "subclass": "Hypercar",
+      "uiClass": "hypercar",
+      "file": "WEC/H07_Pryvellan_H98.glb",
+      "url": "models/cars/WEC/H07_Pryvellan_H98.glb",
+      "sha256": "3587219add9a2d3677ed598933cd3ac19f86e241d6cd6478bf967ba010bab20d",
+      "bytes": 551588,
+      "nodes": 48,
+      "triangles": 6104,
+      "lengthM": 5.13,
+      "widthM": 2.19,
+      "heightM": 1.085,
+      "wheelbaseM": 3.1,
+      "wheelCentersM": {
+        "FL": [
+          -0.815,
+          0.34,
+          -1.55
+        ],
+        "FR": [
+          0.815,
+          0.34,
+          -1.55
+        ],
+        "RL": [
+          -0.815,
+          0.34,
+          1.55
+        ],
+        "RR": [
+          0.815,
+          0.34,
+          1.55
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "H08",
+      "name": "Torvayn HT10",
+      "family": "hyper",
+      "folder": "WEC",
+      "category": "wec",
+      "subclass": "Hypercar",
+      "uiClass": "hypercar",
+      "file": "WEC/H08_Torvayn_HT10.glb",
+      "url": "models/cars/WEC/H08_Torvayn_HT10.glb",
+      "sha256": "9ea9fc27a9389b1c84fc68b29cbb3ccc6072a872784b5e44dc98e069e18e85e3",
+      "bytes": 549292,
+      "nodes": 48,
+      "triangles": 6048,
+      "lengthM": 5.19,
+      "widthM": 2.19,
+      "heightM": 1.085,
+      "wheelbaseM": 3.12,
+      "wheelCentersM": {
+        "FL": [
+          -0.815,
+          0.34,
+          -1.56
+        ],
+        "FR": [
+          0.815,
+          0.34,
+          -1.56
+        ],
+        "RL": [
+          -0.815,
+          0.34,
+          1.56
+        ],
+        "RR": [
+          0.815,
+          0.34,
+          1.56
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "E01",
+      "name": "Verdaryn G12",
+      "family": "gtfront",
+      "folder": "WEC",
+      "category": "wec",
+      "subclass": "LMGT3",
+      "uiClass": "lmgt3",
+      "file": "WEC/E01_Verdaryn_G12.glb",
+      "url": "models/cars/WEC/E01_Verdaryn_G12.glb",
+      "sha256": "6dbcb81c425bf139e7ae5b967f54ec5566a0efc314037a090e8384297e5c5153",
+      "bytes": 540156,
+      "nodes": 46,
+      "triangles": 5984,
+      "lengthM": 4.87,
+      "widthM": 2.221,
+      "heightM": 1.262,
+      "wheelbaseM": 2.71,
+      "wheelCentersM": {
+        "FL": [
+          -0.83,
+          0.335,
+          -1.355
+        ],
+        "FR": [
+          0.83,
+          0.335,
+          -1.355
+        ],
+        "RL": [
+          -0.83,
+          0.335,
+          1.355
+        ],
+        "RR": [
+          0.83,
+          0.335,
+          1.355
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "E02",
+      "name": "Brevaryn G4E",
+      "family": "gtfront",
+      "folder": "WEC",
+      "category": "wec",
+      "subclass": "LMGT3",
+      "uiClass": "lmgt3",
+      "file": "WEC/E02_Brevaryn_G4E.glb",
+      "url": "models/cars/WEC/E02_Brevaryn_G4E.glb",
+      "sha256": "17b06ff921e18d66ce2ab65d182be5abbd32d0c33282053f2c9cf70b515c0b52",
+      "bytes": 543108,
+      "nodes": 46,
+      "triangles": 5996,
+      "lengthM": 5.09,
+      "widthM": 2.231,
+      "heightM": 1.322,
+      "wheelbaseM": 2.9,
+      "wheelCentersM": {
+        "FL": [
+          -0.835,
+          0.335,
+          -1.45
+        ],
+        "FR": [
+          0.835,
+          0.335,
+          -1.45
+        ],
+        "RL": [
+          -0.835,
+          0.335,
+          1.45
+        ],
+        "RR": [
+          0.835,
+          0.335,
+          1.45
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "E03",
+      "name": "Korvex G06",
+      "family": "gtmid",
+      "folder": "WEC",
+      "category": "wec",
+      "subclass": "LMGT3",
+      "uiClass": "lmgt3",
+      "file": "WEC/E03_Korvex_G06.glb",
+      "url": "models/cars/WEC/E03_Korvex_G06.glb",
+      "sha256": "06302f15201195e5f9c0e0b9132fe1b6a05649e93c1acf34878599e051169550",
+      "bytes": 540716,
+      "nodes": 46,
+      "triangles": 5960,
+      "lengthM": 4.79,
+      "widthM": 2.231,
+      "heightM": 1.242,
+      "wheelbaseM": 2.72,
+      "wheelCentersM": {
+        "FL": [
+          -0.835,
+          0.335,
+          -1.36
+        ],
+        "FR": [
+          0.835,
+          0.335,
+          -1.36
+        ],
+        "RL": [
+          -0.835,
+          0.335,
+          1.36
+        ],
+        "RR": [
+          0.835,
+          0.335,
+          1.36
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "E04",
+      "name": "Scalvyr G296",
+      "family": "gtmid",
+      "folder": "WEC",
+      "category": "wec",
+      "subclass": "LMGT3",
+      "uiClass": "lmgt3",
+      "file": "WEC/E04_Scalvyr_G296.glb",
+      "url": "models/cars/WEC/E04_Scalvyr_G296.glb",
+      "sha256": "71de1185e5df5316ac8cdebfc746dfe2d057508fb82018a106b0f530af2940bf",
+      "bytes": 544636,
+      "nodes": 46,
+      "triangles": 6016,
+      "lengthM": 4.71,
+      "widthM": 2.231,
+      "heightM": 1.242,
+      "wheelbaseM": 2.61,
+      "wheelCentersM": {
+        "FL": [
+          -0.835,
+          0.335,
+          -1.305
+        ],
+        "FR": [
+          0.835,
+          0.335,
+          -1.305
+        ],
+        "RL": [
+          -0.835,
+          0.335,
+          1.305
+        ],
+        "RR": [
+          0.835,
+          0.335,
+          1.305
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "E05",
+      "name": "Rovaryn GT8",
+      "family": "gtfront",
+      "folder": "WEC",
+      "category": "wec",
+      "subclass": "LMGT3",
+      "uiClass": "lmgt3",
+      "file": "WEC/E05_Rovaryn_GT8.glb",
+      "url": "models/cars/WEC/E05_Rovaryn_GT8.glb",
+      "sha256": "6e877365837a84ca6282960c8b49538a777f6ef003eebc11d79ac3522126f834",
+      "bytes": 545416,
+      "nodes": 46,
+      "triangles": 6036,
+      "lengthM": 5.06,
+      "widthM": 2.241,
+      "heightM": 1.312,
+      "wheelbaseM": 2.83,
+      "wheelCentersM": {
+        "FL": [
+          -0.84,
+          0.335,
+          -1.415
+        ],
+        "FR": [
+          0.84,
+          0.335,
+          -1.415
+        ],
+        "RL": [
+          -0.84,
+          0.335,
+          1.415
+        ],
+        "RR": [
+          0.84,
+          0.335,
+          1.415
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "E06",
+      "name": "Luravex GCF",
+      "family": "gtfront",
+      "folder": "WEC",
+      "category": "wec",
+      "subclass": "LMGT3",
+      "uiClass": "lmgt3",
+      "file": "WEC/E06_Luravex_GCF.glb",
+      "url": "models/cars/WEC/E06_Luravex_GCF.glb",
+      "sha256": "71e524fbe6d08dccdd824296f005a2d80d6df505bd0ed08750e19f74c22be733",
+      "bytes": 549128,
+      "nodes": 46,
+      "triangles": 6080,
+      "lengthM": 4.99,
+      "widthM": 2.221,
+      "heightM": 1.302,
+      "wheelbaseM": 2.74,
+      "wheelCentersM": {
+        "FL": [
+          -0.83,
+          0.335,
+          -1.37
+        ],
+        "FR": [
+          0.83,
+          0.335,
+          -1.37
+        ],
+        "RL": [
+          -0.83,
+          0.335,
+          1.37
+        ],
+        "RR": [
+          0.83,
+          0.335,
+          1.37
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "E07",
+      "name": "Rivaryn G720",
+      "family": "gtmid",
+      "folder": "WEC",
+      "category": "wec",
+      "subclass": "LMGT3",
+      "uiClass": "lmgt3",
+      "file": "WEC/E07_Rivaryn_G720.glb",
+      "url": "models/cars/WEC/E07_Rivaryn_G720.glb",
+      "sha256": "37e4b2aa12fba33bd8db053872204ea0d7cd8ba92d028d06d9e614c746218b74",
+      "bytes": 548284,
+      "nodes": 46,
+      "triangles": 6072,
+      "lengthM": 4.84,
+      "widthM": 2.231,
+      "heightM": 1.232,
+      "wheelbaseM": 2.68,
+      "wheelCentersM": {
+        "FL": [
+          -0.835,
+          0.335,
+          -1.34
+        ],
+        "FR": [
+          0.835,
+          0.335,
+          -1.34
+        ],
+        "RL": [
+          -0.835,
+          0.335,
+          1.34
+        ],
+        "RR": [
+          0.835,
+          0.335,
+          1.34
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "E08",
+      "name": "Selyrix G63",
+      "family": "gtfront",
+      "folder": "WEC",
+      "category": "wec",
+      "subclass": "LMGT3",
+      "uiClass": "lmgt3",
+      "file": "WEC/E08_Selyrix_G63.glb",
+      "url": "models/cars/WEC/E08_Selyrix_G63.glb",
+      "sha256": "a142f7292bb901c1578573db83a75ab892d5e9846755893ef3d9065a868e8815",
+      "bytes": 551308,
+      "nodes": 46,
+      "triangles": 6092,
+      "lengthM": 4.87,
+      "widthM": 2.231,
+      "heightM": 1.252,
+      "wheelbaseM": 2.63,
+      "wheelCentersM": {
+        "FL": [
+          -0.835,
+          0.335,
+          -1.315
+        ],
+        "FR": [
+          0.835,
+          0.335,
+          -1.315
+        ],
+        "RL": [
+          -0.835,
+          0.335,
+          1.315
+        ],
+        "RR": [
+          0.835,
+          0.335,
+          1.315
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "E09",
+      "name": "Eldrynn G92",
+      "family": "gtrear",
+      "folder": "WEC",
+      "category": "wec",
+      "subclass": "LMGT3",
+      "uiClass": "lmgt3",
+      "file": "WEC/E09_Eldrynn_G92.glb",
+      "url": "models/cars/WEC/E09_Eldrynn_G92.glb",
+      "sha256": "00a74a3526a8b7ecdc50ded27e514c5b4da6dcb2d7fec752f052b277a2595697",
+      "bytes": 549016,
+      "nodes": 46,
+      "triangles": 6072,
+      "lengthM": 4.69,
+      "widthM": 2.221,
+      "heightM": 1.252,
+      "wheelbaseM": 2.51,
+      "wheelCentersM": {
+        "FL": [
+          -0.83,
+          0.335,
+          -1.255
+        ],
+        "FR": [
+          0.83,
+          0.335,
+          -1.255
+        ],
+        "RL": [
+          -0.83,
+          0.335,
+          1.255
+        ],
+        "RR": [
+          0.83,
+          0.335,
+          1.255
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "E10",
+      "name": "Oryvex P07",
+      "family": "lmp",
+      "folder": "WEC",
+      "category": "wec",
+      "subclass": "LMP2",
+      "uiClass": "lmp2",
+      "file": "WEC/E10_Oryvex_P07.glb",
+      "url": "models/cars/WEC/E10_Oryvex_P07.glb",
+      "sha256": "f08d1e89f2cae3e28452af77800c553ed29dbea457b09a6e54c2d5d71f13bad3",
+      "bytes": 547760,
+      "nodes": 48,
+      "triangles": 6072,
+      "lengthM": 4.86,
+      "widthM": 2.088,
+      "heightM": 1.058,
+      "wheelbaseM": 3.02,
+      "wheelCentersM": {
+        "FL": [
+          -0.765,
+          0.34,
+          -1.51
+        ],
+        "FR": [
+          0.765,
+          0.34,
+          -1.51
+        ],
+        "RL": [
+          -0.765,
+          0.34,
+          1.51
+        ],
+        "RR": [
+          0.765,
+          0.34,
+          1.51
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "R01",
+      "name": "Torvayn RY1",
+      "family": "rally1",
+      "folder": "Rally",
+      "category": "rally",
+      "subclass": "Rally1",
+      "uiClass": "rally1",
+      "file": "Rally/R01_Torvayn_RY1.glb",
+      "url": "models/cars/Rally/R01_Torvayn_RY1.glb",
+      "sha256": "08c2fc0f5fc6c6da2f9ecf014dcd3949c499aeef2843ecaa0c63cb42851b1044",
+      "bytes": 586228,
+      "nodes": 51,
+      "triangles": 6600,
+      "lengthM": 4.33,
+      "widthM": 2.057,
+      "heightM": 1.403,
+      "wheelbaseM": 2.63,
+      "wheelCentersM": {
+        "FL": [
+          -0.7625,
+          0.345,
+          -1.315
+        ],
+        "FR": [
+          0.7625,
+          0.345,
+          -1.315
+        ],
+        "RL": [
+          -0.7625,
+          0.345,
+          1.315
+        ],
+        "RR": [
+          0.7625,
+          0.345,
+          1.315
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "R02",
+      "name": "Hyvoryn RI1",
+      "family": "rally1",
+      "folder": "Rally",
+      "category": "rally",
+      "subclass": "Rally1",
+      "uiClass": "rally1",
+      "file": "Rally/R02_Hyvoryn_RI1.glb",
+      "url": "models/cars/Rally/R02_Hyvoryn_RI1.glb",
+      "sha256": "f1032f656cbefcccf336724a5fc888a3285601b0004b0478e0bbfa48720cb4d1",
+      "bytes": 592112,
+      "nodes": 51,
+      "triangles": 6656,
+      "lengthM": 4.31,
+      "widthM": 2.068,
+      "heightM": 1.443,
+      "wheelbaseM": 2.64,
+      "wheelCentersM": {
+        "FL": [
+          -0.7675,
+          0.345,
+          -1.32
+        ],
+        "FR": [
+          0.7675,
+          0.345,
+          -1.32
+        ],
+        "RL": [
+          -0.7675,
+          0.345,
+          1.32
+        ],
+        "RR": [
+          0.7675,
+          0.345,
+          1.32
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "R03",
+      "name": "Rovaryn RP1",
+      "family": "rally1",
+      "folder": "Rally",
+      "category": "rally",
+      "subclass": "Rally1",
+      "uiClass": "rally1",
+      "file": "Rally/R03_Rovaryn_RP1.glb",
+      "url": "models/cars/Rally/R03_Rovaryn_RP1.glb",
+      "sha256": "a8127738da05f5e66b2e8616a58e19eba93806357c417fad2cf345954192723b",
+      "bytes": 596336,
+      "nodes": 51,
+      "triangles": 6712,
+      "lengthM": 4.36,
+      "widthM": 2.068,
+      "heightM": 1.493,
+      "wheelbaseM": 2.62,
+      "wheelCentersM": {
+        "FL": [
+          -0.7675,
+          0.345,
+          -1.31
+        ],
+        "FR": [
+          0.7675,
+          0.345,
+          -1.31
+        ],
+        "RL": [
+          -0.7675,
+          0.345,
+          1.31
+        ],
+        "RR": [
+          0.7675,
+          0.345,
+          1.31
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "R04",
+      "name": "Torvayn RY2",
+      "family": "rally2",
+      "folder": "Rally",
+      "category": "rally",
+      "subclass": "Rally2",
+      "uiClass": "rally2",
+      "file": "Rally/R04_Torvayn_RY2.glb",
+      "url": "models/cars/Rally/R04_Torvayn_RY2.glb",
+      "sha256": "30cca632d6515a022714ad7af2457ec531c4ef97ecd63a05d55f2c30c7f9a61f",
+      "bytes": 586632,
+      "nodes": 51,
+      "triangles": 6600,
+      "lengthM": 4.16,
+      "widthM": 2.006,
+      "heightM": 1.513,
+      "wheelbaseM": 2.58,
+      "wheelCentersM": {
+        "FL": [
+          -0.7375,
+          0.345,
+          -1.29
+        ],
+        "FR": [
+          0.7375,
+          0.345,
+          -1.29
+        ],
+        "RL": [
+          -0.7375,
+          0.345,
+          1.29
+        ],
+        "RR": [
+          0.7375,
+          0.345,
+          1.29
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "R05",
+      "name": "Hyvoryn RI2",
+      "family": "rally2",
+      "folder": "Rally",
+      "category": "rally",
+      "subclass": "Rally2",
+      "uiClass": "rally2",
+      "file": "Rally/R05_Hyvoryn_RI2.glb",
+      "url": "models/cars/Rally/R05_Hyvoryn_RI2.glb",
+      "sha256": "60a6cc4ec32a5041dd52074c1ef5fcb02536b3d4706e98fec8c8ff8a8fd1575f",
+      "bytes": 592120,
+      "nodes": 51,
+      "triangles": 6656,
+      "lengthM": 4.23,
+      "widthM": 2.006,
+      "heightM": 1.493,
+      "wheelbaseM": 2.61,
+      "wheelCentersM": {
+        "FL": [
+          -0.7375,
+          0.345,
+          -1.305
+        ],
+        "FR": [
+          0.7375,
+          0.345,
+          -1.305
+        ],
+        "RL": [
+          -0.7375,
+          0.345,
+          1.305
+        ],
+        "RR": [
+          0.7375,
+          0.345,
+          1.305
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "R06",
+      "name": "Zevrune RF2",
+      "family": "rally2",
+      "folder": "Rally",
+      "category": "rally",
+      "subclass": "Rally2",
+      "uiClass": "rally2",
+      "file": "Rally/R06_Zevrune_RF2.glb",
+      "url": "models/cars/Rally/R06_Zevrune_RF2.glb",
+      "sha256": "951718bcbc34eceeeba1e45ce1d5f7476530ae97d0cb4363db0bc83d6dccc7c1",
+      "bytes": 596228,
+      "nodes": 51,
+      "triangles": 6712,
+      "lengthM": 4.23,
+      "widthM": 2.017,
+      "heightM": 1.503,
+      "wheelbaseM": 2.59,
+      "wheelCentersM": {
+        "FL": [
+          -0.7425,
+          0.345,
+          -1.295
+        ],
+        "FR": [
+          0.7425,
+          0.345,
+          -1.295
+        ],
+        "RL": [
+          -0.7425,
+          0.345,
+          1.295
+        ],
+        "RR": [
+          0.7425,
+          0.345,
+          1.295
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "R07",
+      "name": "Cyrellix RC2",
+      "family": "rally2",
+      "folder": "Rally",
+      "category": "rally",
+      "subclass": "Rally2",
+      "uiClass": "rally2",
+      "file": "Rally/R07_Cyrellix_RC2.glb",
+      "url": "models/cars/Rally/R07_Cyrellix_RC2.glb",
+      "sha256": "09cb24d160a55fee9933c8123510bdcf62a34c3f10e497dbc69033089043a44f",
+      "bytes": 593992,
+      "nodes": 51,
+      "triangles": 6696,
+      "lengthM": 4.15,
+      "widthM": 2.006,
+      "heightM": 1.523,
+      "wheelbaseM": 2.54,
+      "wheelCentersM": {
+        "FL": [
+          -0.7375,
+          0.345,
+          -1.27
+        ],
+        "FR": [
+          0.7375,
+          0.345,
+          -1.27
+        ],
+        "RL": [
+          -0.7375,
+          0.345,
+          1.27
+        ],
+        "RR": [
+          0.7375,
+          0.345,
+          1.27
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "R08",
+      "name": "Rovaryn RFi2",
+      "family": "rally2",
+      "folder": "Rally",
+      "category": "rally",
+      "subclass": "Rally2",
+      "uiClass": "rally2",
+      "file": "Rally/R08_Rovaryn_RFi2.glb",
+      "url": "models/cars/Rally/R08_Rovaryn_RFi2.glb",
+      "sha256": "151e1f01c68b51f769b12810d911d6fcd8722599f0ef81bb9aaa11c4d1f14c7b",
+      "bytes": 600036,
+      "nodes": 51,
+      "triangles": 6752,
+      "lengthM": 4.17,
+      "widthM": 2.006,
+      "heightM": 1.493,
+      "wheelbaseM": 2.52,
+      "wheelCentersM": {
+        "FL": [
+          -0.7375,
+          0.345,
+          -1.26
+        ],
+        "FR": [
+          0.7375,
+          0.345,
+          -1.26
+        ],
+        "RL": [
+          -0.7375,
+          0.345,
+          1.26
+        ],
+        "RR": [
+          0.7375,
+          0.345,
+          1.26
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "R09",
+      "name": "Vellorin RP2",
+      "family": "rally2",
+      "folder": "Rally",
+      "category": "rally",
+      "subclass": "Rally2",
+      "uiClass": "rally2",
+      "file": "Rally/R09_Vellorin_RP2.glb",
+      "url": "models/cars/Rally/R09_Vellorin_RP2.glb",
+      "sha256": "616f8c56131adafdceea2e481c9be4e0b2dc05cdb528c4c47d6e5fc66c0142fc",
+      "bytes": 591328,
+      "nodes": 51,
+      "triangles": 6648,
+      "lengthM": 4.18,
+      "widthM": 2.006,
+      "heightM": 1.503,
+      "wheelbaseM": 2.56,
+      "wheelCentersM": {
+        "FL": [
+          -0.7375,
+          0.345,
+          -1.28
+        ],
+        "FR": [
+          0.7375,
+          0.345,
+          -1.28
+        ],
+        "RL": [
+          -0.7375,
+          0.345,
+          1.28
+        ],
+        "RR": [
+          0.7375,
+          0.345,
+          1.28
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "R10",
+      "name": "Nivaroq RY2",
+      "family": "rally2",
+      "folder": "Rally",
+      "category": "rally",
+      "subclass": "Rally2",
+      "uiClass": "rally2",
+      "file": "Rally/R10_Nivaroq_RY2.glb",
+      "url": "models/cars/Rally/R10_Nivaroq_RY2.glb",
+      "sha256": "7f1c782d5f0d3e350f4d2b97069ae9a36f107f8207f86b0ab332da4b13877d30",
+      "bytes": 589388,
+      "nodes": 51,
+      "triangles": 6632,
+      "lengthM": 4.2,
+      "widthM": 2.017,
+      "heightM": 1.493,
+      "wheelbaseM": 2.55,
+      "wheelCentersM": {
+        "FL": [
+          -0.7425,
+          0.345,
+          -1.275
+        ],
+        "FR": [
+          0.7425,
+          0.345,
+          -1.275
+        ],
+        "RL": [
+          -0.7425,
+          0.345,
+          1.275
+        ],
+        "RR": [
+          0.7425,
+          0.345,
+          1.275
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "R11",
+      "name": "Rovaryn RFi3",
+      "family": "rally3",
+      "folder": "Rally",
+      "category": "rally",
+      "subclass": "Rally3",
+      "uiClass": "rally3",
+      "file": "Rally/R11_Rovaryn_RFi3.glb",
+      "url": "models/cars/Rally/R11_Rovaryn_RFi3.glb",
+      "sha256": "e995ace9087217e1e83e5b498846ae1748ac721869becb7a36912148598c2d29",
+      "bytes": 584096,
+      "nodes": 51,
+      "triangles": 6600,
+      "lengthM": 4.13,
+      "widthM": 1.945,
+      "heightM": 1.513,
+      "wheelbaseM": 2.5,
+      "wheelCentersM": {
+        "FL": [
+          -0.7075,
+          0.345,
+          -1.25
+        ],
+        "FR": [
+          0.7075,
+          0.345,
+          -1.25
+        ],
+        "RL": [
+          -0.7075,
+          0.345,
+          1.25
+        ],
+        "RR": [
+          0.7075,
+          0.345,
+          1.25
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "R12",
+      "name": "Runeyr RC3",
+      "family": "rally3",
+      "folder": "Rally",
+      "category": "rally",
+      "subclass": "Rally3",
+      "uiClass": "rally3",
+      "file": "Rally/R12_Runeyr_RC3.glb",
+      "url": "models/cars/Rally/R12_Runeyr_RC3.glb",
+      "sha256": "0ab576c164ed969d3ceebaff02316fbc09947577ce5174d07bc98785bf72915c",
+      "bytes": 590536,
+      "nodes": 51,
+      "triangles": 6656,
+      "lengthM": 4.21,
+      "widthM": 1.955,
+      "heightM": 1.513,
+      "wheelbaseM": 2.58,
+      "wheelCentersM": {
+        "FL": [
+          -0.7125,
+          0.345,
+          -1.29
+        ],
+        "FR": [
+          0.7125,
+          0.345,
+          -1.29
+        ],
+        "RL": [
+          -0.7125,
+          0.345,
+          1.29
+        ],
+        "RR": [
+          0.7125,
+          0.345,
+          1.29
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "R13",
+      "name": "Rovaryn RFi4",
+      "family": "rally4",
+      "folder": "Rally",
+      "category": "rally",
+      "subclass": "Rally4",
+      "uiClass": "rally4",
+      "file": "Rally/R13_Rovaryn_RFi4.glb",
+      "url": "models/cars/Rally/R13_Rovaryn_RFi4.glb",
+      "sha256": "2139e85f33a4bb1f37687d4927f5fca69e35806e187235ecfb6ac71f92ff7098",
+      "bytes": 585812,
+      "nodes": 51,
+      "triangles": 6600,
+      "lengthM": 4.11,
+      "widthM": 1.925,
+      "heightM": 1.523,
+      "wheelbaseM": 2.49,
+      "wheelCentersM": {
+        "FL": [
+          -0.6975,
+          0.345,
+          -1.245
+        ],
+        "FR": [
+          0.6975,
+          0.345,
+          -1.245
+        ],
+        "RL": [
+          -0.6975,
+          0.345,
+          1.245
+        ],
+        "RR": [
+          0.6975,
+          0.345,
+          1.245
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "R14",
+      "name": "Nivaroq RY4",
+      "family": "rally4",
+      "folder": "Rally",
+      "category": "rally",
+      "subclass": "Rally4",
+      "uiClass": "rally4",
+      "file": "Rally/R14_Nivaroq_RY4.glb",
+      "url": "models/cars/Rally/R14_Nivaroq_RY4.glb",
+      "sha256": "7033214e044e8b7216bfee8cdbe60c9ebdecd5d6d6397c4d20a5085424ada046",
+      "bytes": 589768,
+      "nodes": 51,
+      "triangles": 6656,
+      "lengthM": 4.19,
+      "widthM": 1.935,
+      "heightM": 1.513,
+      "wheelbaseM": 2.55,
+      "wheelCentersM": {
+        "FL": [
+          -0.7025,
+          0.345,
+          -1.275
+        ],
+        "FR": [
+          0.7025,
+          0.345,
+          -1.275
+        ],
+        "RL": [
+          -0.7025,
+          0.345,
+          1.275
+        ],
+        "RR": [
+          0.7025,
+          0.345,
+          1.275
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "R15",
+      "name": "Ophelrix RC4",
+      "family": "rally4",
+      "folder": "Rally",
+      "category": "rally",
+      "subclass": "Rally4",
+      "uiClass": "rally4",
+      "file": "Rally/R15_Ophelrix_RC4.glb",
+      "url": "models/cars/Rally/R15_Ophelrix_RC4.glb",
+      "sha256": "1362810823efbfa0bea50cf78a212c4ab23eae90e91afb942f57ac42dc7b9a48",
+      "bytes": 593784,
+      "nodes": 51,
+      "triangles": 6712,
+      "lengthM": 4.18,
+      "widthM": 1.925,
+      "heightM": 1.493,
+      "wheelbaseM": 2.54,
+      "wheelCentersM": {
+        "FL": [
+          -0.6975,
+          0.345,
+          -1.27
+        ],
+        "FR": [
+          0.6975,
+          0.345,
+          -1.27
+        ],
+        "RL": [
+          -0.6975,
+          0.345,
+          1.27
+        ],
+        "RR": [
+          0.6975,
+          0.345,
+          1.27
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "R16",
+      "name": "Pryvellan R208",
+      "family": "rally4",
+      "folder": "Rally",
+      "category": "rally",
+      "subclass": "Rally4",
+      "uiClass": "rally4",
+      "file": "Rally/R16_Pryvellan_R208.glb",
+      "url": "models/cars/Rally/R16_Pryvellan_R208.glb",
+      "sha256": "07c14d0c1339219216af3161edf502c3bb75996775d86e0dd6d650c7997fa110",
+      "bytes": 593168,
+      "nodes": 51,
+      "triangles": 6696,
+      "lengthM": 4.17,
+      "widthM": 1.935,
+      "heightM": 1.503,
+      "wheelbaseM": 2.54,
+      "wheelCentersM": {
+        "FL": [
+          -0.7025,
+          0.345,
+          -1.27
+        ],
+        "FR": [
+          0.7025,
+          0.345,
+          -1.27
+        ],
+        "RL": [
+          -0.7025,
+          0.345,
+          1.27
+        ],
+        "RR": [
+          0.7025,
+          0.345,
+          1.27
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "R17",
+      "name": "Runeyr RC4",
+      "family": "rally4",
+      "folder": "Rally",
+      "category": "rally",
+      "subclass": "Rally4",
+      "uiClass": "rally4",
+      "file": "Rally/R17_Runeyr_RC4.glb",
+      "url": "models/cars/Rally/R17_Runeyr_RC4.glb",
+      "sha256": "9e6b2beb7749ba8f56135c912879e37a6a665b0ec28f4a8d49714185fb5dd73c",
+      "bytes": 597540,
+      "nodes": 51,
+      "triangles": 6752,
+      "lengthM": 4.21,
+      "widthM": 1.935,
+      "heightM": 1.513,
+      "wheelbaseM": 2.58,
+      "wheelCentersM": {
+        "FL": [
+          -0.7025,
+          0.345,
+          -1.29
+        ],
+        "FR": [
+          0.7025,
+          0.345,
+          -1.29
+        ],
+        "RL": [
+          -0.7025,
+          0.345,
+          1.29
+        ],
+        "RR": [
+          0.7025,
+          0.345,
+          1.29
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "R18",
+      "name": "Runeyr RC5",
+      "family": "rally5",
+      "folder": "Rally",
+      "category": "rally",
+      "subclass": "Rally5",
+      "uiClass": "rally5",
+      "file": "Rally/R18_Runeyr_RC5.glb",
+      "url": "models/cars/Rally/R18_Runeyr_RC5.glb",
+      "sha256": "e659367f4bafe50e15745794d9c18dd47139fa9d5f13a1cc1dbdce1329c06061",
+      "bytes": 586456,
+      "nodes": 51,
+      "triangles": 6600,
+      "lengthM": 4.19,
+      "widthM": 1.915,
+      "heightM": 1.523,
+      "wheelbaseM": 2.58,
+      "wheelCentersM": {
+        "FL": [
+          -0.6925,
+          0.345,
+          -1.29
+        ],
+        "FR": [
+          0.6925,
+          0.345,
+          -1.29
+        ],
+        "RL": [
+          -0.6925,
+          0.345,
+          1.29
+        ],
+        "RR": [
+          0.6925,
+          0.345,
+          1.29
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "R19",
+      "name": "Rovaryn RFi5",
+      "family": "rally5",
+      "folder": "Rally",
+      "category": "rally",
+      "subclass": "Rally5",
+      "uiClass": "rally5",
+      "file": "Rally/R19_Rovaryn_RFi5.glb",
+      "url": "models/cars/Rally/R19_Rovaryn_RFi5.glb",
+      "sha256": "bdc4c27fe267e7c97b6d8ddc983788ba5e8457d9418fbff239b02a724f66ee66",
+      "bytes": 591168,
+      "nodes": 51,
+      "triangles": 6656,
+      "lengthM": 4.13,
+      "widthM": 1.904,
+      "heightM": 1.523,
+      "wheelbaseM": 2.49,
+      "wheelCentersM": {
+        "FL": [
+          -0.6875,
+          0.345,
+          -1.245
+        ],
+        "FR": [
+          0.6875,
+          0.345,
+          -1.245
+        ],
+        "RL": [
+          -0.6875,
+          0.345,
+          1.245
+        ],
+        "RR": [
+          0.6875,
+          0.345,
+          1.245
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "N01",
+      "name": "Korvex O-Z1",
+      "family": "stockcup",
+      "folder": "Stock",
+      "category": "stock",
+      "subclass": "Stock Cup",
+      "uiClass": "stockcup",
+      "file": "Stock/N01_Korvex_O-Z1.glb",
+      "url": "models/cars/Stock/N01_Korvex_O-Z1.glb",
+      "sha256": "97144c1832818b39749579a0c03fe7606c5923a45bc6cddba667d9c645cde011",
+      "bytes": 519064,
+      "nodes": 45,
+      "triangles": 5708,
+      "lengthM": 5.04,
+      "widthM": 2.18,
+      "heightM": 1.312,
+      "wheelbaseM": 2.79,
+      "wheelCentersM": {
+        "FL": [
+          -0.81,
+          0.335,
+          -1.395
+        ],
+        "FR": [
+          0.81,
+          0.335,
+          -1.395
+        ],
+        "RL": [
+          -0.81,
+          0.335,
+          1.395
+        ],
+        "RR": [
+          0.81,
+          0.335,
+          1.395
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "N02",
+      "name": "Rovaryn O-D8",
+      "family": "stockcup",
+      "folder": "Stock",
+      "category": "stock",
+      "subclass": "Stock Cup",
+      "uiClass": "stockcup",
+      "file": "Stock/N02_Rovaryn_O-D8.glb",
+      "url": "models/cars/Stock/N02_Rovaryn_O-D8.glb",
+      "sha256": "0637f033d2478d6524553755bbef4997bbf9ce2429a63e52093502349133c8a9",
+      "bytes": 523328,
+      "nodes": 45,
+      "triangles": 5740,
+      "lengthM": 5.06,
+      "widthM": 2.18,
+      "heightM": 1.322,
+      "wheelbaseM": 2.79,
+      "wheelCentersM": {
+        "FL": [
+          -0.81,
+          0.335,
+          -1.395
+        ],
+        "FR": [
+          0.81,
+          0.335,
+          -1.395
+        ],
+        "RL": [
+          -0.81,
+          0.335,
+          1.395
+        ],
+        "RR": [
+          0.81,
+          0.335,
+          1.395
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "N03",
+      "name": "Torvayn O-CX",
+      "family": "stockcup",
+      "folder": "Stock",
+      "category": "stock",
+      "subclass": "Stock Cup",
+      "uiClass": "stockcup",
+      "file": "Stock/N03_Torvayn_O-CX.glb",
+      "url": "models/cars/Stock/N03_Torvayn_O-CX.glb",
+      "sha256": "ed21ef753d3c680ec2d4af91f593ab629825817f5530004e040bdf1ebe0363a9",
+      "bytes": 525612,
+      "nodes": 45,
+      "triangles": 5772,
+      "lengthM": 5.05,
+      "widthM": 2.18,
+      "heightM": 1.322,
+      "wheelbaseM": 2.79,
+      "wheelCentersM": {
+        "FL": [
+          -0.81,
+          0.335,
+          -1.395
+        ],
+        "FR": [
+          0.81,
+          0.335,
+          -1.395
+        ],
+        "RL": [
+          -0.81,
+          0.335,
+          1.395
+        ],
+        "RR": [
+          0.81,
+          0.335,
+          1.395
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "N04",
+      "name": "Korvex O-S2",
+      "family": "stock2",
+      "folder": "Stock",
+      "category": "stock",
+      "subclass": "Stock 2",
+      "uiClass": "stock2",
+      "file": "Stock/N04_Korvex_O-S2.glb",
+      "url": "models/cars/Stock/N04_Korvex_O-S2.glb",
+      "sha256": "9a8fca54ec81a35935776aff25344bcfd41ac700cebb94e7f8201e36519fa8eb",
+      "bytes": 519560,
+      "nodes": 45,
+      "triangles": 5708,
+      "lengthM": 5.17,
+      "widthM": 2.129,
+      "heightM": 1.302,
+      "wheelbaseM": 2.67,
+      "wheelCentersM": {
+        "FL": [
+          -0.785,
+          0.335,
+          -1.335
+        ],
+        "FR": [
+          0.785,
+          0.335,
+          -1.335
+        ],
+        "RL": [
+          -0.785,
+          0.335,
+          1.335
+        ],
+        "RR": [
+          0.785,
+          0.335,
+          1.335
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "N05",
+      "name": "Rovaryn O-M2",
+      "family": "stock2",
+      "folder": "Stock",
+      "category": "stock",
+      "subclass": "Stock 2",
+      "uiClass": "stock2",
+      "file": "Stock/N05_Rovaryn_O-M2.glb",
+      "url": "models/cars/Stock/N05_Rovaryn_O-M2.glb",
+      "sha256": "d8d09f4d44c86fbdca78507e47adbe91ee8970a850c9e006cddce3c60f523096",
+      "bytes": 523280,
+      "nodes": 45,
+      "triangles": 5740,
+      "lengthM": 5.17,
+      "widthM": 2.129,
+      "heightM": 1.302,
+      "wheelbaseM": 2.67,
+      "wheelCentersM": {
+        "FL": [
+          -0.785,
+          0.335,
+          -1.335
+        ],
+        "FR": [
+          0.785,
+          0.335,
+          -1.335
+        ],
+        "RL": [
+          -0.785,
+          0.335,
+          1.335
+        ],
+        "RR": [
+          0.785,
+          0.335,
+          1.335
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "N06",
+      "name": "Torvayn O-SP",
+      "family": "stock2",
+      "folder": "Stock",
+      "category": "stock",
+      "subclass": "Stock 2",
+      "uiClass": "stock2",
+      "file": "Stock/N06_Torvayn_O-SP.glb",
+      "url": "models/cars/Stock/N06_Torvayn_O-SP.glb",
+      "sha256": "9e312f6666e25eba82415fc09fef19266ac82c90de6f5d20eb4920eb8d6e8c1d",
+      "bytes": 526164,
+      "nodes": 45,
+      "triangles": 5772,
+      "lengthM": 5.16,
+      "widthM": 2.129,
+      "heightM": 1.292,
+      "wheelbaseM": 2.67,
+      "wheelCentersM": {
+        "FL": [
+          -0.785,
+          0.335,
+          -1.335
+        ],
+        "FR": [
+          0.785,
+          0.335,
+          -1.335
+        ],
+        "RL": [
+          -0.785,
+          0.335,
+          1.335
+        ],
+        "RR": [
+          0.785,
+          0.335,
+          1.335
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "N07",
+      "name": "Korvex T-S7",
+      "family": "truck",
+      "folder": "Stock",
+      "category": "stock",
+      "subclass": "Truck",
+      "uiClass": "truck",
+      "file": "Stock/N07_Korvex_T-S7.glb",
+      "url": "models/cars/Stock/N07_Korvex_T-S7.glb",
+      "sha256": "61fdfc3f6e4c37bc16d59311e754cee2337168b45484423df09b3599b329a678",
+      "bytes": 524496,
+      "nodes": 46,
+      "triangles": 5756,
+      "lengthM": 5.49,
+      "widthM": 2.221,
+      "heightM": 1.552,
+      "wheelbaseM": 2.85,
+      "wheelCentersM": {
+        "FL": [
+          -0.83,
+          0.36,
+          -1.425
+        ],
+        "FR": [
+          0.83,
+          0.36,
+          -1.425
+        ],
+        "RL": [
+          -0.83,
+          0.36,
+          1.425
+        ],
+        "RR": [
+          0.83,
+          0.36,
+          1.425
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "N08",
+      "name": "Rovaryn T-F8",
+      "family": "truck",
+      "folder": "Stock",
+      "category": "stock",
+      "subclass": "Truck",
+      "uiClass": "truck",
+      "file": "Stock/N08_Rovaryn_T-F8.glb",
+      "url": "models/cars/Stock/N08_Rovaryn_T-F8.glb",
+      "sha256": "2f16bfb3731184a8c76242a7c9244bc6f4cfcc4f7f392acbf12f06011c7905ba",
+      "bytes": 529044,
+      "nodes": 46,
+      "triangles": 5788,
+      "lengthM": 5.48,
+      "widthM": 2.221,
+      "heightM": 1.562,
+      "wheelbaseM": 2.85,
+      "wheelCentersM": {
+        "FL": [
+          -0.83,
+          0.36,
+          -1.425
+        ],
+        "FR": [
+          0.83,
+          0.36,
+          -1.425
+        ],
+        "RL": [
+          -0.83,
+          0.36,
+          1.425
+        ],
+        "RR": [
+          0.83,
+          0.36,
+          1.425
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "N09",
+      "name": "Torvayn T-N9",
+      "family": "truck",
+      "folder": "Stock",
+      "category": "stock",
+      "subclass": "Truck",
+      "uiClass": "truck",
+      "file": "Stock/N09_Torvayn_T-N9.glb",
+      "url": "models/cars/Stock/N09_Torvayn_T-N9.glb",
+      "sha256": "7d5fcc23c0d9eb62c7bca4f2454d1d7521620315f90a31034f0e9ea77b471cea",
+      "bytes": 530944,
+      "nodes": 46,
+      "triangles": 5820,
+      "lengthM": 5.49,
+      "widthM": 2.221,
+      "heightM": 1.562,
+      "wheelbaseM": 2.85,
+      "wheelCentersM": {
+        "FL": [
+          -0.83,
+          0.36,
+          -1.425
+        ],
+        "FR": [
+          0.83,
+          0.36,
+          -1.425
+        ],
+        "RL": [
+          -0.83,
+          0.36,
+          1.425
+        ],
+        "RR": [
+          0.83,
+          0.36,
+          1.425
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "N10",
+      "name": "Dunvex T-X0",
+      "family": "truck",
+      "folder": "Stock",
+      "category": "stock",
+      "subclass": "Truck",
+      "uiClass": "truck",
+      "file": "Stock/N10_Dunvex_T-X0.glb",
+      "url": "models/cars/Stock/N10_Dunvex_T-X0.glb",
+      "sha256": "8a01af024a8391f8b4a977f3c7556dca45eee48ec44b010b7ebde8ec167f7681",
+      "bytes": 531072,
+      "nodes": 46,
+      "triangles": 5852,
+      "lengthM": 5.5,
+      "widthM": 2.221,
+      "heightM": 1.572,
+      "wheelbaseM": 2.85,
+      "wheelCentersM": {
+        "FL": [
+          -0.83,
+          0.36,
+          -1.425
+        ],
+        "FR": [
+          0.83,
+          0.36,
+          -1.425
+        ],
+        "RL": [
+          -0.83,
+          0.36,
+          1.425
+        ],
+        "RR": [
+          0.83,
+          0.36,
+          1.425
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "S01",
+      "name": "Torvayn J500S",
+      "family": "gt500",
+      "folder": "SuperGT",
+      "category": "supergt",
+      "subclass": "GT500",
+      "uiClass": "gt500",
+      "file": "SuperGT/S01_Torvayn_J500S.glb",
+      "url": "models/cars/SuperGT/S01_Torvayn_J500S.glb",
+      "sha256": "26216530695c8d8715d1ee73a411a689b23698e3f442285ffe907ad1a942fbc9",
+      "bytes": 541232,
+      "nodes": 46,
+      "triangles": 5960,
+      "lengthM": 4.84,
+      "widthM": 2.139,
+      "heightM": 1.162,
+      "wheelbaseM": 2.75,
+      "wheelCentersM": {
+        "FL": [
+          -0.79,
+          0.34,
+          -1.375
+        ],
+        "FR": [
+          0.79,
+          0.34,
+          -1.375
+        ],
+        "RL": [
+          -0.79,
+          0.34,
+          1.375
+        ],
+        "RR": [
+          0.79,
+          0.34,
+          1.375
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "S02",
+      "name": "Ishvane J500P",
+      "family": "gt500",
+      "folder": "SuperGT",
+      "category": "supergt",
+      "subclass": "GT500",
+      "uiClass": "gt500",
+      "file": "SuperGT/S02_Ishvane_J500P.glb",
+      "url": "models/cars/SuperGT/S02_Ishvane_J500P.glb",
+      "sha256": "648a91d8f4349a976749d95566bdc9af03ee988dbbec73d49693a6fe061e894e",
+      "bytes": 547280,
+      "nodes": 46,
+      "triangles": 6016,
+      "lengthM": 4.81,
+      "widthM": 2.139,
+      "heightM": 1.152,
+      "wheelbaseM": 2.75,
+      "wheelCentersM": {
+        "FL": [
+          -0.79,
+          0.34,
+          -1.375
+        ],
+        "FR": [
+          0.79,
+          0.34,
+          -1.375
+        ],
+        "RL": [
+          -0.79,
+          0.34,
+          1.375
+        ],
+        "RR": [
+          0.79,
+          0.34,
+          1.375
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "S03",
+      "name": "Neryvex J500Z",
+      "family": "gt500",
+      "folder": "SuperGT",
+      "category": "supergt",
+      "subclass": "GT500",
+      "uiClass": "gt500",
+      "file": "SuperGT/S03_Neryvex_J500Z.glb",
+      "url": "models/cars/SuperGT/S03_Neryvex_J500Z.glb",
+      "sha256": "a3def210f18a1a954242c653ecc7739af7b967f83c096012a7a80bb0c01c0598",
+      "bytes": 551136,
+      "nodes": 46,
+      "triangles": 6072,
+      "lengthM": 4.86,
+      "widthM": 2.139,
+      "heightM": 1.152,
+      "wheelbaseM": 2.75,
+      "wheelCentersM": {
+        "FL": [
+          -0.79,
+          0.34,
+          -1.375
+        ],
+        "FR": [
+          0.79,
+          0.34,
+          -1.375
+        ],
+        "RL": [
+          -0.79,
+          0.34,
+          1.375
+        ],
+        "RR": [
+          0.79,
+          0.34,
+          1.375
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "S04",
+      "name": "Verdaryn J300V",
+      "family": "gtfront",
+      "folder": "SuperGT",
+      "category": "supergt",
+      "subclass": "GT300",
+      "uiClass": "gt300",
+      "file": "SuperGT/S04_Verdaryn_J300V.glb",
+      "url": "models/cars/SuperGT/S04_Verdaryn_J300V.glb",
+      "sha256": "b7f104b9f5bef831419c5fbb4ffbe3ad7e8b0a6054a1c05c8d977b1f0f7defbd",
+      "bytes": 542496,
+      "nodes": 46,
+      "triangles": 5984,
+      "lengthM": 4.87,
+      "widthM": 2.221,
+      "heightM": 1.262,
+      "wheelbaseM": 2.71,
+      "wheelCentersM": {
+        "FL": [
+          -0.83,
+          0.335,
+          -1.355
+        ],
+        "FR": [
+          0.83,
+          0.335,
+          -1.355
+        ],
+        "RL": [
+          -0.83,
+          0.335,
+          1.355
+        ],
+        "RR": [
+          0.83,
+          0.335,
+          1.355
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "S05",
+      "name": "Brevaryn J300M",
+      "family": "gtfront",
+      "folder": "SuperGT",
+      "category": "supergt",
+      "subclass": "GT300",
+      "uiClass": "gt300",
+      "file": "SuperGT/S05_Brevaryn_J300M.glb",
+      "url": "models/cars/SuperGT/S05_Brevaryn_J300M.glb",
+      "sha256": "bd9dbc01f5d00b54e71b6f7ecd81853cb4c8071a0bc73f9f40e8b6387f7741b1",
+      "bytes": 544756,
+      "nodes": 46,
+      "triangles": 5996,
+      "lengthM": 5.09,
+      "widthM": 2.231,
+      "heightM": 1.322,
+      "wheelbaseM": 2.9,
+      "wheelCentersM": {
+        "FL": [
+          -0.835,
+          0.335,
+          -1.45
+        ],
+        "FR": [
+          0.835,
+          0.335,
+          -1.45
+        ],
+        "RL": [
+          -0.835,
+          0.335,
+          1.45
+        ],
+        "RR": [
+          0.835,
+          0.335,
+          1.45
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "S06",
+      "name": "Scalvyr J300F",
+      "family": "gtmid",
+      "folder": "SuperGT",
+      "category": "supergt",
+      "subclass": "GT300",
+      "uiClass": "gt300",
+      "file": "SuperGT/S06_Scalvyr_J300F.glb",
+      "url": "models/cars/SuperGT/S06_Scalvyr_J300F.glb",
+      "sha256": "58a736512c5330c4f36bacc82af8225748324d73cef498223ffd83686c564e4c",
+      "bytes": 547732,
+      "nodes": 46,
+      "triangles": 6016,
+      "lengthM": 4.71,
+      "widthM": 2.231,
+      "heightM": 1.242,
+      "wheelbaseM": 2.61,
+      "wheelCentersM": {
+        "FL": [
+          -0.835,
+          0.335,
+          -1.305
+        ],
+        "FR": [
+          0.835,
+          0.335,
+          -1.305
+        ],
+        "RL": [
+          -0.835,
+          0.335,
+          1.305
+        ],
+        "RR": [
+          0.835,
+          0.335,
+          1.305
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "S07",
+      "name": "Scalvyr J300E",
+      "family": "gtmid",
+      "folder": "SuperGT",
+      "category": "supergt",
+      "subclass": "GT300",
+      "uiClass": "gt300",
+      "file": "SuperGT/S07_Scalvyr_J300E.glb",
+      "url": "models/cars/SuperGT/S07_Scalvyr_J300E.glb",
+      "sha256": "fbced3c4a20b42508f449f8c23ae49bb33c99d9a7af03adfd4c0d65bb062e64a",
+      "bytes": 549024,
+      "nodes": 46,
+      "triangles": 6056,
+      "lengthM": 4.71,
+      "widthM": 2.231,
+      "heightM": 1.242,
+      "wheelbaseM": 2.61,
+      "wheelCentersM": {
+        "FL": [
+          -0.835,
+          0.335,
+          -1.305
+        ],
+        "FR": [
+          0.835,
+          0.335,
+          -1.305
+        ],
+        "RL": [
+          -0.835,
+          0.335,
+          1.305
+        ],
+        "RR": [
+          0.835,
+          0.335,
+          1.305
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "S08",
+      "name": "Velkaryn J300H",
+      "family": "gtmid",
+      "folder": "SuperGT",
+      "category": "supergt",
+      "subclass": "GT300",
+      "uiClass": "gt300",
+      "file": "SuperGT/S08_Velkaryn_J300H.glb",
+      "url": "models/cars/SuperGT/S08_Velkaryn_J300H.glb",
+      "sha256": "dad780ea0e118ed2831fe7a970b00b2c0aed93926dd330149ea27d9e1a1a6ad4",
+      "bytes": 555152,
+      "nodes": 46,
+      "triangles": 6112,
+      "lengthM": 4.66,
+      "widthM": 2.231,
+      "heightM": 1.192,
+      "wheelbaseM": 2.62,
+      "wheelCentersM": {
+        "FL": [
+          -0.835,
+          0.335,
+          -1.31
+        ],
+        "FR": [
+          0.835,
+          0.335,
+          -1.31
+        ],
+        "RL": [
+          -0.835,
+          0.335,
+          1.31
+        ],
+        "RR": [
+          0.835,
+          0.335,
+          1.31
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "S09",
+      "name": "Luravex J300R",
+      "family": "gtfront",
+      "folder": "SuperGT",
+      "category": "supergt",
+      "subclass": "GT300",
+      "uiClass": "gt300",
+      "file": "SuperGT/S09_Luravex_J300R.glb",
+      "url": "models/cars/SuperGT/S09_Luravex_J300R.glb",
+      "sha256": "0291aa831de5a65f6a7e6fa55f40fd8d2e2aa73420598453895be5f388ba699a",
+      "bytes": 551060,
+      "nodes": 46,
+      "triangles": 6080,
+      "lengthM": 4.99,
+      "widthM": 2.221,
+      "heightM": 1.302,
+      "wheelbaseM": 2.74,
+      "wheelCentersM": {
+        "FL": [
+          -0.83,
+          0.335,
+          -1.37
+        ],
+        "FR": [
+          0.83,
+          0.335,
+          -1.37
+        ],
+        "RL": [
+          -0.83,
+          0.335,
+          1.37
+        ],
+        "RR": [
+          0.83,
+          0.335,
+          1.37
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "S10",
+      "name": "Luravex J300LH",
+      "family": "gtfront",
+      "folder": "SuperGT",
+      "category": "supergt",
+      "subclass": "GT300",
+      "uiClass": "gt300",
+      "file": "SuperGT/S10_Luravex_J300LH.glb",
+      "url": "models/cars/SuperGT/S10_Luravex_J300LH.glb",
+      "sha256": "1073ce8df54562cb738ef0fa96cbb99d1f1e34882a4241c676e8488ca1a0a2cd",
+      "bytes": 545556,
+      "nodes": 46,
+      "triangles": 6032,
+      "lengthM": 4.99,
+      "widthM": 2.17,
+      "heightM": 1.312,
+      "wheelbaseM": 2.87,
+      "wheelCentersM": {
+        "FL": [
+          -0.805,
+          0.335,
+          -1.435
+        ],
+        "FR": [
+          0.805,
+          0.335,
+          -1.435
+        ],
+        "RL": [
+          -0.805,
+          0.335,
+          1.435
+        ],
+        "RR": [
+          0.805,
+          0.335,
+          1.435
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "S11",
+      "name": "Luravex J300L",
+      "family": "gtfront",
+      "folder": "SuperGT",
+      "category": "supergt",
+      "subclass": "GT300",
+      "uiClass": "gt300",
+      "file": "SuperGT/S11_Luravex_J300L.glb",
+      "url": "models/cars/SuperGT/S11_Luravex_J300L.glb",
+      "sha256": "0f4c64c973068e63cb2df3a8a5777d4648622ee6b58760630d73030ad9cbebc7",
+      "bytes": 543240,
+      "nodes": 46,
+      "triangles": 6016,
+      "lengthM": 4.98,
+      "widthM": 2.17,
+      "heightM": 1.302,
+      "wheelbaseM": 2.87,
+      "wheelCentersM": {
+        "FL": [
+          -0.805,
+          0.335,
+          -1.435
+        ],
+        "FR": [
+          0.805,
+          0.335,
+          -1.435
+        ],
+        "RL": [
+          -0.805,
+          0.335,
+          1.435
+        ],
+        "RR": [
+          0.805,
+          0.335,
+          1.435
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "S12",
+      "name": "Selyrix J300A",
+      "family": "gtfront",
+      "folder": "SuperGT",
+      "category": "supergt",
+      "subclass": "GT300",
+      "uiClass": "gt300",
+      "file": "SuperGT/S12_Selyrix_J300A.glb",
+      "url": "models/cars/SuperGT/S12_Selyrix_J300A.glb",
+      "sha256": "b63d9817117023b9174ef2e1e1e0f04c0282495d8cdb159838dc91d9a57ce129",
+      "bytes": 550656,
+      "nodes": 46,
+      "triangles": 6092,
+      "lengthM": 4.87,
+      "widthM": 2.231,
+      "heightM": 1.252,
+      "wheelbaseM": 2.63,
+      "wheelCentersM": {
+        "FL": [
+          -0.835,
+          0.335,
+          -1.315
+        ],
+        "FR": [
+          0.835,
+          0.335,
+          -1.315
+        ],
+        "RL": [
+          -0.835,
+          0.335,
+          1.315
+        ],
+        "RR": [
+          0.835,
+          0.335,
+          1.315
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "S13",
+      "name": "Neryvex J300Z",
+      "family": "gt300",
+      "folder": "SuperGT",
+      "category": "supergt",
+      "subclass": "GT300",
+      "uiClass": "gt300",
+      "file": "SuperGT/S13_Neryvex_J300Z.glb",
+      "url": "models/cars/SuperGT/S13_Neryvex_J300Z.glb",
+      "sha256": "0ed190625feac654542962f7713197df452aaf9376f7e0c1dffbb13c74e2bfa1",
+      "bytes": 540928,
+      "nodes": 46,
+      "triangles": 5960,
+      "lengthM": 4.59,
+      "widthM": 2.139,
+      "heightM": 1.242,
+      "wheelbaseM": 2.55,
+      "wheelCentersM": {
+        "FL": [
+          -0.79,
+          0.335,
+          -1.275
+        ],
+        "FR": [
+          0.79,
+          0.335,
+          -1.275
+        ],
+        "RL": [
+          -0.79,
+          0.335,
+          1.275
+        ],
+        "RR": [
+          0.79,
+          0.335,
+          1.275
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "S14",
+      "name": "Neryvex J300R",
+      "family": "gtfront",
+      "folder": "SuperGT",
+      "category": "supergt",
+      "subclass": "GT300",
+      "uiClass": "gt300",
+      "file": "SuperGT/S14_Neryvex_J300R.glb",
+      "url": "models/cars/SuperGT/S14_Neryvex_J300R.glb",
+      "sha256": "58874da9072b54d3839a138b133fdd7167fc45cd19ce0baa3e3f6377afa7bd47",
+      "bytes": 544516,
+      "nodes": 46,
+      "triangles": 6028,
+      "lengthM": 4.83,
+      "widthM": 2.221,
+      "heightM": 1.312,
+      "wheelbaseM": 2.78,
+      "wheelCentersM": {
+        "FL": [
+          -0.83,
+          0.335,
+          -1.39
+        ],
+        "FR": [
+          0.83,
+          0.335,
+          -1.39
+        ],
+        "RL": [
+          -0.83,
+          0.335,
+          1.39
+        ],
+        "RR": [
+          0.83,
+          0.335,
+          1.39
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "S15",
+      "name": "Eldrynn J300P",
+      "family": "gtrear",
+      "folder": "SuperGT",
+      "category": "supergt",
+      "subclass": "GT300",
+      "uiClass": "gt300",
+      "file": "SuperGT/S15_Eldrynn_J300P.glb",
+      "url": "models/cars/SuperGT/S15_Eldrynn_J300P.glb",
+      "sha256": "942950a46b46434ba62fdd44c1c1f10cf8ce381aa07a31396bceca12852a30cd",
+      "bytes": 548572,
+      "nodes": 46,
+      "triangles": 6072,
+      "lengthM": 4.69,
+      "widthM": 2.221,
+      "heightM": 1.252,
+      "wheelbaseM": 2.51,
+      "wheelCentersM": {
+        "FL": [
+          -0.83,
+          0.335,
+          -1.255
+        ],
+        "FR": [
+          0.83,
+          0.335,
+          -1.255
+        ],
+        "RL": [
+          -0.83,
+          0.335,
+          1.255
+        ],
+        "RR": [
+          0.83,
+          0.335,
+          1.255
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "S16",
+      "name": "Kairune J300B",
+      "family": "gt300",
+      "folder": "SuperGT",
+      "category": "supergt",
+      "subclass": "GT300",
+      "uiClass": "gt300",
+      "file": "SuperGT/S16_Kairune_J300B.glb",
+      "url": "models/cars/SuperGT/S16_Kairune_J300B.glb",
+      "sha256": "e8c3881eadea47d38a74b688186a28dcb07f5e39d5c5657d31fbfedb437c0c4e",
+      "bytes": 546240,
+      "nodes": 46,
+      "triangles": 6016,
+      "lengthM": 4.54,
+      "widthM": 2.139,
+      "heightM": 1.232,
+      "wheelbaseM": 2.58,
+      "wheelCentersM": {
+        "FL": [
+          -0.79,
+          0.335,
+          -1.29
+        ],
+        "FR": [
+          0.79,
+          0.335,
+          -1.29
+        ],
+        "RL": [
+          -0.79,
+          0.335,
+          1.29
+        ],
+        "RR": [
+          0.79,
+          0.335,
+          1.29
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "S17",
+      "name": "Torvayn J300S",
+      "family": "gt300",
+      "folder": "SuperGT",
+      "category": "supergt",
+      "subclass": "GT300",
+      "uiClass": "gt300",
+      "file": "SuperGT/S17_Torvayn_J300S.glb",
+      "url": "models/cars/SuperGT/S17_Torvayn_J300S.glb",
+      "sha256": "652f2e0ee1dce58aa121bf365df828de73c9afee9c82fc033523f7fe50cc3d07",
+      "bytes": 549104,
+      "nodes": 46,
+      "triangles": 6072,
+      "lengthM": 4.56,
+      "widthM": 2.139,
+      "heightM": 1.242,
+      "wheelbaseM": 2.48,
+      "wheelCentersM": {
+        "FL": [
+          -0.79,
+          0.335,
+          -1.24
+        ],
+        "FR": [
+          0.79,
+          0.335,
+          -1.24
+        ],
+        "RL": [
+          -0.79,
+          0.335,
+          1.24
+        ],
+        "RR": [
+          0.79,
+          0.335,
+          1.24
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "S18",
+      "name": "Torvayn J300MC",
+      "family": "gt300",
+      "folder": "SuperGT",
+      "category": "supergt",
+      "subclass": "GT300",
+      "uiClass": "gt300",
+      "file": "SuperGT/S18_Torvayn_J300MC.glb",
+      "url": "models/cars/SuperGT/S18_Torvayn_J300MC.glb",
+      "sha256": "454b89c52747359aa9abf65bfc2a68050ddaad83959eb778d510641bf10cf7bf",
+      "bytes": 548684,
+      "nodes": 46,
+      "triangles": 6056,
+      "lengthM": 4.51,
+      "widthM": 2.139,
+      "heightM": 1.252,
+      "wheelbaseM": 2.56,
+      "wheelCentersM": {
+        "FL": [
+          -0.79,
+          0.335,
+          -1.28
+        ],
+        "FR": [
+          0.79,
+          0.335,
+          -1.28
+        ],
+        "RL": [
+          -0.79,
+          0.335,
+          1.28
+        ],
+        "RR": [
+          0.79,
+          0.335,
+          1.28
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    },
+    {
+      "id": "S19",
+      "name": "Torvayn J30086",
+      "family": "gt300",
+      "folder": "SuperGT",
+      "category": "supergt",
+      "subclass": "GT300",
+      "uiClass": "gt300",
+      "file": "SuperGT/S19_Torvayn_J30086.glb",
+      "url": "models/cars/SuperGT/S19_Torvayn_J30086.glb",
+      "sha256": "9857c179ddb86051f365b1a2df2f926b1b018d5a69f614a553a869edbd0756b2",
+      "bytes": 553472,
+      "nodes": 46,
+      "triangles": 6112,
+      "lengthM": 4.53,
+      "widthM": 2.139,
+      "heightM": 1.252,
+      "wheelbaseM": 2.56,
+      "wheelCentersM": {
+        "FL": [
+          -0.79,
+          0.335,
+          -1.28
+        ],
+        "FR": [
+          0.79,
+          0.335,
+          -1.28
+        ],
+        "RL": [
+          -0.79,
+          0.335,
+          1.28
+        ],
+        "RR": [
+          0.79,
+          0.335,
+          1.28
+        ]
+      },
+      "upAxis": "Y",
+      "forward": "-Z",
+      "scale": "meters",
+      "estimatedDimensions": true,
+      "status": "prototype game asset; no physics or homologation claim"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 เริ่มพัฒนาสไลซ์แนวตั้งขั้นต่ำแบบต้นฉบับแล้ว ตามคำอนุญาตเมื่อ 2026-12-27 งานนี้ยังเป็นการพัฒนาในสาขาเตรียมการ ไม่ใช่การเผยแพร่
 
-Phase 5 มีระบบแข่ง Endurance ในเบราว์เซอร์แล้ว ตั้งค่า AI หลายคลาส 0–15 คัน เซสชัน Practice / Qualifying / Race พิทและตัวจำกัดความเร็ว ธง ขอบสนาม รีเพลย์ ส่งออก CSV และเสียงสังเคราะห์ ค่าเรขาคณิตพิท จังหวะ AI โทษ และโทนเสียงยังเป็นค่าประมาณ ไม่ใช่สนามหรือรถที่สำรวจจริง Buriram ใช้เรขาคณิตประมาณต้นฉบับที่สเกลตามความยาวรอบ 4554 m ที่เผยแพร่
+ชุดนี้ใช้รถ GLB ต้นฉบับ 77 คัน ฟิสิกส์ 6DOF ที่ 120 Hz สนาม Nürburgring GP / Nordschleife จากแพ็กที่แนบ เกียร์อัตโนมัติ/ธรรมดา ระดับความยากผู้เล่น 5 ระดับ ปุ่มช่วยขับแยก เส้นแข่งเปิด-ปิดได้ และ AI 5 ระดับ ค่าฟิสิกส์ เรขาคณิตพิท และจังหวะ AI ยังเป็นค่าประมาณ ไม่ใช่ค่าสำรวจ
 
 ผลตรวจ dependency ในขอบเขตที่สแกนผ่านแล้ว การเผยแพร่ยังถูกบล็อก ดู [สถานะความปลอดภัย](docs/agents/security-status.md)
 
@@ -30,21 +30,21 @@ npm run preview
 
 `npm test` remains the Phase 0 Python checks. Vitest lives in `npm run test:web` / `npm run test:vitest`. Full local gates: `npm run test:all` and `npm run test:security`.
 
-Desktop: WASD or arrows, Space handbrake, Q/Z or `[`/`]` shift, R reset, C camera, M MFD, E cycle ERS, H toggle headlights, L pit limiter, Esc/P pause. Gamepad and mobile touch controls are supported.
+Desktop: WASD or arrows, Space handbrake, Q/Z or `[`/`]` shift, R reset, C camera, M MFD, E cycle ERS, H toggle headlights, L pit limiter, T racing line, 1–6 assist toggles, Esc/P pause. Gamepad and mobile touch controls are supported.
 
 ## Architecture
 
 - `src/core` — SI helpers and 120 Hz fixed timestep with bounded substeps
 - `src/input` — keyboard and touch
-- `src/data/tracks` — 7 WEC catalog circuits plus estimated Buriram
-- `src/track` — metric centreline loader, surfaces, barriers, checkpoints
-- `src/physics` — planar vehicle solver, selectable SI presets, estimated tyres / energy / aero / weather / RealRoad
+- `src/data/tracks` — WEC catalog circuits, estimated Buriram, Nürburgring GP, Nordschleife
+- `src/data/cars` — 77 GLB roster across Formula, WEC, SuperGT, Rally, and Stock
+- `src/track` — metric centreline loader, surfaces, barriers, checkpoints, racing line
+- `src/physics` — 6DOF rigid-body solver, class presets, auto/manual gearbox, assists
 - `src/race` — laps, sessions, flags, pit service, track limits, penalties, standings
-- `src/ai` — estimated multi-class kinematic-hybrid opponents
+- `src/ai` — estimated multi-class opponents with 60–120% skill
 - `src/replay` — 24 Hz ring-buffer replay and CSV telemetry
 - `src/audio` — procedural Web Audio engine
-- `src/ui/vehicles` — 12-car 1:1 PBR roster
-- `src/render` — Three.js WebGL2 view with player and AI cars
+- `src/render` — Three.js WebGL2 view, lazy GLB cars/tracks, racing-line ribbon
 - `src/ui` — HUD, MFD, pit overlay, replay, results, and settings
 
 Physics owns simulation time. Rendering interpolates observed state. Switching track or car disposes the previous Three.js meshes and resets the session.

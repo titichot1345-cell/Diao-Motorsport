@@ -138,6 +138,13 @@ export class Game {
       onMfd: () => this.input.requestMfd(),
       onPit: () => this.openPitOverlay(),
       onPitLimiter: () => this.input.requestPitLimiter(),
+      onToggleAbs: () => this.toggleAssist("abs"),
+      onToggleTc: () => this.toggleAssist("tc"),
+      onToggleEsp: () => this.toggleAssist("esp"),
+      onToggleSteerAssist: () => this.toggleAssist("steer"),
+      onToggleBrakeAssist: () => this.toggleAssist("brake"),
+      onToggleGearbox: () => this.toggleAssist("gearbox"),
+      onToggleRacingLine: () => this.toggleRacingLine(),
     });
     this.hud.setVisible(false);
     this.shell = new UiShell(uiHost, this.selection, {
@@ -250,6 +257,7 @@ export class Game {
     this.params = getVehiclePreset(this.selection.carId);
     this.pitLane = synthesizePitLane(this.track);
     this.renderer.setTrack(this.track);
+    this.renderer.setRacingLineVisible(this.selection.racingLine);
     this.renderer.setCar(this.params.visualId);
     this.reset();
   }
@@ -376,6 +384,25 @@ export class Game {
 
   private assists(): AssistConfig {
     return this.selection.assists ?? DEFAULT_ASSISTS;
+  }
+
+  private toggleAssist(kind: "abs" | "tc" | "esp" | "steer" | "brake" | "gearbox"): void {
+    const assists = { ...this.selection.assists };
+    if (kind === "abs") assists.abs = assists.abs === "off" ? "low" : "off";
+    if (kind === "tc") assists.tc = assists.tc > 0 ? 0 : 2;
+    if (kind === "esp") {
+      assists.esp = !assists.esp;
+      assists.stability01 = assists.esp ? 0.25 : 0;
+    }
+    if (kind === "steer") assists.steeringAssist = !assists.steeringAssist;
+    if (kind === "brake") assists.brakingAssist = !assists.brakingAssist;
+    if (kind === "gearbox") assists.gearbox = assists.gearbox === "auto" ? "manual" : "auto";
+    this.selection = { ...this.selection, assists };
+  }
+
+  private toggleRacingLine(): void {
+    this.selection = { ...this.selection, racingLine: !this.selection.racingLine };
+    this.renderer.setRacingLineVisible(this.selection.racingLine);
   }
 
   private refreshStandings(): void {
@@ -662,6 +689,13 @@ export class Game {
     if (actions.toggleHeadlights && racing) {
       this.headlightsManual = !this.headlightsOn();
     }
+    if (actions.toggleRacingLine && this.screen === "race") this.toggleRacingLine();
+    if (actions.toggleAbs && racing) this.toggleAssist("abs");
+    if (actions.toggleTc && racing) this.toggleAssist("tc");
+    if (actions.toggleEsp && racing) this.toggleAssist("esp");
+    if (actions.toggleSteerAssist && racing) this.toggleAssist("steer");
+    if (actions.toggleBrakeAssist && racing) this.toggleAssist("brake");
+    if (actions.toggleGearbox && racing) this.toggleAssist("gearbox");
     if (drive.shiftUp) this.pendingShiftUp = true;
     if (drive.shiftDown) this.pendingShiftDown = true;
 

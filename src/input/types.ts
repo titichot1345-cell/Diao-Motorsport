@@ -17,6 +17,13 @@ export interface FrameActions {
   pause: boolean;
   mfdAdjust: -1 | 0 | 1;
   togglePitLimiter: boolean;
+  toggleRacingLine: boolean;
+  toggleAbs: boolean;
+  toggleTc: boolean;
+  toggleEsp: boolean;
+  toggleSteerAssist: boolean;
+  toggleBrakeAssist: boolean;
+  toggleGearbox: boolean;
 }
 
 export function emptyDriveInput(): DriveInput {
@@ -34,5 +41,12 @@ export function emptyFrameActions(): FrameActions {
     pause: false,
     mfdAdjust: 0,
     togglePitLimiter: false,
+    toggleRacingLine: false,
+    toggleAbs: false,
+    toggleTc: false,
+    toggleEsp: false,
+    toggleSteerAssist: false,
+    toggleBrakeAssist: false,
+    toggleGearbox: false,
   };
 }

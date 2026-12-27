@@ -10,6 +10,7 @@ import {
 } from "../physics/environment";
 import { TIRE_COMPOUNDS, type TireCompound } from "../physics/tires";
 import { ABS_MODES, GEARBOX_MODES, TC_LEVELS, type AbsMode, type GearboxMode, type TcLevel } from "../physics/assists";
+import { PLAYER_DIFFICULTY_LABELS, PLAYER_DIFFICULTY_LEVELS, assistsForDifficulty, type PlayerDifficultyLevel } from "../physics/playerDifficulty";
 import { formatLapTime } from "../race/session";
 import { classWinners, type StandingRow } from "../race/standings";
 import type { PitRequest } from "../race/pit";
@@ -24,12 +25,21 @@ import type { CameraMode } from "../render/cameras";
 import { CAMERA_MODES } from "../render/cameras";
 
 const CLASS_FILTERS: Array<{ id: "all" | UiClassGroup; label: string }> = [
-  { id: "all", label: "All 12" },
+  { id: "all", label: "All 77" },
+  { id: "formula", label: "Formula" },
   { id: "hypercar", label: "Hypercar" },
   { id: "lmp2", label: "LMP2" },
   { id: "lmgt3", label: "LMGT3" },
-  { id: "formula", label: "Formula" },
-  { id: "heritage", label: "Heritage" },
+  { id: "gt500", label: "GT500" },
+  { id: "gt300", label: "GT300" },
+  { id: "rally1", label: "Rally1" },
+  { id: "rally2", label: "Rally2" },
+  { id: "rally3", label: "Rally3" },
+  { id: "rally4", label: "Rally4" },
+  { id: "rally5", label: "Rally5" },
+  { id: "stockcup", label: "Stock Cup" },
+  { id: "stock2", label: "Stock 2" },
+  { id: "truck", label: "Truck" },
 ];
 
 export interface ResultsPayload {
@@ -174,7 +184,15 @@ export class UiShell {
       button("ตั้งค่าการแข่ง  RACE SETUP", "dm-btn", this.handlers.onOpenSetup),
       button("ตั้งค่า  SETTINGS", "dm-btn", this.handlers.onOpenSettings),
     );
-    panel.append(list, el("p", "footer-credit", "ข้อมูลสนาม © OpenStreetMap contributors · ODbL 1.0"));
+    panel.append(
+      list,
+      el("p", "footer-credit", "ข้อมูลสนาม © OpenStreetMap contributors · ODbL 1.0"),
+      el(
+        "p",
+        "footer-credit",
+        "Nürburgring pack: Bacinger MIT · OpenTrackData/OSM/Track Atlas ODbL 1.0 · TUMFTM LGPL-3.0",
+      ),
+    );
     return panel;
   }
 
@@ -261,6 +279,16 @@ export class UiShell {
       this.selectField("AI difficulty", AI_DIFFICULTIES.map((d) => [d, d]), this.selection.aiDifficulty, (value) => {
         this.selection.aiDifficulty = value as AiDifficulty;
       }),
+      this.selectField(
+        "Player difficulty",
+        PLAYER_DIFFICULTY_LEVELS.map((level) => [String(level), PLAYER_DIFFICULTY_LABELS[level]]),
+        String(this.selection.playerDifficulty),
+        (value) => {
+          const level = Number(value) as PlayerDifficultyLevel;
+          this.selection.playerDifficulty = level;
+          this.selection.assists = assistsForDifficulty(level);
+        },
+      ),
       this.selectField("Weather", WEATHER_PRESETS.map((w) => [w, w]), this.selection.weather, (value) => {
         this.selection.weather = value as WeatherPreset;
       }),
@@ -283,6 +311,36 @@ export class UiShell {
         this.selection.assists.gearbox = value as GearboxMode;
       }),
     );
+    const assistRow = el("div", "assist-row");
+    assistRow.dataset.role = "assist-toggles";
+    const assistBtn = (label: string, on: boolean, toggle: () => void) => {
+      const b = button(`${label}: ${on ? "ON" : "OFF"}`, `dm-btn ${on ? "primary" : ""}`, () => {
+        toggle();
+        this.handlers.onAssistsChange(this.selection);
+        this.render();
+      });
+      assistRow.appendChild(b);
+    };
+    assistBtn("ABS", this.selection.assists.abs !== "off", () => {
+      this.selection.assists.abs = this.selection.assists.abs === "off" ? "low" : "off";
+    });
+    assistBtn("TC", this.selection.assists.tc > 0, () => {
+      this.selection.assists.tc = this.selection.assists.tc > 0 ? 0 : 2;
+    });
+    assistBtn("ESP", this.selection.assists.esp, () => {
+      this.selection.assists.esp = !this.selection.assists.esp;
+      this.selection.assists.stability01 = this.selection.assists.esp ? 0.25 : 0;
+    });
+    assistBtn("Steer assist", this.selection.assists.steeringAssist, () => {
+      this.selection.assists.steeringAssist = !this.selection.assists.steeringAssist;
+    });
+    assistBtn("Brake assist", this.selection.assists.brakingAssist, () => {
+      this.selection.assists.brakingAssist = !this.selection.assists.brakingAssist;
+    });
+    assistBtn("Racing line", this.selection.racingLine, () => {
+      this.selection.racingLine = !this.selection.racingLine;
+    });
+    panel.append(assistRow);
     panel.append(
       this.checkField("Dynamic weather", this.selection.dynamicWeather, (checked) => {
         this.selection.dynamicWeather = checked;

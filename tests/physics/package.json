@@ -1,0 +1,5 @@
+{
+  "type": "module",
+  "private": true,
+  "description": "Marks tests/physics as ES modules for Node without changing the root package.json"
+}

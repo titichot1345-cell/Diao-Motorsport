@@ -7,7 +7,7 @@ function ribbon(
   track: TrackLayout,
   innerLat: number,
   outerLat: number,
-  y: number,
+  yOffset: number,
   material: THREE.Material,
 ): THREE.Mesh {
   const samples = track.samples;
@@ -19,6 +19,7 @@ function ribbon(
 
   for (let i = 0; i <= n; i += 1) {
     const sample = samples[i % n];
+    const y = sample.elevationM + yOffset;
     const inner = toWorld(
       sample.position.x + sample.normal.x * innerLat,
       sample.position.y + sample.normal.y * innerLat,
@@ -45,6 +46,7 @@ function ribbon(
   geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
   geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setIndex(indices);
+  geometry.computeVertexNormals();
   const mesh = new THREE.Mesh(geometry, material);
   mesh.receiveShadow = true;
   return mesh;
@@ -62,10 +64,26 @@ function kerbMeshes(track: TrackLayout): THREE.Group {
     const side = sample.curvature >= 0 ? 1 : -1;
     const inner = track.roadHalfWidthM;
     const outer = track.roadHalfWidthM + track.kerbWidthM;
-    const a0 = toWorld(sample.position.x + sample.normal.x * side * inner, sample.position.y + sample.normal.y * side * inner, 0.03);
-    const a1 = toWorld(sample.position.x + sample.normal.x * side * outer, sample.position.y + sample.normal.y * side * outer, 0.03);
-    const b0 = toWorld(next.position.x + next.normal.x * side * inner, next.position.y + next.normal.y * side * inner, 0.03);
-    const b1 = toWorld(next.position.x + next.normal.x * side * outer, next.position.y + next.normal.y * side * outer, 0.03);
+    const a0 = toWorld(
+      sample.position.x + sample.normal.x * side * inner,
+      sample.position.y + sample.normal.y * side * inner,
+      sample.elevationM + 0.03,
+    );
+    const a1 = toWorld(
+      sample.position.x + sample.normal.x * side * outer,
+      sample.position.y + sample.normal.y * side * outer,
+      sample.elevationM + 0.03,
+    );
+    const b0 = toWorld(
+      next.position.x + next.normal.x * side * inner,
+      next.position.y + next.normal.y * side * inner,
+      next.elevationM + 0.03,
+    );
+    const b1 = toWorld(
+      next.position.x + next.normal.x * side * outer,
+      next.position.y + next.normal.y * side * outer,
+      next.elevationM + 0.03,
+    );
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute(
       "position",
@@ -88,9 +106,13 @@ function barrierWall(track: TrackLayout, side: 1 | -1): THREE.Mesh {
   const indices: number[] = [];
   for (let i = 0; i <= n; i += 1) {
     const sample = samples[i % n];
-    const base = toWorld(sample.position.x + sample.normal.x * lat, sample.position.y + sample.normal.y * lat, 0);
+    const base = toWorld(
+      sample.position.x + sample.normal.x * lat,
+      sample.position.y + sample.normal.y * lat,
+      sample.elevationM,
+    );
     const top = base.clone();
-    top.y = 1.35;
+    top.y = sample.elevationM + 1.35;
     positions.push(base.x, base.y, base.z, top.x, top.y, top.z);
   }
   for (let i = 0; i < n; i += 1) {
@@ -111,17 +133,18 @@ function barrierWall(track: TrackLayout, side: 1 | -1): THREE.Mesh {
 function startLine(track: TrackLayout): THREE.Mesh {
   const gate = track.checkpoints[0];
   const half = track.roadHalfWidthM;
-  const a = toWorld(gate.position.x + gate.normal.x * half, gate.position.y + gate.normal.y * half, 0.04);
-  const b = toWorld(gate.position.x - gate.normal.x * half, gate.position.y - gate.normal.y * half, 0.04);
+  const y = gate.elevationM + 0.04;
+  const a = toWorld(gate.position.x + gate.normal.x * half, gate.position.y + gate.normal.y * half, y);
+  const b = toWorld(gate.position.x - gate.normal.x * half, gate.position.y - gate.normal.y * half, y);
   const c = toWorld(
     gate.position.x + gate.tangent.x * 1.2 + gate.normal.x * half,
     gate.position.y + gate.tangent.y * 1.2 + gate.normal.y * half,
-    0.04,
+    y,
   );
   const d = toWorld(
     gate.position.x + gate.tangent.x * 1.2 - gate.normal.x * half,
     gate.position.y + gate.tangent.y * 1.2 - gate.normal.y * half,
-    0.04,
+    y,
   );
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute([a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, d.x, d.y, d.z], 3));
@@ -132,6 +155,7 @@ function startLine(track: TrackLayout): THREE.Mesh {
 
 export function buildTrackMeshes(track: TrackLayout): THREE.Group {
   const group = new THREE.Group();
+  group.name = `track_${track.id}`;
   const roadHalf = track.roadHalfWidthM;
   const runoff = track.barrierOffsetM;
   group.add(ribbon(track, runoff, -runoff, 0.005, clay(palette.grassDark, 0.95)));
@@ -147,13 +171,18 @@ export function buildTrackMeshes(track: TrackLayout): THREE.Group {
 function barrierPosts(track: TrackLayout): THREE.Group {
   const group = new THREE.Group();
   const material = clay(palette.barrierPost, 0.88);
-  for (let i = 0; i < track.samples.length; i += 6) {
+  const step = Math.max(6, Math.round(track.samples.length / 180));
+  for (let i = 0; i < track.samples.length; i += step) {
     const sample = track.samples[i];
     for (const side of [1, -1] as const) {
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 1.45, 7), material);
       const lat = track.barrierOffsetM * side;
       post.position.copy(
-        toWorld(sample.position.x + sample.normal.x * lat, sample.position.y + sample.normal.y * lat, 0.72),
+        toWorld(
+          sample.position.x + sample.normal.x * lat,
+          sample.position.y + sample.normal.y * lat,
+          sample.elevationM + 0.72,
+        ),
       );
       post.castShadow = true;
       group.add(post);

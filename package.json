@@ -2,7 +2,7 @@
   "name": "diao-motorsport",
   "version": "0.1.0",
   "private": true,
-  "description": "Phase 1 playable browser racing prototype for Diao-Motorsport",
+  "description": "Phase 2 playable browser racing prototype for Diao-Motorsport",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port ${PORT:-5173}",

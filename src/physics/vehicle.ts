@@ -77,10 +77,12 @@ export function integrateVehicle(
 
   const query = queryTrack(track, { x: next.xM, y: next.yM });
   next.surface = query.surface === "barrier" ? "grass" : query.surface;
-  const mu = surfaceGrip(next.surface);
+  const mu = surfaceGrip(next.surface) * (params.tireGrip / 1.38);
   const g = STANDARD_GRAVITY_M_S2;
   const mass = params.massKg;
-  const fz = mass * g;
+  const speedNow = Math.hypot(next.uMs, next.vMs);
+  const downforceN = 0.5 * AIR_DENSITY_KG_M3 * params.downforceClA * speedNow * speedNow;
+  const fz = mass * g + downforceN;
   const fzFront = fz * (params.rearAxleM / params.wheelbaseM);
   const fzRear = fz * (params.frontAxleM / params.wheelbaseM);
 

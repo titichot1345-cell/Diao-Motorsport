@@ -43,6 +43,11 @@ export function wrapAngle(rad: number): number {
   return wrapped;
 }
 
+/** ADR-0004 wrap into (-π, π]. */
+export function wrapPi(rad: number): number {
+  return wrapAngle(rad);
+}
+
 export function signNonZero(value: number): number {
   if (value > 0) return 1;
   if (value < 0) return -1;

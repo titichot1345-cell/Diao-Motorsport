@@ -76,4 +76,4 @@ Planar prototype used by the browser game. Parameters in `params.ts` are **estim
 
 ### Limits
 
-No suspension, tyre temperature, ABS, or downforce. Combined slip is a friction-circle clip, not a full Pacejka model.
+No suspension, tyre temperature, or ABS. Combined slip is a friction-circle clip, not a full Pacejka model. Phase 2 adds estimated downforce as extra vertical load and per-car tyre grip. Parameters remain estimated or estimated-fictional; they are not correlated homologation values.

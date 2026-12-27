@@ -2,6 +2,12 @@ import type { Vec2 } from "../core/math";
 
 export type SurfaceKind = "asphalt" | "kerb" | "grass" | "barrier";
 
+export type TrackProvenance =
+  | "synthetic-estimated"
+  | "fictional-design"
+  | "estimated-osm-dem"
+  | "estimated-original";
+
 export interface TrackSample {
   s: number;
   position: Vec2;
@@ -9,6 +15,7 @@ export interface TrackSample {
   normal: Vec2;
   curvature: number;
   kerb: boolean;
+  elevationM: number;
 }
 
 export interface TrackQuery {
@@ -20,6 +27,7 @@ export interface TrackQuery {
   nearest: Vec2;
   tangent: Vec2;
   normal: Vec2;
+  elevationM: number;
 }
 
 export interface Checkpoint {
@@ -29,18 +37,41 @@ export interface Checkpoint {
   position: Vec2;
   tangent: Vec2;
   normal: Vec2;
+  elevationM: number;
+}
+
+export interface TrackBounds {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+  minElevationM: number;
+  maxElevationM: number;
 }
 
 export interface TrackLayout {
+  id: string;
   name: string;
-  provenance: "synthetic-estimated";
+  country: string;
+  provenance: TrackProvenance;
   accurate: false;
+  accuracyNote: string;
+  source: string;
+  license: string;
+  attribution: string;
+  officialLengthM: number | null;
+  generatedLengthM: number;
   lengthM: number;
+  widthM: number;
+  widthNote: string;
   roadHalfWidthM: number;
   kerbWidthM: number;
   runoffWidthM: number;
   barrierOffsetM: number;
   samples: TrackSample[];
   checkpoints: Checkpoint[];
-  startPose: { position: Vec2; headingRad: number };
+  startPose: { position: Vec2; headingRad: number; elevationM: number };
+  bounds: TrackBounds;
+  elevationStatus: string;
+  geometryStatus: string;
 }

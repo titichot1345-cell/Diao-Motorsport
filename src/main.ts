@@ -10,9 +10,10 @@ function requireElement<T extends HTMLElement>(id: string): T {
 const canvas = requireElement<HTMLCanvasElement>("view");
 const hudRoot = requireElement<HTMLDivElement>("hud-root");
 const touchRoot = requireElement<HTMLDivElement>("touch-root");
+const garageRoot = requireElement<HTMLDivElement>("garage-root");
 
 try {
-  const game = new Game(canvas, hudRoot, touchRoot);
+  const game = new Game(canvas, hudRoot, touchRoot, garageRoot);
   game.start();
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error);

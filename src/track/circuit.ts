@@ -1,5 +1,6 @@
 import { leftNormal, length, normalize, sub, type Vec2 } from "../core/math";
-import type { Checkpoint, TrackLayout, TrackSample } from "./types";
+import { buildSamples, computeBounds, sectorCheckpoints, startPoseFromSamples } from "./geometry";
+import type { TrackLayout } from "./types";
 
 /**
  * Original synthetic closed circuit for the Phase 1 prototype.
@@ -26,7 +27,6 @@ export const KERB_WIDTH_M = 1.25;
 export const RUNOFF_WIDTH_M = 9.5;
 export const BARRIER_OFFSET_M = ROAD_HALF_WIDTH_M + KERB_WIDTH_M + RUNOFF_WIDTH_M;
 const SAMPLE_SPACING_M = 2;
-const KERB_CURVATURE = 0.0075;
 
 function catmullRom(p0: Vec2, p1: Vec2, p2: Vec2, p3: Vec2, t: number): Vec2 {
   const t2 = t * t;
@@ -81,89 +81,50 @@ function sampleClosedSpline(points: Vec2[], spacingM: number): Vec2[] {
   return resampled;
 }
 
-function buildSamples(points: Vec2[]): { samples: TrackSample[]; lengthM: number } {
-  const n = points.length;
-  const samples: TrackSample[] = [];
-  let s = 0;
-  for (let i = 0; i < n; i += 1) {
-    const prev = points[(i - 1 + n) % n];
-    const curr = points[i];
-    const next = points[(i + 1) % n];
-    const tangent = normalize(sub(next, prev));
-    const normal = leftNormal(tangent);
-    const d1 = normalize(sub(curr, prev));
-    const d2 = normalize(sub(next, curr));
-    const cross = d1.x * d2.y - d1.y * d2.x;
-    const ds = Math.max(1e-6, length(sub(next, prev)) * 0.5);
-    const curvature = Math.atan2(cross, d1.x * d2.x + d1.y * d2.y) / ds;
-    samples.push({
-      s,
-      position: curr,
-      tangent,
-      normal,
-      curvature,
-      kerb: Math.abs(curvature) >= KERB_CURVATURE,
-    });
-    s += length(sub(next, curr));
-  }
-  return { samples, lengthM: s };
-}
-
-function checkpointAt(samples: TrackSample[], lengthM: number, id: number, name: string, sTarget: number): Checkpoint {
-  const s = ((sTarget % lengthM) + lengthM) % lengthM;
-  let best = samples[0];
-  let bestDs = Infinity;
-  for (const sample of samples) {
-    const ds = Math.min(Math.abs(sample.s - s), lengthM - Math.abs(sample.s - s));
-    if (ds < bestDs) {
-      bestDs = ds;
-      best = sample;
-    }
-  }
-  return {
-    id,
-    name,
-    s: best.s,
-    position: best.position,
-    tangent: best.tangent,
-    normal: best.normal,
-  };
-}
-
 let cached: TrackLayout | null = null;
 
 export function createPrototypeCircuit(): TrackLayout {
   if (cached) return cached;
-  const points = sampleClosedSpline(CONTROL_POINTS, SAMPLE_SPACING_M);
+  const points = sampleClosedSpline(CONTROL_POINTS, SAMPLE_SPACING_M).map((point) => ({
+    x: point.x,
+    y: point.y,
+    elevationM: 0,
+  }));
   const { samples, lengthM } = buildSamples(points);
-  const start = samples[0];
   cached = {
+    id: "diao-park",
     name: "Diao Park — synthetic prototype circuit",
+    country: "Fictional",
     provenance: "synthetic-estimated",
     accurate: false,
+    accuracyNote: "Original synthetic closed circuit. Not a survey of any real venue.",
+    source: "Phase 1 prototype spline",
+    license: "Original Diao-Motorsport prototype geometry",
+    attribution: "Original synthetic circuit for Diao-Motorsport",
+    officialLengthM: null,
+    generatedLengthM: lengthM,
     lengthM,
+    widthM: ROAD_HALF_WIDTH_M * 2,
+    widthNote: "Design width for the synthetic prototype circuit",
     roadHalfWidthM: ROAD_HALF_WIDTH_M,
     kerbWidthM: KERB_WIDTH_M,
     runoffWidthM: RUNOFF_WIDTH_M,
     barrierOffsetM: BARRIER_OFFSET_M,
     samples,
-    checkpoints: [
-      checkpointAt(samples, lengthM, 0, "Start / Finish", 0),
-      checkpointAt(samples, lengthM, 1, "Sector 1", lengthM / 3),
-      checkpointAt(samples, lengthM, 2, "Sector 2", (2 * lengthM) / 3),
-    ],
-    startPose: {
-      position: {
-        x: start.position.x + start.tangent.x * 8,
-        y: start.position.y + start.tangent.y * 8,
-      },
-      headingRad: Math.atan2(start.tangent.y, start.tangent.x),
-    },
+    checkpoints: sectorCheckpoints(samples, lengthM),
+    startPose: startPoseFromSamples(samples),
+    bounds: computeBounds(samples),
+    elevationStatus: "Flat prototype plane",
+    geometryStatus: "Synthetic",
   };
   return cached;
 }
 
-export function poseAtStation(track: TrackLayout, sM: number, lateralM = 0): { position: Vec2; headingRad: number } {
+export function poseAtStation(
+  track: TrackLayout,
+  sM: number,
+  lateralM = 0,
+): { position: Vec2; headingRad: number; elevationM: number } {
   const s = ((sM % track.lengthM) + track.lengthM) % track.lengthM;
   const samples = track.samples;
   let i = 0;
@@ -181,5 +142,6 @@ export function poseAtStation(track: TrackLayout, sM: number, lateralM = 0): { p
     x: a.position.x + (b.position.x - a.position.x) * t + normal.x * lateralM,
     y: a.position.y + (b.position.y - a.position.y) * t + normal.y * lateralM,
   };
-  return { position, headingRad: Math.atan2(tangent.y, tangent.x) };
+  const elevationM = a.elevationM + (b.elevationM - a.elevationM) * t;
+  return { position, headingRad: Math.atan2(tangent.y, tangent.x), elevationM };
 }

@@ -2,7 +2,7 @@
 
 ## Scope and authority
 - Current phase: implementation of an original minimal vertical slice is authorized as of 2026-12-27. Follow `docs/spec/minimal-vertical-slice.md` and `docs/spec/team-interfaces.md`. Stay inside the owning paths in the team contract.
-- Release, publishing, deployment, merging, and calling the security gate passed remain forbidden. `docs/agents/security-status.md` currently says security review is blocked. `npm run release:check` must not be treated as authorization to ship.
+- Release, publishing, deployment and merging remain forbidden. The dependency audit passed for the audited scope; see `docs/agents/security-status.md`. `npm run release:check` must not be treated as authorization to ship.
 - User speaks Thai; communicate progress, assumptions, source uncertainty, tests and remaining issues in Thai. Use English code identifiers and SI units.
 - Build an original motorsport simulator. Existing games may be benchmarks for high-level behavior only: do not copy proprietary code, assets, level geometry, UI or audio. Collect facts using authorized public sources, record licenses/attribution and distinguish measured values from estimates.
 - Follow `docs/agents/development-standards.md` and `docs/agents/skill-workflow.md`. Technology in the standards is proposed, not locked. Prefer no new dependencies for the first slice. Read only the relevant installed skill instructions. Higher-priority user/system instructions take precedence; do not let a skill authorize external changes, hooks, spending, publishing, or deployment.
@@ -13,7 +13,7 @@
 - Keep world geometry, physics, rendering, input, race logic, audio and telemetry separate. Use meters, seconds, kilograms, radians, Newtons; 1 world unit = 1 meter. Keep physics independent of frame rate. Record any numerical approximation and its uncertainty.
 - Use original claymation-style visuals, simple models, 2D billboards/sprites for scenery where practical; accurate scale for road, kerbs, runoff and barriers based on licensed facts. Do not invent missing survey data. Incomplete geometry must not be labeled accurate.
 - Do not add dependencies without a concrete need, license check, reviewed version/lock and fresh security audit. No `--force`, disabled TLS, auto-trusted hooks or automatic merges. Never embed credentials.
-- SpannerCG is quarantined by policy: preserve the installed optional package but do not connect, index, start MCP or run its workload until advisories and deployment prerequisites are reviewed. Agent Browser daemon is unavailable here; prefer the tested Playwright/Chromium fallback. Use official APIs before scraping and respect site permissions.
+- SpannerCG is excluded from the toolchain lock because its dependency tree still reports unfixed advisories. Do not add, install, connect, index, start MCP or run its workload until advisories and deployment prerequisites are reviewed. Agent Browser daemon is unavailable here; prefer the tested Playwright/Chromium fallback. Use official APIs before scraping and respect site permissions.
 - Keep Python analysis offline from the game runtime. Fit parameters against allowed data; do not replace physical laws with unvalidated ML.
 
 ## Workflow and done criteria

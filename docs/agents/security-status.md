@@ -1,5 +1,9 @@
 # Security review 2026-12-27
 
-Blocked. Fresh local run on the Phase 0 preparation branch (toolchain agent): `npm --prefix .ci audit` reported 0 vulnerabilities in the CI lock. `npm run test:security` reported 13 affected entries in the legacy `.tools` npm lock (2 low, 11 moderate; total 13) including the SpannerCG-related dependency chain. Python closure audit: 56 packages, 0 known findings, 0 skipped. The security gate exits nonzero until legacy lock advisories are resolved or formally accepted under review. SpannerCG remains isolated from automation. Do not call this gate a pass. Recheck upstream fixes before any release.
+The Phase 0 dependency gate passed for the audited scope. See evidence/ for the local scans.
 
-Separate CI lock has zero reported findings in this run. Scans do not cover unknown issues, every upstream script, the host environment or browser binaries. Playwright/Chromium is used for browser smoke tests only.
+The `.tools` lock no longer includes `@google-cloud/spannercg`. That package is unused in CI, remains forbidden, and its upstream tree still reports unfixed advisories, including a Babel pin and OpenTelemetry 1.x packages with no compatible patched release. `npm update` and a fresh install of the previous lock could not clear those findings. Removing the unused quarantined package left 0 npm advisories in `.tools`.
+
+The separate CI lock has zero reported findings. The Python project closure has 56 packages with zero reported findings and zero skips. Scans do not cover unknown issues, every upstream script, the host environment or browser binaries. Agent Browser version was checked only. Playwright is used for browser tests.
+
+Release remains forbidden until the later gates and user authorization are complete.

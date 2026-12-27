@@ -1,0 +1,31 @@
+{
+  "name": "diao-motorsport",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Phase 1 playable browser racing prototype for Diao-Motorsport",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port ${PORT:-5173}",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port ${PORT:-4173}",
+    "test": ".venv/bin/python -m unittest discover -s tests -v && .venv/bin/python -m unittest discover -s tests/toolchain -v",
+    "test:web": "vitest run",
+    "test:vitest": "vitest run",
+    "test:skills": ".venv/bin/python scripts/check_skill_discovery.py",
+    "test:browser": "node scripts/browser-smoke.mjs",
+    "test:physics": "node scripts/run-node-slice-tests.mjs tests/physics",
+    "test:ui": "node scripts/run-node-slice-tests.mjs tests/ui",
+    "test:all": "npm test && npm run test:skills && npm run test:browser && npm run test:physics && npm run test:ui",
+    "test:security": ".venv/bin/python scripts/audit_dependencies.py",
+    "release:check": "npm run test:all && npm run test:security"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.188.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

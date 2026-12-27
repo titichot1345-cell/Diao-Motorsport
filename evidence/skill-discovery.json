@@ -1,0 +1,224 @@
+{
+  "probe": "isolated Codex app-server skills/list",
+  "skills": [
+    {
+      "name": "ask-matt",
+      "enabled": true,
+      "path": ".agents/skills/ask-matt/SKILL.md"
+    },
+    {
+      "name": "banner-design",
+      "enabled": true,
+      "path": ".agents/skills/banner-design/SKILL.md"
+    },
+    {
+      "name": "brand",
+      "enabled": true,
+      "path": ".agents/skills/brand/SKILL.md"
+    },
+    {
+      "name": "code-review",
+      "enabled": true,
+      "path": ".agents/skills/code-review/SKILL.md"
+    },
+    {
+      "name": "codebase-design",
+      "enabled": true,
+      "path": ".agents/skills/codebase-design/SKILL.md"
+    },
+    {
+      "name": "design",
+      "enabled": true,
+      "path": ".agents/skills/design/SKILL.md"
+    },
+    {
+      "name": "design-system",
+      "enabled": true,
+      "path": ".agents/skills/design-system/SKILL.md"
+    },
+    {
+      "name": "diagnosing-bugs",
+      "enabled": true,
+      "path": ".agents/skills/diagnosing-bugs/SKILL.md"
+    },
+    {
+      "name": "domain-modeling",
+      "enabled": true,
+      "path": ".agents/skills/domain-modeling/SKILL.md"
+    },
+    {
+      "name": "grill-me",
+      "enabled": true,
+      "path": ".agents/skills/grill-me/SKILL.md"
+    },
+    {
+      "name": "grill-with-docs",
+      "enabled": true,
+      "path": ".agents/skills/grill-with-docs/SKILL.md"
+    },
+    {
+      "name": "grilling",
+      "enabled": true,
+      "path": ".agents/skills/grilling/SKILL.md"
+    },
+    {
+      "name": "handoff",
+      "enabled": true,
+      "path": ".agents/skills/handoff/SKILL.md"
+    },
+    {
+      "name": "implement",
+      "enabled": true,
+      "path": ".agents/skills/implement/SKILL.md"
+    },
+    {
+      "name": "implement-spec",
+      "enabled": true,
+      "path": ".agents/skills/implement-spec/SKILL.md"
+    },
+    {
+      "name": "improve-codebase-architecture",
+      "enabled": true,
+      "path": ".agents/skills/improve-codebase-architecture/SKILL.md"
+    },
+    {
+      "name": "ponytail",
+      "enabled": true,
+      "path": ".agents/skills/ponytail/SKILL.md"
+    },
+    {
+      "name": "ponytail-audit",
+      "enabled": true,
+      "path": ".agents/skills/ponytail-audit/SKILL.md"
+    },
+    {
+      "name": "ponytail-debt",
+      "enabled": true,
+      "path": ".agents/skills/ponytail-debt/SKILL.md"
+    },
+    {
+      "name": "ponytail-gain",
+      "enabled": true,
+      "path": ".agents/skills/ponytail-gain/SKILL.md"
+    },
+    {
+      "name": "ponytail-help",
+      "enabled": true,
+      "path": ".agents/skills/ponytail-help/SKILL.md"
+    },
+    {
+      "name": "ponytail-review",
+      "enabled": true,
+      "path": ".agents/skills/ponytail-review/SKILL.md"
+    },
+    {
+      "name": "ponytail-task-to-pr",
+      "enabled": true,
+      "path": ".agents/skills/ponytail-task-to-pr/SKILL.md"
+    },
+    {
+      "name": "pr",
+      "enabled": true,
+      "path": ".agents/skills/pr/SKILL.md"
+    },
+    {
+      "name": "prototype",
+      "enabled": true,
+      "path": ".agents/skills/prototype/SKILL.md"
+    },
+    {
+      "name": "research",
+      "enabled": true,
+      "path": ".agents/skills/research/SKILL.md"
+    },
+    {
+      "name": "retro",
+      "enabled": true,
+      "path": ".agents/skills/retro/SKILL.md"
+    },
+    {
+      "name": "setup-matt-pocock-skills",
+      "enabled": true,
+      "path": ".agents/skills/setup-matt-pocock-skills/SKILL.md"
+    },
+    {
+      "name": "slides",
+      "enabled": true,
+      "path": ".agents/skills/slides/SKILL.md"
+    },
+    {
+      "name": "systematic-debugging",
+      "enabled": true,
+      "path": ".agents/skills/systematic-debugging/SKILL.md"
+    },
+    {
+      "name": "tdd",
+      "enabled": true,
+      "path": ".agents/skills/tdd/SKILL.md"
+    },
+    {
+      "name": "teach",
+      "enabled": true,
+      "path": ".agents/skills/teach/SKILL.md"
+    },
+    {
+      "name": "to-questionnaire",
+      "enabled": true,
+      "path": ".agents/skills/to-questionnaire/SKILL.md"
+    },
+    {
+      "name": "to-spec",
+      "enabled": true,
+      "path": ".agents/skills/to-spec/SKILL.md"
+    },
+    {
+      "name": "to-tickets",
+      "enabled": true,
+      "path": ".agents/skills/to-tickets/SKILL.md"
+    },
+    {
+      "name": "triage",
+      "enabled": true,
+      "path": ".agents/skills/triage/SKILL.md"
+    },
+    {
+      "name": "ui-styling",
+      "enabled": true,
+      "path": ".agents/skills/ui-styling/SKILL.md"
+    },
+    {
+      "name": "ui-ux-pro-max",
+      "enabled": true,
+      "path": ".agents/skills/ui-ux-pro-max/SKILL.md"
+    },
+    {
+      "name": "verification-before-completion",
+      "enabled": true,
+      "path": ".agents/skills/verification-before-completion/SKILL.md"
+    },
+    {
+      "name": "wait-what",
+      "enabled": true,
+      "path": ".agents/skills/wait-what/SKILL.md"
+    },
+    {
+      "name": "wayfinder",
+      "enabled": true,
+      "path": ".agents/skills/wayfinder/SKILL.md"
+    },
+    {
+      "name": "wizard",
+      "enabled": true,
+      "path": ".agents/skills/wizard/SKILL.md"
+    },
+    {
+      "name": "writing-for-agents",
+      "enabled": true,
+      "path": ".agents/skills/writing-for-agents/SKILL.md"
+    }
+  ],
+  "missing": [],
+  "extra": [],
+  "invalid": [],
+  "errors": []
+}

@@ -9,6 +9,8 @@ export interface FrameActions {
   reset: boolean;
   cycleCamera: boolean;
   toggleGarage: boolean;
+  cycleErs: boolean;
+  toggleHeadlights: boolean;
 }
 
 export function emptyDriveInput(): DriveInput {

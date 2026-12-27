@@ -77,3 +77,15 @@ Planar prototype used by the browser game. Parameters in `params.ts` are **estim
 ### Limits
 
 No suspension, tyre temperature, or ABS. Combined slip is a friction-circle clip, not a full Pacejka model. Phase 2 adds estimated downforce as extra vertical load and per-car tyre grip. Parameters remain estimated or estimated-fictional; they are not correlated homologation values.
+
+## Phase 3 realism layer
+
+Original estimated models, inspired only by public endurance-racing behaviour:
+
+- `tires.ts` — four independent corners, compounds `soft|medium|hard|wet`, temperature °C, wear 0–100%, grip multiplier
+- `energy.ts` — fuel kg/L, live mass, Virtual Energy stint budget, hybrid ERS maps `off|build|balanced|attack`, brake regen, limp on empty fuel or VE
+- `aero.ts` — `0.5 * rho * CdA * v^2` drag and `0.5 * rho * ClA * v^2` downforce split by estimated aero balance
+- `environment.ts` — weather `dry|damp|rain|storm`, optional dynamic rain, time-of-day clock
+- `realroad.ts` — rubber 0–1 and water depth mm along the lap, surface grip multiplier
+
+These numbers are labelled estimated. They are not correlated to a real tyre, hybrid system, or weather model.

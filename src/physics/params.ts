@@ -1,4 +1,5 @@
 import type { CarId } from "../ui/vehicles/types";
+import type { EnergySpec } from "./energy";
 
 export type SelectableCarId =
   | "dm_f4_open"
@@ -46,6 +47,30 @@ export interface VehicleParams {
   corneringStiffnessRear: number;
   tireGrip: number;
   fuelCapacityL: number;
+  /** Estimated front aero share in (0, 1). */
+  aeroBalanceFront01: number;
+  fuelBurnKgPerJ: number;
+  hybridEnabled: boolean;
+  ersCapacityJ: number;
+  ersMaxDeployW: number;
+  ersMaxRegenW: number;
+  ersMinDeploySpeedMs: number;
+  virtualEnergyEnabled: boolean;
+  virtualEnergyStintJ: number;
+}
+
+export function energySpecFromParams(params: VehicleParams): EnergySpec {
+  return {
+    fuelCapacityL: params.fuelCapacityL,
+    fuelBurnKgPerJ: params.fuelBurnKgPerJ,
+    hybridEnabled: params.hybridEnabled,
+    ersCapacityJ: params.ersCapacityJ,
+    ersMaxDeployW: params.ersMaxDeployW,
+    ersMaxRegenW: params.ersMaxRegenW,
+    ersMinDeploySpeedMs: params.ersMinDeploySpeedMs,
+    virtualEnergyEnabled: params.virtualEnergyEnabled,
+    virtualEnergyStintJ: params.virtualEnergyStintJ,
+  };
 }
 
 function axleFromWeight(wheelbaseM: number, frontWeight: number): { frontAxleM: number; rearAxleM: number } {
@@ -104,6 +129,15 @@ export const VEHICLE_PRESETS: Record<SelectableCarId, VehicleParams> = {
     corneringStiffnessRear: 90000,
     tireGrip: 1.48,
     fuelCapacityL: 45,
+    aeroBalanceFront01: 0.44,
+    fuelBurnKgPerJ: 7.4e-8,
+    hybridEnabled: false,
+    ersCapacityJ: 0,
+    ersMaxDeployW: 0,
+    ersMaxRegenW: 0,
+    ersMinDeploySpeedMs: 0,
+    virtualEnergyEnabled: false,
+    virtualEnergyStintJ: 0,
   },
   dm_gt_coupe: {
     id: "dm_gt_coupe",
@@ -141,6 +175,15 @@ export const VEHICLE_PRESETS: Record<SelectableCarId, VehicleParams> = {
     corneringStiffnessRear: 82000,
     tireGrip: 1.28,
     fuelCapacityL: 92,
+    aeroBalanceFront01: 0.46,
+    fuelBurnKgPerJ: 7.1e-8,
+    hybridEnabled: false,
+    ersCapacityJ: 0,
+    ersMaxDeployW: 0,
+    ersMaxRegenW: 0,
+    ersMinDeploySpeedMs: 0,
+    virtualEnergyEnabled: true,
+    virtualEnergyStintJ: 380_000_000,
   },
   dm_proto: {
     id: "dm_proto",
@@ -178,6 +221,15 @@ export const VEHICLE_PRESETS: Record<SelectableCarId, VehicleParams> = {
     corneringStiffnessRear: 86000,
     tireGrip: 1.44,
     fuelCapacityL: 68,
+    aeroBalanceFront01: 0.43,
+    fuelBurnKgPerJ: 6.8e-8,
+    hybridEnabled: true,
+    ersCapacityJ: 3_200_000,
+    ersMaxDeployW: 90_000,
+    ersMaxRegenW: 110_000,
+    ersMinDeploySpeedMs: 18,
+    virtualEnergyEnabled: true,
+    virtualEnergyStintJ: 620_000_000,
   },
   dm_touring: {
     id: "dm_touring",
@@ -215,6 +267,15 @@ export const VEHICLE_PRESETS: Record<SelectableCarId, VehicleParams> = {
     corneringStiffnessRear: 70000,
     tireGrip: 1.14,
     fuelCapacityL: 80,
+    aeroBalanceFront01: 0.5,
+    fuelBurnKgPerJ: 7.6e-8,
+    hybridEnabled: false,
+    ersCapacityJ: 0,
+    ersMaxDeployW: 0,
+    ersMaxRegenW: 0,
+    ersMinDeploySpeedMs: 0,
+    virtualEnergyEnabled: false,
+    virtualEnergyStintJ: 0,
   },
   hx01: {
     id: "hx01",
@@ -252,6 +313,15 @@ export const VEHICLE_PRESETS: Record<SelectableCarId, VehicleParams> = {
     corneringStiffnessRear: 88000,
     tireGrip: 1.52,
     fuelCapacityL: 72,
+    aeroBalanceFront01: 0.42,
+    fuelBurnKgPerJ: 6.4e-8,
+    hybridEnabled: true,
+    ersCapacityJ: 4_000_000,
+    ersMaxDeployW: 200_000,
+    ersMaxRegenW: 220_000,
+    ersMinDeploySpeedMs: 52.778,
+    virtualEnergyEnabled: true,
+    virtualEnergyStintJ: 900_000_000,
   },
   p204: {
     id: "p204",
@@ -289,6 +359,15 @@ export const VEHICLE_PRESETS: Record<SelectableCarId, VehicleParams> = {
     corneringStiffnessRear: 80000,
     tireGrip: 1.43,
     fuelCapacityL: 65,
+    aeroBalanceFront01: 0.43,
+    fuelBurnKgPerJ: 6.7e-8,
+    hybridEnabled: false,
+    ersCapacityJ: 0,
+    ersMaxDeployW: 0,
+    ersMaxRegenW: 0,
+    ersMinDeploySpeedMs: 0,
+    virtualEnergyEnabled: false,
+    virtualEnergyStintJ: 0,
   },
   gt07: {
     id: "gt07",
@@ -326,6 +405,15 @@ export const VEHICLE_PRESETS: Record<SelectableCarId, VehicleParams> = {
     corneringStiffnessRear: 84000,
     tireGrip: 1.25,
     fuelCapacityL: 100,
+    aeroBalanceFront01: 0.47,
+    fuelBurnKgPerJ: 7.0e-8,
+    hybridEnabled: false,
+    ersCapacityJ: 0,
+    ersMaxDeployW: 0,
+    ersMaxRegenW: 0,
+    ersMinDeploySpeedMs: 0,
+    virtualEnergyEnabled: true,
+    virtualEnergyStintJ: 420_000_000,
   },
 };
 

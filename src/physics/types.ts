@@ -1,4 +1,6 @@
 import type { SurfaceKind } from "../track/types";
+import type { ErsMode, EnergyState } from "./energy";
+import type { TireCompound, TireSetState } from "./tires";
 
 export interface VehicleState {
   timeS: number;
@@ -17,6 +19,22 @@ export interface VehicleState {
   surface: SurfaceKind;
   lastAxMs2: number;
   lastAyMs2: number;
+  massKg: number;
+  fuelKg: number;
+  fuelL: number;
+  virtualEnergyJ: number | null;
+  virtualEnergyPct: number | null;
+  ersSoc01: number;
+  ersMode: ErsMode;
+  ersDeployW: number;
+  ersRegenW: number;
+  limp: boolean;
+  icePowerScale: number;
+  tires: TireSetState;
+  compound: TireCompound;
+  lastDownforceN: number;
+  lastDragN: number;
+  lastGripN: number;
 }
 
 export interface VehicleReadout {
@@ -30,4 +48,17 @@ export interface VehicleReadout {
   rpm: number;
   surface: SurfaceKind;
   steerRad: number;
+  massKg: number;
+  fuelKg: number;
+  fuelL: number;
+  fuelPct: number;
+  virtualEnergyPct: number | null;
+  ersSocPct: number;
+  ersMode: ErsMode;
+  limp: boolean;
+  tires: TireSetState;
+  compound: TireCompound;
+  downforceN: number;
 }
+
+export type { EnergyState };

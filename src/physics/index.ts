@@ -2,3 +2,8 @@ export * from "./params";
 export * from "./types";
 export * from "./vehicle";
 export * from "./performance";
+export * from "./tires";
+export * from "./energy";
+export * from "./aero";
+export * from "./environment";
+export * from "./realroad";

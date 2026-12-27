@@ -106,12 +106,27 @@ h1 {
 }
 
 .hud-cluster,
-.hud-race {
+.hud-race,
+.hud-realism {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 10px;
-  width: min(720px, 100%);
+  width: min(920px, 100%);
+}
+
+.hud-realism .metric,
+.hud-realism .tires,
+.hud-realism .energy {
+  min-width: 140px;
+  font-size: 13px;
+}
+
+.hud-realism .tires {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 10px;
+  min-width: 180px;
 }
 
 .metric,
@@ -279,6 +294,7 @@ h1 {
 
   .hud-cluster,
   .hud-race,
+  .hud-realism,
   .hud-foot,
   .hud-top {
     width: 100%;
@@ -390,6 +406,47 @@ h1 {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
   gap: 12px;
+}
+
+.garage-setup {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.garage-setup h3,
+.garage-setup .garage-meta,
+.garage-check {
+  grid-column: 1 / -1;
+}
+
+.garage-setup label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.garage-setup select {
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--paper);
+  font: inherit;
+  padding: 6px 8px;
+}
+
+.garage-setup input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+}
+
+.garage-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .garage-list {

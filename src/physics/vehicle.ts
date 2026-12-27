@@ -1,5 +1,4 @@
 import {
-  AIR_DENSITY_KG_M3,
   STANDARD_GRAVITY_M_S2,
   clamp,
   msToKmh,
@@ -10,12 +9,88 @@ import {
 import type { DriveInput } from "../input/types";
 import { queryTrack, surfaceGrip } from "../track/query";
 import type { TrackLayout } from "../track/types";
-import { VEHICLE_PARAMS, type VehicleParams } from "./params";
+import { aeroForces } from "./aero";
+import {
+  createEnergyState,
+  fuelKgFromLitres,
+  liveVehicleMassKg,
+  stepEnergy,
+  virtualEnergyRatio01,
+  type EnergyState,
+  type ErsMode,
+} from "./energy";
+import { createEnvironmentState, type EnvironmentState } from "./environment";
+import { VEHICLE_PARAMS, energySpecFromParams, type VehicleParams } from "./params";
+import { sampleRealRoad, type RealRoadState } from "./realroad";
+import {
+  averageTireGrip,
+  axleTireGrip,
+  cloneTireSet,
+  createTireSet,
+  stepTireSet,
+  type TireCompound,
+  type WheelId,
+} from "./tires";
 import type { VehicleReadout, VehicleState } from "./types";
 
-export function createVehicleState(track: TrackLayout, params: VehicleParams = VEHICLE_PARAMS): VehicleState {
+export interface VehicleInitOptions {
+  compound?: TireCompound;
+  ersMode?: ErsMode;
+  waterDepthMm?: number;
+}
+
+export interface SimContext {
+  env?: EnvironmentState;
+  realroad?: RealRoadState;
+}
+
+const DEFAULT_ENV = createEnvironmentState({ weather: "dry", timeOfDayH: 13, timeScale: 0 });
+
+function chassisDryMassKg(params: VehicleParams): number {
+  return Math.max(80, params.massKg - fuelKgFromLitres(params.fuelCapacityL));
+}
+
+function energyFromVehicle(state: VehicleState, params: VehicleParams): EnergyState {
+  return {
+    fuelKg: state.fuelKg,
+    fuelL: state.fuelL,
+    virtualEnergyJ: state.virtualEnergyJ,
+    virtualEnergyCapacityJ: params.virtualEnergyEnabled ? params.virtualEnergyStintJ : null,
+    ersSoc01: state.ersSoc01,
+    ersMode: state.ersMode,
+    ersDeployW: state.ersDeployW,
+    ersRegenW: state.ersRegenW,
+    limp: state.limp,
+    icePowerScale: state.icePowerScale,
+  };
+}
+
+function applyEnergy(state: VehicleState, energy: EnergyState, dryMassKg: number): void {
+  state.fuelKg = energy.fuelKg;
+  state.fuelL = energy.fuelL;
+  state.virtualEnergyJ = energy.virtualEnergyJ;
+  const ratio = virtualEnergyRatio01(energy);
+  state.virtualEnergyPct = ratio == null ? null : ratio * 100;
+  state.ersSoc01 = energy.ersSoc01;
+  state.ersMode = energy.ersMode;
+  state.ersDeployW = energy.ersDeployW;
+  state.ersRegenW = energy.ersRegenW;
+  state.limp = energy.limp;
+  state.icePowerScale = energy.icePowerScale;
+  state.massKg = liveVehicleMassKg(dryMassKg, energy.fuelKg);
+}
+
+export function createVehicleState(
+  track: TrackLayout,
+  params: VehicleParams = VEHICLE_PARAMS,
+  options: VehicleInitOptions = {},
+): VehicleState {
   const gear = 1;
   const wheelOmega = params.idleRpm / radSToRpm(1) / (params.gearRatios[0] * params.finalDrive);
+  const compound = options.compound ?? "medium";
+  const energy = createEnergyState(energySpecFromParams(params), options.ersMode ?? "balanced");
+  const tires = createTireSet(compound, options.waterDepthMm ?? 0);
+  const dryMassKg = chassisDryMassKg(params);
   return {
     timeS: 0,
     xM: track.startPose.position.x,
@@ -31,6 +106,22 @@ export function createVehicleState(track: TrackLayout, params: VehicleParams = V
     surface: "asphalt",
     lastAxMs2: 0,
     lastAyMs2: 0,
+    massKg: liveVehicleMassKg(dryMassKg, energy.fuelKg),
+    fuelKg: energy.fuelKg,
+    fuelL: energy.fuelL,
+    virtualEnergyJ: energy.virtualEnergyJ,
+    virtualEnergyPct: energy.virtualEnergyJ == null ? null : 100,
+    ersSoc01: energy.ersSoc01,
+    ersMode: energy.ersMode,
+    ersDeployW: 0,
+    ersRegenW: 0,
+    limp: false,
+    icePowerScale: 1,
+    tires,
+    compound,
+    lastDownforceN: 0,
+    lastDragN: 0,
+    lastGripN: 0,
   };
 }
 
@@ -59,17 +150,30 @@ function updateRpm(state: VehicleState, params: VehicleParams, throttle = 0): vo
   state.wheelOmegaRadS = state.uMs / params.wheelRadiusM;
 }
 
+function cloneVehicle(state: VehicleState): VehicleState {
+  return {
+    ...state,
+    tires: cloneTireSet(state.tires),
+  };
+}
+
 export function integrateVehicle(
   state: VehicleState,
   input: DriveInput,
   dtS: number,
   track: TrackLayout,
   params: VehicleParams = VEHICLE_PARAMS,
+  context: SimContext = {},
 ): VehicleState {
-  const next: VehicleState = { ...state };
-  const throttle = clamp(input.throttle, 0, 1);
+  const next = cloneVehicle(state);
+  const env = context.env ?? DEFAULT_ENV;
+  const throttleCmd = clamp(input.throttle, 0, 1);
   const brake = clamp(input.brake, 0, 1);
   const steerCmd = clamp(input.steer, -1, 1);
+  const spec = energySpecFromParams(params);
+  const dryMassKg = chassisDryMassKg(params);
+
+  const energyBefore = energyFromVehicle(next, params);
 
   const steerTarget = steerCmd * params.maxSteerRad;
   const maxDelta = params.steerRateRadS * dtS;
@@ -77,25 +181,47 @@ export function integrateVehicle(
 
   const query = queryTrack(track, { x: next.xM, y: next.yM });
   next.surface = query.surface === "barrier" ? "grass" : query.surface;
-  const mu = surfaceGrip(next.surface) * (params.tireGrip / 1.38);
+  const road = context.realroad ? sampleRealRoad(context.realroad, query.s) : null;
+  const waterDepthMm = road?.waterDepthMm ?? env.waterHintMm;
+  const realroadGrip = road?.gripMul ?? 1;
+  const tireGrip = averageTireGrip(next.tires);
+  const mu =
+    surfaceGrip(next.surface) * (params.tireGrip / 1.38) * tireGrip * realroadGrip;
   const g = STANDARD_GRAVITY_M_S2;
-  const mass = params.massKg;
+  const mass = next.massKg;
   const speedNow = Math.hypot(next.uMs, next.vMs);
-  const downforceN = 0.5 * AIR_DENSITY_KG_M3 * params.downforceClA * speedNow * speedNow;
-  const fz = mass * g + downforceN;
-  const fzFront = fz * (params.rearAxleM / params.wheelbaseM);
-  const fzRear = fz * (params.frontAxleM / params.wheelbaseM);
+  const aero = aeroForces(speedNow, params);
+  const fz = mass * g + aero.downforceN;
+  const fzFront = fz * (params.rearAxleM / params.wheelbaseM) * 0.5 + aero.downforceFrontN * 0.5;
+  const fzRear = fz * (params.frontAxleM / params.wheelbaseM) * 0.5 + aero.downforceRearN * 0.5;
+  const axleFront = (fzFront + fzFront) * axleTireGrip(next.tires, "front");
+  const axleRear = (fzRear + fzRear) * axleTireGrip(next.tires, "rear");
 
   autoShift(next, params);
-  updateRpm(next, params, throttle);
+  updateRpm(next, params, throttleCmd);
 
+  const torque = engineTorque(next.rpm, params);
+  const energy = stepEnergy(energyBefore, spec, {
+    throttle: throttleCmd,
+    brake,
+    rpm: next.rpm,
+    engineTorqueNm: torque,
+    speedMs: speedNow,
+    massKg: mass,
+    dtS,
+  });
+  applyEnergy(next, energy, dryMassKg);
+
+  const throttle = throttleCmd * next.icePowerScale;
   const ratio = params.gearRatios[next.gear - 1] * params.finalDrive;
-  const driveForce =
-    throttle * ((engineTorque(next.rpm, params) * ratio * params.drivetrainEfficiency) / params.wheelRadiusM);
+  const iceForce =
+    throttle * ((torque * ratio * params.drivetrainEfficiency) / params.wheelRadiusM);
+  const ersForce = next.ersDeployW / Math.max(4, Math.abs(next.uMs) || 4);
+  const driveForce = iceForce + ersForce;
   const speed = Math.hypot(next.uMs, next.vMs);
   const brakeForce = brake * params.brakeForceN + (input.handbrake ? params.handbrakeForceN : 0);
   const rolling = params.rollingResistance * fz * (speed > 0.15 ? 1 : 0);
-  const drag = 0.5 * AIR_DENSITY_KG_M3 * params.dragCdA * next.uMs * Math.abs(next.uMs);
+  const drag = aero.dragN * Math.sign(next.uMs || 1);
 
   let fx = driveForce - drag - signNonZero(next.uMs) * rolling;
   if (Math.abs(next.uMs) > 0.05 || brake + (input.handbrake ? 1 : 0) > 0) {
@@ -108,8 +234,8 @@ export function integrateVehicle(
   let fyFront = -params.corneringStiffnessFront * slipFront;
   let fyRear = -params.corneringStiffnessRear * slipRear;
 
-  const maxFront = mu * fzFront;
-  const maxRear = mu * fzRear;
+  const maxFront = mu * (axleFront / Math.max(0.2, axleTireGrip(next.tires, "front")));
+  const maxRear = mu * (axleRear / Math.max(0.2, axleTireGrip(next.tires, "rear")));
   fyFront = clamp(fyFront, -maxFront, maxFront);
   fyRear = clamp(fyRear, -maxRear, maxRear);
 
@@ -123,15 +249,15 @@ export function integrateVehicle(
     fyRear *= scale;
   }
 
-  const ax = fx / mass + next.vMs * next.yawRateRadS;
-  const ay = (fyFront + fyRear) / mass - next.uMs * next.yawRateRadS;
+  const ax = fx / next.massKg + next.vMs * next.yawRateRadS;
+  const ay = (fyFront + fyRear) / next.massKg - next.uMs * next.yawRateRadS;
   const yawAcc = (params.frontAxleM * fyFront * Math.cos(next.steerRad) - params.rearAxleM * fyRear) / params.yawInertiaKgM2;
 
   next.uMs += ax * dtS;
   next.vMs += ay * dtS;
   next.yawRateRadS += yawAcc * dtS;
 
-  if (Math.abs(next.uMs) < 0.12 && throttle < 0.02 && brake > 0.1) {
+  if (Math.abs(next.uMs) < 0.12 && throttleCmd < 0.02 && brake > 0.1) {
     next.uMs = 0;
     next.vMs *= 0.4;
     next.yawRateRadS *= 0.4;
@@ -149,9 +275,31 @@ export function integrateVehicle(
   next.timeS += dtS;
   next.lastAxMs2 = ax;
   next.lastAyMs2 = ay;
+  next.lastDownforceN = aero.downforceN;
+  next.lastDragN = aero.dragN;
+  next.lastGripN = maxFx;
+
+  const slipEnergy = Math.abs(fx) * Math.abs(next.uMs) * 0.018 + Math.abs(fyTotal) * Math.abs(speed) * 0.012 + Math.abs(slipFront) * 1800 + Math.abs(slipRear) * 1800;
+  const cornerEnergy = (id: WheelId): number => {
+    const front = id === "fl" || id === "fr";
+    const left = id === "fl" || id === "rl";
+    const latBias = left ? 1 + clamp(ay / 18, -0.25, 0.25) : 1 - clamp(ay / 18, -0.25, 0.25);
+    const longBias = front ? 1 + clamp(-ax / 22, -0.2, 0.2) : 1 + clamp(ax / 22, -0.2, 0.2);
+    return slipEnergy * latBias * longBias * (front ? 0.52 : 0.48);
+  };
+  next.tires = stepTireSet(
+    next.tires,
+    {
+      fl: { slipEnergyJ: cornerEnergy("fl"), speedMs: speed },
+      fr: { slipEnergyJ: cornerEnergy("fr"), speedMs: speed },
+      rl: { slipEnergyJ: cornerEnergy("rl"), speedMs: speed },
+      rr: { slipEnergyJ: cornerEnergy("rr"), speedMs: speed },
+    },
+    { ambientTempC: env.ambientTempC, waterDepthMm, dtS },
+  );
 
   resolveBarrier(next, track, params);
-  updateRpm(next, params, throttle);
+  updateRpm(next, params, throttleCmd);
   return next;
 }
 
@@ -190,8 +338,9 @@ function resolveBarrier(state: VehicleState, track: TrackLayout, params: Vehicle
   state.surface = "barrier";
 }
 
-export function getVehicleReadout(state: VehicleState): VehicleReadout {
+export function getVehicleReadout(state: VehicleState, params: VehicleParams = VEHICLE_PARAMS): VehicleReadout {
   const speedMs = Math.hypot(state.uMs, state.vMs);
+  const fuelCapKg = params.fuelCapacityL * 0.745;
   return {
     timeS: state.timeS,
     speedMs,
@@ -203,6 +352,17 @@ export function getVehicleReadout(state: VehicleState): VehicleReadout {
     rpm: state.rpm,
     surface: state.surface,
     steerRad: state.steerRad,
+    massKg: state.massKg,
+    fuelKg: state.fuelKg,
+    fuelL: state.fuelL,
+    fuelPct: fuelCapKg > 0 ? clamp((state.fuelKg / fuelCapKg) * 100, 0, 100) : 0,
+    virtualEnergyPct: state.virtualEnergyPct,
+    ersSocPct: state.ersSoc01 * 100,
+    ersMode: state.ersMode,
+    limp: state.limp,
+    tires: cloneTireSet(state.tires),
+    compound: state.compound,
+    downforceN: state.lastDownforceN,
   };
 }
 
@@ -210,8 +370,18 @@ export function interpolateVehicle(prev: VehicleState, curr: VehicleState, alpha
   let dHeading = curr.headingRad - prev.headingRad;
   while (dHeading > Math.PI) dHeading -= Math.PI * 2;
   while (dHeading < -Math.PI) dHeading += Math.PI * 2;
+  const tires = cloneTireSet(curr.tires);
+  for (const id of ["fl", "fr", "rl", "rr"] as const) {
+    tires[id] = {
+      ...curr.tires[id],
+      tempC: prev.tires[id].tempC + (curr.tires[id].tempC - prev.tires[id].tempC) * alpha,
+      wearPct: prev.tires[id].wearPct + (curr.tires[id].wearPct - prev.tires[id].wearPct) * alpha,
+      gripMul: prev.tires[id].gripMul + (curr.tires[id].gripMul - prev.tires[id].gripMul) * alpha,
+    };
+  }
   return {
     ...curr,
+    tires,
     xM: prev.xM + (curr.xM - prev.xM) * alpha,
     yM: prev.yM + (curr.yM - prev.yM) * alpha,
     headingRad: wrapAngle(prev.headingRad + dHeading * alpha),
@@ -221,5 +391,15 @@ export function interpolateVehicle(prev: VehicleState, curr: VehicleState, alpha
     steerRad: prev.steerRad + (curr.steerRad - prev.steerRad) * alpha,
     rpm: prev.rpm + (curr.rpm - prev.rpm) * alpha,
     wheelOmegaRadS: prev.wheelOmegaRadS + (curr.wheelOmegaRadS - prev.wheelOmegaRadS) * alpha,
+    fuelKg: prev.fuelKg + (curr.fuelKg - prev.fuelKg) * alpha,
+    fuelL: prev.fuelL + (curr.fuelL - prev.fuelL) * alpha,
+    massKg: prev.massKg + (curr.massKg - prev.massKg) * alpha,
+    ersSoc01: prev.ersSoc01 + (curr.ersSoc01 - prev.ersSoc01) * alpha,
   };
 }
+
+export function setVehicleErsMode(state: VehicleState, mode: ErsMode, hybridEnabled: boolean): VehicleState {
+  return { ...cloneVehicle(state), ersMode: hybridEnabled ? mode : "off" };
+}
+
+export { fuelKgFromLitres };

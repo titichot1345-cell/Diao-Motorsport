@@ -10,6 +10,8 @@ export class TouchControls {
   private resetQueued = false;
   private cameraQueued = false;
   private garageQueued = false;
+  private ersQueued = false;
+  private headlightsQueued = false;
   private steerPointer: number | null = null;
 
   constructor(host: HTMLElement) {
@@ -24,6 +26,8 @@ export class TouchControls {
         <button type="button" data-act="garage">GARAGE</button>
         <button type="button" data-act="camera">CAM</button>
         <button type="button" data-act="reset">RESET</button>
+        <button type="button" data-act="ers">ERS</button>
+        <button type="button" data-act="lights">LIGHTS</button>
         <button type="button" data-act="handbrake">HB</button>
       </div>
       <div class="touch-pedals">
@@ -103,13 +107,27 @@ export class TouchControls {
     this.root.querySelector("[data-act=garage]")?.addEventListener("click", () => {
       this.garageQueued = true;
     });
+    this.root.querySelector("[data-act=ers]")?.addEventListener("click", () => {
+      this.ersQueued = true;
+    });
+    this.root.querySelector("[data-act=lights]")?.addEventListener("click", () => {
+      this.headlightsQueued = true;
+    });
   }
 
   sample(): { drive: DriveInput; actions: FrameActions } {
-    const actions = { reset: this.resetQueued, cycleCamera: this.cameraQueued, toggleGarage: this.garageQueued };
+    const actions = {
+      reset: this.resetQueued,
+      cycleCamera: this.cameraQueued,
+      toggleGarage: this.garageQueued,
+      cycleErs: this.ersQueued,
+      toggleHeadlights: this.headlightsQueued,
+    };
     this.resetQueued = false;
     this.cameraQueued = false;
     this.garageQueued = false;
+    this.ersQueued = false;
+    this.headlightsQueued = false;
     return {
       drive: {
         throttle: this.throttle,

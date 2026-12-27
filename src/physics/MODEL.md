@@ -1,21 +1,25 @@
-# Minimal physics slice — model notes
+# Physics model notes
 
-This module is an original first-slice solver. It is **not** correlated to a real car, and it does not use proprietary game physics, code, or parameter files.
+This folder holds two related original solvers. Neither is correlated to a real car, and neither uses proprietary game physics, code, or parameter files.
 
-## Candidate tick
+## Phase 0 minimal slice (`index.js`)
+
+Point-mass first slice used by `tests/physics/*.test.js`.
+
+### Candidate tick
 
 - Fixed physics rate: **120 Hz** (`PHYSICS_HZ`)
 - Fixed step: `FIXED_DT_S = 1/120` s
 - `step(state, input, dt)` accumulates caller time and integrates only in 120 Hz ticks
 - At most `MAX_SUBSTEPS = 16` ticks run in one call; extra whole ticks are dropped and recorded on `dropped_time_s`
 
-## Units
+### Units
 
 meters, seconds, kilograms, radians, newtons. Speed readout is m/s.
 
 World heading `0` rad points along `+x`. Positive heading is counter-clockwise.
 
-## Equations
+### Equations
 
 Point mass on a flat, level plane. Heading is constant in this slice.
 
@@ -31,7 +35,7 @@ Integrator: semi-implicit Euler at 120 Hz.
 
 Standard gravity is the conventional `9.80665 m/s²`.
 
-## Assumptions
+### Assumptions
 
 - Point mass; no yaw inertia, load transfer, suspension, or combined slip
 - Flat ground: grade = 0, banking = 0
@@ -41,13 +45,35 @@ Standard gravity is the conventional `9.80665 m/s²`.
 - Brakes and resistive forces may bring speed to 0; they do not reverse the mass
 - Drive is forward-only in this slice
 
-## Parameter status
+### Parameter status
 
 Every default vehicle/environment number in `DEFAULT_PARAMS` is **estimated**. See `PARAM_PROVENANCE`. Local air density, local `g`, and any real-car values are **unknown**.
 
-## API
+### API
 
 - `createState(options?)`
 - `step(state, input, dt)` — returns a new state; does not mutate the previous one
 - `getSpeed(state)` — m/s
 - `getReadout(state)` — time, pose, speed
+
+## Phase 1 playable solver (`vehicle.ts`)
+
+Planar prototype used by the browser game. Parameters in `params.ts` are **estimated**.
+
+### Clock and units
+
+- Fixed tick: 120 Hz
+- SI units: m, s, kg, rad, N
+- Heading `0` rad points along `+x`. Positive heading is counter-clockwise.
+
+### Forces
+
+- Automatic 6-speed gearbox with an estimated torque curve
+- Longitudinal drive and brake, quadratic drag, rolling resistance
+- Bicycle-model slip angles and linear cornering stiffness, clipped to a surface-dependent friction circle
+- Surface grip: asphalt, kerb, grass
+- Barrier response projects the car back inside the track envelope and damps outward velocity
+
+### Limits
+
+No suspension, tyre temperature, ABS, or downforce. Combined slip is a friction-circle clip, not a full Pacejka model.

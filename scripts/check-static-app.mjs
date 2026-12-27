@@ -28,4 +28,14 @@ if (fs.existsSync(path.join(ROOT, 'public'))) {
   process.exit(1);
 }
 
+const loader = fs.readFileSync(path.join(ROOT, 'src/ui/physics-loader.js'), 'utf8');
+if (loader.includes("'/src/physics/index.js'") || loader.includes('"/src/physics/index.js"')) {
+  console.error('physics-loader.js must resolve the physics module relative to import.meta.url, not from the domain root.');
+  process.exit(1);
+}
+if (!loader.includes("new URL('../physics/index.js', import.meta.url)")) {
+  console.error('physics-loader.js must load ../physics/index.js relative to import.meta.url.');
+  process.exit(1);
+}
+
 console.log('PASS: static HUD and physics files are present');

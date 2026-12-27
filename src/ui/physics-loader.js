@@ -1,4 +1,4 @@
-const PHYSICS_MODULE_URL = '/src/physics/index.js';
+const PHYSICS_MODULE_URL = new URL('../physics/index.js', import.meta.url);
 
 // PR #3 (b8a3fe9) public surface only: createState, step, getSpeed, getReadout.
 // Do not call createSimulation, stepSimulation, or readState.

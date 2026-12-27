@@ -1,0 +1,21 @@
+import "./ui/styles.css";
+import { Game } from "./game";
+
+function requireElement<T extends HTMLElement>(id: string): T {
+  const el = document.getElementById(id);
+  if (!el) throw new Error(`Missing #${id}`);
+  return el as T;
+}
+
+const canvas = requireElement<HTMLCanvasElement>("view");
+const hudRoot = requireElement<HTMLDivElement>("hud-root");
+const touchRoot = requireElement<HTMLDivElement>("touch-root");
+
+try {
+  const game = new Game(canvas, hudRoot, touchRoot);
+  game.start();
+} catch (error) {
+  const message = error instanceof Error ? error.message : String(error);
+  hudRoot.innerHTML = `<div class="hud"><p>Unable to start the prototype: ${message}</p></div>`;
+  console.error(error);
+}

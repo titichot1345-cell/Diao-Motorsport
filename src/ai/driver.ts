@@ -1,0 +1,189 @@
+/**
+ * Kinematic-hybrid AI driver: racing-line follow, curvature braking,
+ * lateral avoidance, blue-flag yield, and simple pit scheduling.
+ * Speeds, lookahead, and pit thresholds are **estimated**.
+ */
+
+import { clamp, wrapAngle } from "../core/units";
+import type { UiClassGroup, VehicleParams } from "../physics/params";
+import type { VehicleState } from "../physics/types";
+import { queryTrack } from "../track/query";
+import type { TrackLayout } from "../track/types";
+import { pitLanePose, type PitLaneSpec } from "../track/pitLane";
+import {
+  CLASS_LAT_ACCEL_M_S2,
+  CLASS_RANK,
+  CLASS_TOP_SPEED_M_S,
+  DIFFICULTY_PROFILES,
+  type AiDifficulty,
+} from "./difficulty";
+
+export interface AiNeighbor {
+  id: string;
+  xM: number;
+  yM: number;
+  sM: number;
+  lateralM: number;
+  speedMS: number;
+  classId: UiClassGroup;
+}
+
+export interface AiDriverState {
+  id: string;
+  name: string;
+  carId: VehicleParams["id"];
+  classId: UiClassGroup;
+  difficulty: AiDifficulty;
+  vehicle: VehicleState;
+  targetLateralM: number;
+  pitRequested: boolean;
+  inPit: boolean;
+  finished: boolean;
+}
+
+export interface AiStepContext {
+  track: TrackLayout;
+  pit: PitLaneSpec;
+  neighbors: AiNeighbor[];
+  hold: boolean;
+  rollingSpeedMS: number;
+  dtS: number;
+  raceLaps: number;
+  finishedLaps: number;
+}
+
+function wrapDeltaS(from: number, to: number, lengthM: number): number {
+  return ((to - from) % lengthM + lengthM) % lengthM;
+}
+
+function sampleAtS(track: TrackLayout, sM: number) {
+  const s = ((sM % track.lengthM) + track.lengthM) % track.lengthM;
+  let best = track.samples[0];
+  let bestDs = Infinity;
+  for (const sample of track.samples) {
+    const ds = Math.min(Math.abs(sample.s - s), track.lengthM - Math.abs(sample.s - s));
+    if (ds < bestDs) {
+      bestDs = ds;
+      best = sample;
+    }
+  }
+  return best;
+}
+
+function cornerSpeedMS(track: TrackLayout, sM: number, classId: UiClassGroup, lookM: number): number {
+  let minSpeed = CLASS_TOP_SPEED_M_S[classId];
+  const steps = 8;
+  for (let i = 1; i <= steps; i += 1) {
+    const sample = sampleAtS(track, sM + (lookM * i) / steps);
+    const kappa = Math.max(1e-4, Math.abs(sample.curvature));
+    const v = Math.sqrt(CLASS_LAT_ACCEL_M_S2[classId] / kappa);
+    minSpeed = Math.min(minSpeed, v);
+  }
+  return minSpeed;
+}
+
+export function shouldAiPit(vehicle: VehicleState, params: VehicleParams, finishedLaps: number): boolean {
+  if (finishedLaps < 1) return false;
+  const wear = Math.max(vehicle.tires.fl.wearPct, vehicle.tires.fr.wearPct, vehicle.tires.rl.wearPct, vehicle.tires.rr.wearPct);
+  const fuelLow = vehicle.fuelL < params.fuelCapacityL * 0.18;
+  const veLow = vehicle.virtualEnergyPct != null && vehicle.virtualEnergyPct < 16;
+  return fuelLow || veLow || wear > 62;
+}
+
+export function stepAiDriver(driver: AiDriverState, params: VehicleParams, ctx: AiStepContext): AiDriverState {
+  const next: AiDriverState = {
+    ...driver,
+    vehicle: { ...driver.vehicle, tires: { ...driver.vehicle.tires } },
+  };
+  if (next.finished) {
+    next.vehicle.uMs *= 0.96;
+    return next;
+  }
+
+  if (ctx.hold && ctx.rollingSpeedMS <= 0.05) {
+    next.vehicle.uMs = 0;
+    next.vehicle.vMs = 0;
+    next.vehicle.timeS += ctx.dtS;
+    return next;
+  }
+
+  const query = queryTrack(ctx.track, { x: next.vehicle.xM, y: next.vehicle.yM });
+  const profile = DIFFICULTY_PROFILES[next.difficulty];
+  const classRank = CLASS_RANK[next.classId];
+
+  if (!next.pitRequested && shouldAiPit(next.vehicle, params, ctx.finishedLaps)) {
+    next.pitRequested = true;
+  }
+
+  let targetSpeed =
+    Math.min(CLASS_TOP_SPEED_M_S[next.classId], cornerSpeedMS(ctx.track, query.s, next.classId, profile.brakeLookaheadM)) *
+    profile.paceScale;
+  let targetLat = Math.sign(sampleAtS(ctx.track, query.s + 18).curvature || 1) * -1.15;
+
+  if (next.pitRequested || next.inPit) {
+    targetSpeed = Math.min(targetSpeed, 16.2);
+    targetLat = (ctx.pit.side === "left" ? 1 : -1) * ctx.pit.laneOffsetM;
+    next.inPit = true;
+  }
+
+  for (const other of ctx.neighbors) {
+    if (other.id === next.id) continue;
+    const ahead = wrapDeltaS(query.s, other.sM, ctx.track.lengthM);
+    const behind = wrapDeltaS(other.sM, query.s, ctx.track.lengthM);
+    if (ahead > 3 && ahead < 22) {
+      targetSpeed = Math.min(targetSpeed, Math.max(8, other.speedMS - 1.2));
+      if (Math.abs(other.lateralM - query.lateralM) < 2.1) {
+        targetLat = query.lateralM + (query.lateralM >= 0 ? -2.6 : 2.6);
+      }
+    }
+    if (CLASS_RANK[other.classId] > classRank && behind > 3 && behind < 38) {
+      targetLat = query.lateralM >= 0 ? ctx.track.roadHalfWidthM - 1.1 : -(ctx.track.roadHalfWidthM - 1.1);
+      targetSpeed *= 0.92;
+    }
+  }
+
+  if (ctx.hold) {
+    targetSpeed = ctx.rollingSpeedMS;
+  }
+
+  const speed = Math.hypot(next.vehicle.uMs, next.vehicle.vMs);
+  const accel = targetSpeed > speed ? 7.4 * profile.paceScale : -11.5;
+  const nextSpeed = Math.max(0, speed + accel * ctx.dtS);
+  next.targetLateralM += clamp(targetLat - next.targetLateralM, -3.4 * ctx.dtS, 3.4 * ctx.dtS);
+
+  if (next.inPit) {
+    const pose = pitLanePose(ctx.track, ctx.pit, query.s + nextSpeed * ctx.dtS);
+    next.vehicle.xM = pose.xM;
+    next.vehicle.yM = pose.yM;
+    next.vehicle.headingRad = pose.headingRad;
+    if (query.s > ctx.pit.exitSM - 8 && query.s < ctx.pit.exitSM + 6 && next.pitRequested) {
+      next.vehicle.fuelL = params.fuelCapacityL;
+      next.vehicle.fuelKg = params.fuelCapacityL * 0.745;
+      next.pitRequested = false;
+      next.inPit = false;
+    }
+  } else {
+    const look = sampleAtS(ctx.track, query.s + Math.max(6, nextSpeed * 0.35));
+    const xM = look.position.x + look.normal.x * next.targetLateralM;
+    const yM = look.position.y + look.normal.y * next.targetLateralM;
+    const desiredHeading = Math.atan2(yM - next.vehicle.yM, xM - next.vehicle.xM);
+    next.vehicle.headingRad = wrapAngle(
+      next.vehicle.headingRad + clamp(wrapAngle(desiredHeading - next.vehicle.headingRad), -1.8 * ctx.dtS, 1.8 * ctx.dtS),
+    );
+    next.vehicle.xM += Math.cos(next.vehicle.headingRad) * nextSpeed * ctx.dtS;
+    next.vehicle.yM += Math.sin(next.vehicle.headingRad) * nextSpeed * ctx.dtS;
+  }
+
+  next.vehicle.uMs = nextSpeed;
+  next.vehicle.vMs = 0;
+  next.vehicle.steerRad = clamp(next.targetLateralM * 0.04, -params.maxSteerRad, params.maxSteerRad);
+  next.vehicle.wheelOmegaRadS = nextSpeed / Math.max(0.2, params.wheelRadiusM);
+  next.vehicle.rpm = clamp(params.idleRpm + nextSpeed * 78, params.idleRpm, params.redlineRpm);
+  next.vehicle.timeS += ctx.dtS;
+  next.vehicle.fuelL = Math.max(0, next.vehicle.fuelL - ctx.dtS * 0.012);
+  next.vehicle.fuelKg = next.vehicle.fuelL * 0.745;
+  const after = queryTrack(ctx.track, { x: next.vehicle.xM, y: next.vehicle.yM });
+  next.vehicle.surface = after.surface === "barrier" ? "grass" : after.surface;
+  if (ctx.finishedLaps >= ctx.raceLaps && ctx.raceLaps > 0) next.finished = true;
+  return next;
+}

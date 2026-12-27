@@ -19,11 +19,21 @@ export interface SceneDrawOptions {
   wet: boolean;
 }
 
+export interface OpponentDraw {
+  id: string;
+  visualId: FullPhaseCarId;
+  state: VehicleState;
+  braking: boolean;
+  headlightsOn: boolean;
+  rainLightOn: boolean;
+}
+
 export class RaceRenderer {
   readonly renderer: THREE.WebGLRenderer;
   readonly cameras: CameraRig;
   private readonly scene = new THREE.Scene();
   private car: CarView;
+  private opponents: CarView[] = [];
   private track: TrackLayout;
   private trackRoot: THREE.Group | null = null;
   private sceneryRoot: THREE.Group | null = null;
@@ -112,6 +122,22 @@ export class RaceRenderer {
     this.cameras.bindCar(this.car.rig.root, this.car.rig);
   }
 
+  setOpponents(visualIds: FullPhaseCarId[]): void {
+    for (const view of this.opponents) {
+      this.scene.remove(view.rig.root);
+      disposeCarView(view);
+    }
+    this.opponents = visualIds.map((id) => {
+      const view = createCarView(id, 1);
+      this.scene.add(view.rig.root);
+      return view;
+    });
+  }
+
+  get opponentCount(): number {
+    return this.opponents.length;
+  }
+
   resize = (): void => {
     const width = this.canvas.clientWidth || window.innerWidth;
     const height = this.canvas.clientHeight || window.innerHeight;
@@ -119,7 +145,14 @@ export class RaceRenderer {
     this.cameras.resize(width / Math.max(1, height));
   };
 
-  draw(state: VehicleState, dtS: number, braking = false, options?: SceneDrawOptions): void {
+  draw(
+    state: VehicleState,
+    dtS: number,
+    braking = false,
+    options?: SceneDrawOptions,
+    opponents: OpponentDraw[] = [],
+    cameraState: VehicleState = state,
+  ): void {
     const elevationM = elevationAt(this.track, { x: state.xM, y: state.yM });
     const lights = options ?? {
       headlightsOn: false,
@@ -133,8 +166,24 @@ export class RaceRenderer {
       rainLightOn: lights.rainLightOn,
       wet: lights.wet,
     });
+    for (let i = 0; i < this.opponents.length; i += 1) {
+      const view = this.opponents[i];
+      const opponent = opponents[i];
+      if (!opponent) {
+        view.rig.root.visible = false;
+        continue;
+      }
+      view.rig.root.visible = true;
+      const oppElev = elevationAt(this.track, { x: opponent.state.xM, y: opponent.state.yM });
+      syncCarView(view, opponent.state, dtS, oppElev, opponent.braking, {
+        headlightsOn: opponent.headlightsOn,
+        rainLightOn: opponent.rainLightOn,
+        wet: lights.wet,
+      });
+    }
     setCockpitBodyVisible(this.car, this.cameras.mode !== "cockpit");
-    this.cameras.update(state, dtS, elevationM);
+    const camElev = elevationAt(this.track, { x: cameraState.xM, y: cameraState.yM });
+    this.cameras.update(cameraState, dtS, camElev);
     this.applyLighting(state, elevationM, lights);
     this.rain.update(dtS, state.xM, elevationM, -state.yM, lights.rainIntensity01);
     this.renderer.render(this.scene, this.cameras.camera);

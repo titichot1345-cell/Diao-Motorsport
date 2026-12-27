@@ -10,12 +10,18 @@ import {
 } from "../physics/environment";
 import { TIRE_COMPOUNDS, type TireCompound } from "../physics/tires";
 import { ABS_MODES, GEARBOX_MODES, TC_LEVELS, type AbsMode, type GearboxMode, type TcLevel } from "../physics/assists";
-import { formatLapTime, type RaceState } from "../race/session";
+import { formatLapTime } from "../race/session";
+import { classWinners, type StandingRow } from "../race/standings";
+import type { PitRequest } from "../race/pit";
+import { AI_DIFFICULTIES, type AiDifficulty } from "../ai/difficulty";
+import type { SessionMode, StartType } from "../race/sessionControl";
 import { CarPreview } from "./carPreview";
 import { drawTrackMinimap } from "./minimap";
 import { button, el } from "./dom";
 import { DEFAULT_SETTINGS, type ScreenId, type SessionSelection, type SettingsState } from "./session";
 import type { UiClassGroup } from "../physics/params";
+import type { CameraMode } from "../render/cameras";
+import { CAMERA_MODES } from "../render/cameras";
 
 const CLASS_FILTERS: Array<{ id: "all" | UiClassGroup; label: string }> = [
   { id: "all", label: "All 12" },
@@ -25,6 +31,23 @@ const CLASS_FILTERS: Array<{ id: "all" | UiClassGroup; label: string }> = [
   { id: "formula", label: "Formula" },
   { id: "heritage", label: "Heritage" },
 ];
+
+export interface ResultsPayload {
+  trackName: string;
+  carName: string;
+  rows: StandingRow[];
+  playerBestLapS: number | null;
+}
+
+export interface ReplayUiState {
+  playing: boolean;
+  timeS: number;
+  durationS: number;
+  speed: 0.5 | 1 | 2;
+  camera: CameraMode;
+  focusCarId: string;
+  cars: Array<{ id: string; name: string }>;
+}
 
 export interface ShellHandlers {
   onQuickRace: () => void;
@@ -40,6 +63,16 @@ export interface ShellHandlers {
   onSelectionChange: (selection: SessionSelection) => void;
   onSettingsChange: (settings: SettingsState) => void;
   onAssistsChange: (selection: SessionSelection) => void;
+  onConfirmPit: (request: PitRequest) => void;
+  onOpenReplay: () => void;
+  onExportCsv: () => void;
+  onEndSession: () => void;
+  onReplayPlayPause: () => void;
+  onReplayScrub: (timeS: number) => void;
+  onReplaySpeed: (speed: 0.5 | 1 | 2) => void;
+  onReplayCamera: (mode: CameraMode) => void;
+  onReplayFocus: (carId: string) => void;
+  onExitReplay: () => void;
 }
 
 export class UiShell {
@@ -47,6 +80,9 @@ export class UiShell {
   screen: ScreenId = "menu";
   selection: SessionSelection;
   settings: SettingsState = { ...DEFAULT_SETTINGS };
+  pitRequest: PitRequest | null = null;
+  results: ResultsPayload | null = null;
+  replay: ReplayUiState | null = null;
   private classFilter: "all" | UiClassGroup = "all";
   private preview: CarPreview | null = null;
   private readonly handlers: ShellHandlers;
@@ -67,26 +103,49 @@ export class UiShell {
     this.render();
   }
 
-  showResults(race: RaceState, trackName: string, carName: string): void {
+  showResults(payload: ResultsPayload): void {
+    this.results = payload;
     this.screen = "results";
     this.root.dataset.screen = "results";
+    this.render();
+  }
+
+  showPause(): void {
+    this.screen = "settings";
+    this.root.hidden = false;
+    this.root.dataset.screen = "pause";
+    this.root.dataset.fromRace = "1";
     this.root.replaceChildren();
-    const panel = el("section", "screen results-screen");
-    panel.dataset.screen = "results";
-    panel.append(el("h1", "", "ผลการแข่งขัน · RESULTS"), el("p", "note", `${trackName} · ${carName}`));
-    const stats = el("div", "results-stats");
-    stats.append(
-      el("p", "", `Laps ${race.finishedLaps}`),
-      el("p", "", `Best ${formatLapTime(race.bestLapTimeS)}`),
-      el("p", "", `Last ${formatLapTime(race.lastLapTimeS)}`),
-    );
+    const panel = el("section", "screen pause-screen");
+    panel.dataset.screen = "pause";
     panel.append(
-      stats,
-      button("Race again", "dm-btn primary", this.handlers.onRaceAgain),
-      button("Garage", "dm-btn", this.handlers.onBackGarage),
-      button("Main menu", "dm-btn ghost", this.handlers.onQuitMenu),
+      el("h1", "", "หยุดชั่วคราว · PAUSED"),
+      button("เล่นต่อ RESUME", "dm-btn primary", this.handlers.onResume),
+      button("เริ่มใหม่ RESTART", "dm-btn", this.handlers.onRestart),
+      button("รีเพลย์ REPLAY", "dm-btn", this.handlers.onOpenReplay),
+      button("ส่งออก CSV EXPORT CSV", "dm-btn", this.handlers.onExportCsv),
+      button("จบเซสชัน RESULTS", "dm-btn", this.handlers.onEndSession),
+      button("ตั้งค่า SETTINGS", "dm-btn", () => this.setScreen("settings")),
+      button("โรงรถ GARAGE", "dm-btn", this.handlers.onBackGarage),
+      button("เมนูหลัก QUIT", "dm-btn ghost", this.handlers.onQuitMenu),
     );
     this.root.appendChild(panel);
+  }
+
+  showPit(request: PitRequest): void {
+    this.pitRequest = { ...request };
+    this.screen = "pit";
+    this.root.hidden = false;
+    this.root.dataset.screen = "pit";
+    this.render();
+  }
+
+  showReplay(state: ReplayUiState): void {
+    this.replay = state;
+    this.screen = "replay";
+    this.root.hidden = false;
+    this.root.dataset.screen = "replay";
+    this.render();
   }
 
   private render(): void {
@@ -100,7 +159,8 @@ export class UiShell {
     if (this.screen === "setup") this.root.appendChild(this.setupScreen());
     if (this.screen === "settings") this.root.appendChild(this.settingsScreen());
     if (this.screen === "pit") this.root.appendChild(this.pitScreen());
-    if (this.screen === "results") this.root.appendChild(this.resultsPlaceholder());
+    if (this.screen === "results") this.root.appendChild(this.resultsScreen());
+    if (this.screen === "replay") this.root.appendChild(this.replayScreen());
   }
 
   private menuScreen(): HTMLElement {
@@ -165,16 +225,7 @@ export class UiShell {
     mini.width = 360;
     mini.height = 180;
     drawTrackMinimap(mini, loadTrack(this.selection.trackId));
-    panel.append(
-      head,
-      filters,
-      grid,
-      previewWrap,
-      specs,
-      tracks,
-      mini,
-      button("ไปตั้งค่าการแข่ง", "dm-btn primary", this.handlers.onOpenSetup),
-    );
+    panel.append(head, filters, grid, previewWrap, specs, tracks, mini, button("ไปตั้งค่าการแข่ง", "dm-btn primary", this.handlers.onOpenSetup));
     queueMicrotask(() => {
       this.preview = new CarPreview(canvas);
       this.preview.setCar(this.selection.carId);
@@ -194,6 +245,21 @@ export class UiShell {
       }),
       this.selectField("Car", listVehiclePresets().map((c) => [c.id, c.displayName]), this.selection.carId, (value) => {
         this.selection.carId = value as SelectableCarId;
+      }),
+      this.selectField("Session", [["practice", "Practice"], ["qualifying", "Qualifying"], ["race", "Race"]], this.selection.sessionMode, (value) => {
+        this.selection.sessionMode = value as SessionMode;
+      }),
+      this.selectField("Start", [["standing", "Standing"], ["rolling", "Rolling"]], this.selection.startType, (value) => {
+        this.selection.startType = value as StartType;
+      }),
+      this.selectField("Race laps", ["1", "2", "3", "5", "8"].map((v) => [v, v]), String(this.selection.raceLaps), (value) => {
+        this.selection.raceLaps = Number(value) || 3;
+      }),
+      this.selectField("AI cars", Array.from({ length: 16 }, (_, i) => [String(i), String(i)]), String(this.selection.aiCount), (value) => {
+        this.selection.aiCount = Math.max(0, Math.min(15, Number(value) || 0));
+      }),
+      this.selectField("AI difficulty", AI_DIFFICULTIES.map((d) => [d, d]), this.selection.aiDifficulty, (value) => {
+        this.selection.aiDifficulty = value as AiDifficulty;
       }),
       this.selectField("Weather", WEATHER_PRESETS.map((w) => [w, w]), this.selection.weather, (value) => {
         this.selection.weather = value as WeatherPreset;
@@ -217,16 +283,17 @@ export class UiShell {
         this.selection.assists.gearbox = value as GearboxMode;
       }),
     );
-    const dyn = el("label", "check");
-    const box = el("input");
-    box.type = "checkbox";
-    box.checked = this.selection.dynamicWeather;
-    box.addEventListener("change", () => {
-      this.selection.dynamicWeather = box.checked;
-    });
-    dyn.append(box, document.createTextNode(" Dynamic weather"));
     panel.append(
-      dyn,
+      this.checkField("Dynamic weather", this.selection.dynamicWeather, (checked) => {
+        this.selection.dynamicWeather = checked;
+      }),
+      this.checkField("Mix AI classes", this.selection.aiClassMix, (checked) => {
+        this.selection.aiClassMix = checked;
+      }),
+      this.checkField("Auto pit limiter", this.selection.autoPitLimiter, (checked) => {
+        this.selection.autoPitLimiter = checked;
+      }),
+      el("p", "note", "Pit lane geometry, AI pace, and session rules are estimated."),
       button("เริ่มการแข่ง", "dm-btn primary", () => this.handlers.onStartRace(this.selection)),
       button("กลับโรงรถ", "dm-btn", this.handlers.onOpenGarage),
     );
@@ -242,48 +309,33 @@ export class UiShell {
         this.settings.quality = value as SettingsState["quality"];
         this.handlers.onSettingsChange(this.settings);
       }),
-      this.selectField("ABS", ABS_MODES.map((v) => [v, v]), this.selection.assists.abs, (value) => {
-        this.selection.assists.abs = value as AbsMode;
-        this.handlers.onAssistsChange(this.selection);
+    );
+    panel.append(
+      this.rangeField("Master volume", this.settings.masterVolume, 0, 1, 0.05, (value) => {
+        this.settings.masterVolume = value;
+        this.handlers.onSettingsChange(this.settings);
       }),
-      this.selectField("TC", TC_LEVELS.map((v) => [String(v), String(v)]), String(this.selection.assists.tc), (value) => {
-        this.selection.assists.tc = Number(value) as TcLevel;
-        this.handlers.onAssistsChange(this.selection);
+      this.rangeField("Engine volume", this.settings.engineVolume, 0, 1, 0.05, (value) => {
+        this.settings.engineVolume = value;
+        this.handlers.onSettingsChange(this.settings);
       }),
-      this.selectField("Gearbox", GEARBOX_MODES.map((v) => [v, v]), this.selection.assists.gearbox, (value) => {
-        this.selection.assists.gearbox = value as GearboxMode;
-        this.handlers.onAssistsChange(this.selection);
+      this.rangeField("SFX volume", this.settings.sfxVolume, 0, 1, 0.05, (value) => {
+        this.settings.sfxVolume = value;
+        this.handlers.onSettingsChange(this.settings);
+      }),
+      this.checkField("Mute audio", this.settings.muted, (checked) => {
+        this.settings.muted = checked;
+        this.handlers.onSettingsChange(this.settings);
       }),
     );
-    const stab = el("label", "", "Stability");
-    const slider = el("input");
-    slider.type = "range";
-    slider.min = "0";
-    slider.max = "1";
-    slider.step = "0.05";
-    slider.value = String(this.selection.assists.stability01);
-    slider.addEventListener("input", () => {
-      this.selection.assists.stability01 = Number(slider.value);
-      this.handlers.onAssistsChange(this.selection);
-    });
-    stab.appendChild(slider);
-    const dead = el("label", "", "Gamepad deadzone");
-    const dz = el("input");
-    dz.type = "range";
-    dz.min = "0";
-    dz.max = "0.3";
-    dz.step = "0.01";
-    dz.value = String(this.settings.gamepadDeadzone);
-    dz.addEventListener("input", () => {
-      this.settings.gamepadDeadzone = Number(dz.value);
+    const dead = this.rangeField("Gamepad deadzone", this.settings.gamepadDeadzone, 0, 0.3, 0.01, (value) => {
+      this.settings.gamepadDeadzone = value;
       this.handlers.onSettingsChange(this.settings);
     });
-    dead.appendChild(dz);
     panel.append(
-      stab,
       dead,
-      el("p", "note", "Keyboard: WASD/Arrows, Space, Q/Z or [/], E ERS, H lights, C camera, M MFD, Esc/P pause"),
-      button(this.screen === "settings" && this.root.dataset.fromRace === "1" ? "Resume" : "Back", "dm-btn primary", () => {
+      el("p", "note", "Keyboard: WASD/Arrows, Space, Q/Z or [/], E ERS, H lights, L pit limiter, C camera, M MFD, Esc/P pause"),
+      button(this.root.dataset.fromRace === "1" ? "Resume" : "Back", "dm-btn primary", () => {
         if (this.root.dataset.fromRace === "1") this.handlers.onResume();
         else this.handlers.onQuitMenu();
       }),
@@ -291,40 +343,122 @@ export class UiShell {
     return panel;
   }
 
-  showPause(): void {
-    this.screen = "settings";
-    this.root.hidden = false;
-    this.root.dataset.screen = "pause";
-    this.root.dataset.fromRace = "1";
-    this.root.replaceChildren();
-    const panel = el("section", "screen pause-screen");
-    panel.dataset.screen = "pause";
-    panel.append(
-      el("h1", "", "หยุดชั่วคราว · PAUSED"),
-      button("เล่นต่อ RESUME", "dm-btn primary", this.handlers.onResume),
-      button("เริ่มใหม่ RESTART", "dm-btn", this.handlers.onRestart),
-      button("ตั้งค่า SETTINGS", "dm-btn", () => this.setScreen("settings")),
-      button("โรงรถ GARAGE", "dm-btn", this.handlers.onBackGarage),
-      button("เมนูหลัก QUIT", "dm-btn ghost", this.handlers.onQuitMenu),
-    );
-    this.root.appendChild(panel);
-  }
-
   private pitScreen(): HTMLElement {
     const panel = el("section", "screen pit-screen");
     panel.dataset.screen = "pit";
+    const request = this.pitRequest ?? {
+      targetFuelL: 40,
+      targetVePct: 100,
+      compound: "medium" as TireCompound,
+      resetWear: true,
+      resetDamage: true,
+    };
+    panel.append(el("h1", "", "PIT STOP"), el("p", "note", "Service times, fuel flow, and VE recharge are estimated."));
     panel.append(
-      el("h1", "", "PIT STOP"),
-      el("p", "", "Fuel / tyres / repair strategy uses estimated service times."),
-      button("Confirm strategy", "dm-btn primary", this.handlers.onResume),
+      this.rangeField("Target fuel (L)", request.targetFuelL, 0, 120, 1, (value) => {
+        request.targetFuelL = value;
+        this.pitRequest = request;
+      }),
+    );
+    if (request.targetVePct != null) {
+      panel.append(
+        this.rangeField("Virtual Energy recharge (%)", request.targetVePct, 0, 100, 1, (value) => {
+          request.targetVePct = value;
+          this.pitRequest = request;
+        }),
+      );
+    }
+    panel.append(
+      this.selectField("Tyre compound", TIRE_COMPOUNDS.map((c) => [c, c]), request.compound, (value) => {
+        request.compound = value as TireCompound;
+        this.pitRequest = request;
+      }),
+      this.checkField("Reset tyre wear", request.resetWear, (checked) => {
+        request.resetWear = checked;
+        this.pitRequest = request;
+      }),
+      this.checkField("Reset damage / wear", request.resetDamage, (checked) => {
+        request.resetDamage = checked;
+        this.pitRequest = request;
+      }),
+      button("Confirm strategy", "dm-btn primary", () => this.handlers.onConfirmPit(this.pitRequest ?? request)),
       button("Cancel", "dm-btn", this.handlers.onResume),
     );
     return panel;
   }
 
-  private resultsPlaceholder(): HTMLElement {
+  private resultsScreen(): HTMLElement {
     const panel = el("section", "screen results-screen");
-    panel.append(el("h1", "", "RESULTS"));
+    panel.dataset.screen = "results";
+    const payload = this.results;
+    panel.append(el("h1", "", "ผลการแข่งขัน · RESULTS"));
+    if (!payload) {
+      panel.append(el("p", "", "No classification yet."));
+    } else {
+      panel.append(el("p", "note", `${payload.trackName} · ${payload.carName} · estimated classification`));
+      const podium = el("div", "results-stats");
+      payload.rows.slice(0, 3).forEach((row, index) => {
+        podium.append(el("p", "", `P${index + 1} ${row.name} · ${row.classId}`));
+      });
+      panel.append(podium, el("h2", "", "Class winners"));
+      for (const winner of classWinners(payload.rows)) {
+        panel.append(el("p", "", `${winner.classId}: ${winner.name}`));
+      }
+      const table = el("div", "results-table");
+      table.dataset.role = "results-table";
+      for (const row of payload.rows) {
+        table.append(
+          el(
+            "p",
+            row.isPlayer ? "player" : "",
+            `P${row.position} / C${row.classPosition} ${row.name} · laps ${row.finishedLaps} · best ${formatLapTime(row.bestLapTimeS)} · pen ${row.penaltyTimeS.toFixed(0)}s`,
+          ),
+        );
+      }
+      panel.append(table);
+    }
+    panel.append(
+      button("Watch replay", "dm-btn", this.handlers.onOpenReplay),
+      button("Export CSV", "dm-btn", this.handlers.onExportCsv),
+      button("Race again", "dm-btn primary", this.handlers.onRaceAgain),
+      button("Garage", "dm-btn", this.handlers.onBackGarage),
+      button("Main menu", "dm-btn ghost", this.handlers.onQuitMenu),
+    );
+    return panel;
+  }
+
+  private replayScreen(): HTMLElement {
+    const panel = el("section", "screen replay-screen");
+    panel.dataset.screen = "replay";
+    const replay = this.replay;
+    panel.append(el("h1", "", "INSTANT REPLAY"));
+    if (!replay) {
+      panel.append(el("p", "", "No replay frames recorded."));
+    } else {
+      panel.append(el("p", "note", `t ${replay.timeS.toFixed(1)} / ${replay.durationS.toFixed(1)} s · estimated 24 Hz capture`));
+      const scrub = el("input");
+      scrub.type = "range";
+      scrub.min = "0";
+      scrub.max = String(Math.max(0.1, replay.durationS));
+      scrub.step = "0.05";
+      scrub.value = String(replay.timeS);
+      scrub.dataset.role = "replay-scrub";
+      scrub.addEventListener("input", () => this.handlers.onReplayScrub(Number(scrub.value)));
+      panel.append(
+        button(replay.playing ? "Pause" : "Play", "dm-btn primary", this.handlers.onReplayPlayPause),
+        scrub,
+        this.selectField("Speed", [["0.5", "0.5x"], ["1", "1x"], ["2", "2x"]], String(replay.speed), (value) => {
+          this.handlers.onReplaySpeed(Number(value) as 0.5 | 1 | 2);
+        }),
+        this.selectField("Camera", CAMERA_MODES.map((mode) => [mode, mode]), replay.camera, (value) => {
+          this.handlers.onReplayCamera(value as CameraMode);
+        }),
+        this.selectField("Focus car", replay.cars.map((car) => [car.id, car.name]), replay.focusCarId, (value) => {
+          this.handlers.onReplayFocus(value);
+        }),
+      );
+    }
+    panel.append(button("Exit replay", "dm-btn", this.handlers.onExitReplay));
     return panel;
   }
 
@@ -332,6 +466,7 @@ export class UiShell {
     const wrap = el("label", "field");
     wrap.append(document.createTextNode(label));
     const select = el("select");
+    select.dataset.field = label;
     for (const [id, text] of options) {
       const option = el("option", "", text);
       option.value = id;
@@ -340,6 +475,38 @@ export class UiShell {
     select.value = value;
     select.addEventListener("change", () => onChange(select.value));
     wrap.appendChild(select);
+    return wrap;
+  }
+
+  private checkField(label: string, checked: boolean, onChange: (checked: boolean) => void): HTMLElement {
+    const wrap = el("label", "check");
+    const box = el("input");
+    box.type = "checkbox";
+    box.checked = checked;
+    box.addEventListener("change", () => onChange(box.checked));
+    wrap.append(box, document.createTextNode(` ${label}`));
+    return wrap;
+  }
+
+  private rangeField(
+    label: string,
+    value: number,
+    min: number,
+    max: number,
+    step: number,
+    onChange: (value: number) => void,
+  ): HTMLElement {
+    const wrap = el("label", "field");
+    wrap.append(document.createTextNode(label));
+    const slider = el("input");
+    slider.type = "range";
+    slider.min = String(min);
+    slider.max = String(max);
+    slider.step = String(step);
+    slider.value = String(value);
+    slider.dataset.field = label;
+    slider.addEventListener("input", () => onChange(Number(slider.value)));
+    wrap.appendChild(slider);
     return wrap;
   }
 

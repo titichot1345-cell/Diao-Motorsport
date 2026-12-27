@@ -19,6 +19,7 @@ function mergeActions(a: FrameActions, b: FrameActions): FrameActions {
     cycleMfd: a.cycleMfd || b.cycleMfd,
     pause: a.pause || b.pause,
     mfdAdjust: a.mfdAdjust !== 0 ? a.mfdAdjust : b.mfdAdjust,
+    togglePitLimiter: a.togglePitLimiter || b.togglePitLimiter,
   };
 }
 
@@ -33,6 +34,7 @@ export class InputManager {
   queuedHeadlights = false;
   queuedMfd = false;
   queuedPause = false;
+  queuedPitLimiter = false;
   gamepadConnected = false;
   gamepadId = "";
 
@@ -73,6 +75,10 @@ export class InputManager {
     this.queuedPause = true;
   }
 
+  requestPitLimiter(): void {
+    this.queuedPitLimiter = true;
+  }
+
   setDrivingEnabled(enabled: boolean): void {
     this.keyboard.drivingEnabled = enabled;
   }
@@ -104,6 +110,7 @@ export class InputManager {
     actions.toggleHeadlights = actions.toggleHeadlights || this.queuedHeadlights;
     actions.cycleMfd = actions.cycleMfd || this.queuedMfd;
     actions.pause = actions.pause || this.queuedPause;
+    actions.togglePitLimiter = actions.togglePitLimiter || this.queuedPitLimiter;
     this.queuedReset = false;
     this.queuedCamera = false;
     this.queuedGarage = false;
@@ -111,6 +118,7 @@ export class InputManager {
     this.queuedHeadlights = false;
     this.queuedMfd = false;
     this.queuedPause = false;
+    this.queuedPitLimiter = false;
     if (!this.keyboard.drivingEnabled) {
       return { drive: emptyDriveInput(), actions };
     }

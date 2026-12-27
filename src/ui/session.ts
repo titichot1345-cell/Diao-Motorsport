@@ -3,8 +3,10 @@ import type { SelectableCarId } from "../physics/params";
 import type { TimeOfDayPreset, WeatherPreset } from "../physics/environment";
 import type { TireCompound } from "../physics/tires";
 import { DEFAULT_ASSISTS, type AssistConfig } from "../physics/assists";
+import type { AiDifficulty } from "../ai/difficulty";
+import type { SessionMode, StartType } from "../race/sessionControl";
 
-export type ScreenId = "menu" | "garage" | "setup" | "race" | "pit" | "settings" | "results";
+export type ScreenId = "menu" | "garage" | "setup" | "race" | "pit" | "settings" | "results" | "replay";
 
 export interface SessionSelection {
   trackId: TrackId;
@@ -16,6 +18,12 @@ export interface SessionSelection {
   dynamicWeather: boolean;
   assists: AssistConfig;
   raceLaps: number;
+  sessionMode: SessionMode;
+  startType: StartType;
+  aiCount: number;
+  aiDifficulty: AiDifficulty;
+  aiClassMix: boolean;
+  autoPitLimiter: boolean;
 }
 
 export interface SettingsState {
@@ -24,6 +32,10 @@ export interface SettingsState {
   gamepadDeadzone: number;
   gamepadSensitivity: number;
   hudScale: number;
+  masterVolume: number;
+  engineVolume: number;
+  sfxVolume: number;
+  muted: boolean;
 }
 
 export const DEFAULT_SETTINGS: SettingsState = {
@@ -32,8 +44,32 @@ export const DEFAULT_SETTINGS: SettingsState = {
   gamepadDeadzone: 0.05,
   gamepadSensitivity: 1.3,
   hudScale: 1,
+  masterVolume: 0.8,
+  engineVolume: 0.75,
+  sfxVolume: 0.7,
+  muted: false,
 };
 
 export function defaultAssists(): AssistConfig {
   return { ...DEFAULT_ASSISTS };
+}
+
+export function defaultSessionSelection(trackId: TrackId, carId: SelectableCarId): SessionSelection {
+  return {
+    trackId,
+    carId,
+    weather: "dry",
+    timeOfDay: "day",
+    timeScale: 30,
+    compound: "medium",
+    dynamicWeather: false,
+    assists: defaultAssists(),
+    raceLaps: 3,
+    sessionMode: "race",
+    startType: "standing",
+    aiCount: 5,
+    aiDifficulty: "medium",
+    aiClassMix: true,
+    autoPitLimiter: true,
+  };
 }

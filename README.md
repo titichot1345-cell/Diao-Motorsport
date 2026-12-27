@@ -2,7 +2,7 @@
 
 เริ่มพัฒนาสไลซ์แนวตั้งขั้นต่ำแบบต้นฉบับแล้ว ตามคำอนุญาตเมื่อ 2026-12-27 งานนี้ยังเป็นการพัฒนาในสาขาเตรียมการ ไม่ใช่การเผยแพร่
 
-Phase 4 มีต้นแบบเล่นได้ในเบราว์เซอร์แล้ว เลือกได้ 12 คันในโรงรถ ตั้งค่าการแข่ง กล้อง 5 มุม MFD 6 หน้า และตัวช่วยขับ ภาพสนามเป็นสเกล 1:1 ตามโทน look-dev ต้นฉบับ ค่าเรขาคณิต ยาง พลังงาน อากาศ และ RealRoad ยังเป็นค่าประมาณ ไม่ใช่สนามหรือรถที่สำรวจจริง Buriram ใช้เรขาคณิตประมาณต้นฉบับที่สเกลตามความยาวรอบ 4554 m ที่เผยแพร่
+Phase 5 มีระบบแข่ง Endurance ในเบราว์เซอร์แล้ว ตั้งค่า AI หลายคลาส 0–15 คัน เซสชัน Practice / Qualifying / Race พิทและตัวจำกัดความเร็ว ธง ขอบสนาม รีเพลย์ ส่งออก CSV และเสียงสังเคราะห์ ค่าเรขาคณิตพิท จังหวะ AI โทษ และโทนเสียงยังเป็นค่าประมาณ ไม่ใช่สนามหรือรถที่สำรวจจริง Buriram ใช้เรขาคณิตประมาณต้นฉบับที่สเกลตามความยาวรอบ 4554 m ที่เผยแพร่
 
 ผลตรวจ dependency ในขอบเขตที่สแกนผ่านแล้ว การเผยแพร่ยังถูกบล็อก ดู [สถานะความปลอดภัย](docs/agents/security-status.md)
 
@@ -16,7 +16,7 @@ Phase 4 มีต้นแบบเล่นได้ในเบราว์เ
 
 เทคโนโลยีในมาตรฐานยังเป็นข้อเสนอ ยังไม่ล็อก และสไลซ์นี้ไม่เพิ่มแพ็กเกจใหม่
 
-## Run the Phase 4 prototype
+## Run the Phase 5 prototype
 
 ```sh
 npm install
@@ -30,7 +30,7 @@ npm run preview
 
 `npm test` remains the Phase 0 Python checks. Vitest lives in `npm run test:web` / `npm run test:vitest`. Full local gates: `npm run test:all` and `npm run test:security`.
 
-Desktop: WASD or arrows, Space handbrake, Q/Z or `[`/`]` shift, R reset, C camera, M MFD, E cycle ERS, H toggle headlights, Esc/P pause. Gamepad and mobile touch controls are supported.
+Desktop: WASD or arrows, Space handbrake, Q/Z or `[`/`]` shift, R reset, C camera, M MFD, E cycle ERS, H toggle headlights, L pit limiter, Esc/P pause. Gamepad and mobile touch controls are supported.
 
 ## Architecture
 
@@ -39,10 +39,13 @@ Desktop: WASD or arrows, Space handbrake, Q/Z or `[`/`]` shift, R reset, C camer
 - `src/data/tracks` — 7 WEC catalog circuits plus estimated Buriram
 - `src/track` — metric centreline loader, surfaces, barriers, checkpoints
 - `src/physics` — planar vehicle solver, selectable SI presets, estimated tyres / energy / aero / weather / RealRoad
-- `src/race` — laps and timing
-- `src/ui/vehicles` — Car Designer procedural claymation rigs
-- `src/render` — Three.js WebGL2 claymation view
-- `src/ui` — HUD and garage / race setup overlay
+- `src/race` — laps, sessions, flags, pit service, track limits, penalties, standings
+- `src/ai` — estimated multi-class kinematic-hybrid opponents
+- `src/replay` — 24 Hz ring-buffer replay and CSV telemetry
+- `src/audio` — procedural Web Audio engine
+- `src/ui/vehicles` — 12-car 1:1 PBR roster
+- `src/render` — Three.js WebGL2 view with player and AI cars
+- `src/ui` — HUD, MFD, pit overlay, replay, results, and settings
 
 Physics owns simulation time. Rendering interpolates observed state. Switching track or car disposes the previous Three.js meshes and resets the session.
 

@@ -14,6 +14,7 @@ export class TouchControls {
   private headlightsQueued = false;
   private mfdQueued = false;
   private pauseQueued = false;
+  private pitLimiterQueued = false;
   private shiftUpQueued = false;
   private shiftDownQueued = false;
   private steerPointer: number | null = null;
@@ -57,6 +58,7 @@ export class TouchControls {
       ["mfd", "MFD"],
       ["ers", "ERS"],
       ["lights", "LIGHTS"],
+      ["pit-limiter", "PIT LIM"],
       ["shift-up", "▲"],
       ["shift-down", "▼"],
       ["reset", "RESET"],
@@ -163,6 +165,9 @@ export class TouchControls {
     this.root.querySelector("[data-act=lights]")?.addEventListener("click", () => {
       this.headlightsQueued = true;
     });
+    this.root.querySelector("[data-act=pit-limiter]")?.addEventListener("click", () => {
+      this.pitLimiterQueued = true;
+    });
     this.root.querySelector("[data-act=shift-up]")?.addEventListener("click", () => {
       this.shiftUpQueued = true;
     });
@@ -181,6 +186,7 @@ export class TouchControls {
       toggleHeadlights: this.headlightsQueued,
       cycleMfd: this.mfdQueued,
       pause: this.pauseQueued,
+      togglePitLimiter: this.pitLimiterQueued,
     };
     const drive: DriveInput = {
       throttle: this.throttle,
@@ -197,6 +203,7 @@ export class TouchControls {
     this.headlightsQueued = false;
     this.mfdQueued = false;
     this.pauseQueued = false;
+    this.pitLimiterQueued = false;
     this.shiftUpQueued = false;
     this.shiftDownQueued = false;
     return { drive, actions };

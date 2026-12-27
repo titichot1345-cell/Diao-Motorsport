@@ -75,6 +75,7 @@ export class GamepadInput {
       cycleMfd: edge(8),
       pause: edge(9),
       mfdAdjust: edge(15) ? 1 : edge(14) ? -1 : 0,
+      togglePitLimiter: edge(11),
     };
     const drive: DriveInput = {
       throttle: clamp(throttle, 0, 1),

@@ -1,7 +1,7 @@
 import { FixedTimestep } from "./core/timestep";
 import { InputManager } from "./input";
-import { emptyDriveInput } from "./input/types";
-import { DEFAULT_CAR_ID, getVehiclePreset, type VehicleParams } from "./physics/params";
+import { emptyDriveInput, type DriveInput } from "./input/types";
+import { DEFAULT_CAR_ID, getVehiclePreset, listVehiclePresets, type VehicleParams } from "./physics/params";
 import { DEFAULT_ASSISTS, type AssistConfig } from "./physics/assists";
 import {
   createEnvironmentState,
@@ -23,31 +23,71 @@ import {
 } from "./physics/vehicle";
 import type { VehicleState } from "./physics/types";
 import { createRaceState, updateRace, type RaceState } from "./race/session";
-import { RaceRenderer } from "./render/scene";
+import { createSessionControl, stepSessionControl, type SessionControlState } from "./race/sessionControl";
+import { evaluatePlayerFlag, type FlagKind } from "./race/flags";
+import { computeStandings, type StandingRow } from "./race/standings";
+import {
+  applyPitService,
+  createPitStopState,
+  detectPitSpeeding,
+  estimateServiceTimeS,
+  type PitRequest,
+  type PitStopState,
+} from "./race/pit";
+import { createPenalty, serveDriveThrough, totalTimePenaltyS, unservedDriveThrough, type PenaltyRecord } from "./race/penalties";
+import { createTrackLimitsState, resetLapTrackLimits, stepTrackLimits, type TrackLimitsState } from "./race/trackLimits";
+import { CLASS_RANK, type AiDifficulty } from "./ai/difficulty";
+import { separateCars } from "./ai/collision";
+import { gridPose } from "./ai/grid";
+import { stepAiDriver, type AiDriverState, type AiNeighbor } from "./ai/driver";
+import { AudioController } from "./audio/controller";
+import { ReplayRecorder, createPlaybackState, frameAtTime, replayDurationS, stepPlayback, type ReplayPlaybackState } from "./replay/recorder";
+import { downloadCsv, formatTelemetryCsv, type TelemetrySample } from "./replay/csv";
+import { RaceRenderer, type OpponentDraw } from "./render/scene";
 import { DEFAULT_TRACK_ID, loadTrack } from "./track/catalog";
+import { queryPitLane, synthesizePitLane, PIT_SPEED_LIMIT_M_S, type PitLaneSpec } from "./track/pitLane";
 import { queryTrack } from "./track/query";
 import type { TrackLayout } from "./track/types";
 import { Hud } from "./ui/hud";
 import { createMfdState, cycleMfdPage, type MfdState } from "./ui/mfd";
-import { defaultAssists, type ScreenId, type SessionSelection, type SettingsState } from "./ui/session";
+import { defaultSessionSelection, type ScreenId, type SessionSelection, type SettingsState } from "./ui/session";
 import { UiShell } from "./ui/shell";
+import type { CameraMode } from "./render/cameras";
 
-const DEFAULT_SELECTION: SessionSelection = {
-  trackId: DEFAULT_TRACK_ID,
-  carId: DEFAULT_CAR_ID,
-  weather: "dry",
-  timeOfDay: "day",
-  timeScale: 30,
-  compound: "medium",
-  dynamicWeather: false,
-  assists: defaultAssists(),
-  raceLaps: 3,
-};
+interface FieldCar {
+  id: string;
+  name: string;
+  params: VehicleParams;
+  vehicle: VehicleState;
+  previous: VehicleState;
+  race: RaceState;
+  ai: AiDriverState | null;
+  finished: boolean;
+}
+
+const AI_NAMES = [
+  "Nira Voss",
+  "Kenji Mora",
+  "Luca Feld",
+  "Amara Quinn",
+  "Pavel Ryn",
+  "Soren Hale",
+  "Mina Okada",
+  "Theo Brandt",
+  "Ilya Chen",
+  "Rafi Solen",
+  "Helena Park",
+  "Omar Veld",
+  "June Calder",
+  "Viktor Lane",
+  "Sable Ortiz",
+];
 
 export class Game {
   private track: TrackLayout;
   private params: VehicleParams;
-  private selection: SessionSelection = { ...DEFAULT_SELECTION, assists: { ...DEFAULT_ASSISTS } };
+  private pitLane: PitLaneSpec;
+  private selection: SessionSelection = defaultSessionSelection(DEFAULT_TRACK_ID, DEFAULT_CAR_ID);
   private readonly clock = new FixedTimestep();
   private readonly input: InputManager;
   private readonly renderer: RaceRenderer;
@@ -68,11 +108,26 @@ export class Game {
   private showcaseYaw = 0.6;
   private pendingShiftUp = false;
   private pendingShiftDown = false;
+  private session: SessionControlState;
+  private pit: PitStopState;
+  private limits: TrackLimitsState = createTrackLimitsState();
+  private penalties: PenaltyRecord[] = [];
+  private flag: FlagKind = "green";
+  private standings: StandingRow[] = [];
+  private field: FieldCar[] = [];
+  private lastDrive: DriveInput = emptyDriveInput();
+  private readonly audio = new AudioController();
+  private readonly replay = new ReplayRecorder();
+  private playback: ReplayPlaybackState = createPlaybackState("player");
+  private replayReturn: ScreenId = "results";
+  private penaltySeq = 0;
+  private wetSample = 0;
 
   constructor(canvas: HTMLCanvasElement, hudHost: HTMLElement, touchHost: HTMLElement, uiHost: HTMLElement) {
     this.input = new InputManager(touchHost);
     this.track = loadTrack(this.selection.trackId);
     this.params = getVehiclePreset(this.selection.carId);
+    this.pitLane = synthesizePitLane(this.track);
     this.renderer = new RaceRenderer(canvas, this.track, this.params.visualId);
     this.hud = new Hud(hudHost, {
       onReset: () => this.input.requestReset(),
@@ -81,7 +136,8 @@ export class Game {
       onErs: () => this.input.requestErs(),
       onHeadlights: () => this.input.requestHeadlights(),
       onMfd: () => this.input.requestMfd(),
-      onPit: () => this.setScreen("pit"),
+      onPit: () => this.openPitOverlay(),
+      onPitLimiter: () => this.input.requestPitLimiter(),
     });
     this.hud.setVisible(false);
     this.shell = new UiShell(uiHost, this.selection, {
@@ -92,7 +148,7 @@ export class Game {
       onStartRace: (selection) => this.startRace(selection),
       onResume: () => this.resumeRace(),
       onRestart: () => this.startRace(this.selection),
-      onQuitMenu: () => this.setScreen("menu"),
+      onQuitMenu: () => this.quitToMenu(),
       onBackGarage: () => this.setScreen("garage"),
       onRaceAgain: () => this.startRace(this.selection),
       onSelectionChange: (selection) => {
@@ -102,6 +158,31 @@ export class Game {
       onAssistsChange: (selection) => {
         this.selection = { ...selection, assists: { ...selection.assists } };
       },
+      onConfirmPit: (request) => this.confirmPit(request),
+      onOpenReplay: () => this.openReplay(),
+      onExportCsv: () => this.exportCsv(),
+      onEndSession: () => this.finishSession(),
+      onReplayPlayPause: () => {
+        this.playback = { ...this.playback, playing: !this.playback.playing };
+        this.refreshReplayUi();
+      },
+      onReplayScrub: (timeS) => {
+        this.playback = { ...this.playback, timeS, playing: false };
+        this.refreshReplayUi();
+      },
+      onReplaySpeed: (speed) => {
+        this.playback = { ...this.playback, speed };
+        this.refreshReplayUi();
+      },
+      onReplayCamera: (mode) => {
+        this.renderer.setCameraMode(mode);
+        this.refreshReplayUi();
+      },
+      onReplayFocus: (carId) => {
+        this.playback = { ...this.playback, focusCarId: carId };
+        this.refreshReplayUi();
+      },
+      onExitReplay: () => this.exitReplay(),
     });
     this.env = this.makeEnvironment();
     this.realroad = createRealRoadState(this.track.lengthM, this.selection.weather);
@@ -111,9 +192,16 @@ export class Game {
     });
     this.previous = { ...this.vehicle, tires: { ...this.vehicle.tires } };
     this.race = createRaceState();
+    this.session = createSessionControl({
+      mode: this.selection.sessionMode,
+      startType: this.selection.startType,
+      raceLaps: this.selection.raceLaps,
+    });
+    this.pit = createPitStopState(this.params, this.selection.compound, this.selection.autoPitLimiter);
     this.input.setDrivingEnabled(false);
     this.input.setTouchVisible(false);
     this.setScreen("menu");
+    this.bindAudioUnlock();
   }
 
   start(): void {
@@ -123,10 +211,24 @@ export class Game {
     requestAnimationFrame(this.frame);
   }
 
+  private bindAudioUnlock(): void {
+    const unlock = () => {
+      void this.audio.unlock();
+    };
+    window.addEventListener("pointerdown", unlock, { once: true });
+    window.addEventListener("keydown", unlock, { once: true });
+  }
+
   private applySettings(settings: SettingsState): void {
     this.renderer.setQuality(settings.quality);
     this.input.gamepad.calibration.steerDeadzone01 = settings.gamepadDeadzone;
     this.input.gamepad.calibration.steerSensitivityExp = settings.gamepadSensitivity;
+    this.audio.setVolumes({
+      master: settings.masterVolume,
+      engine: settings.engineVolume,
+      sfx: settings.sfxVolume,
+      muted: settings.muted,
+    });
   }
 
   private makeEnvironment(): EnvironmentState {
@@ -139,36 +241,100 @@ export class Game {
   }
 
   private applySelection(selection: SessionSelection): void {
-    this.selection = { ...selection, assists: { ...selection.assists } };
+    this.selection = {
+      ...selection,
+      assists: { ...selection.assists },
+      aiCount: Math.max(0, Math.min(15, Math.round(selection.aiCount))),
+    };
     this.track = loadTrack(this.selection.trackId);
     this.params = getVehiclePreset(this.selection.carId);
+    this.pitLane = synthesizePitLane(this.track);
     this.renderer.setTrack(this.track);
     this.renderer.setCar(this.params.visualId);
     this.reset();
   }
 
+  private pickAiCars(): VehicleParams[] {
+    const roster = listVehiclePresets();
+    const count = this.selection.aiCount;
+    const picked: VehicleParams[] = [];
+    for (let i = 0; i < count; i += 1) {
+      if (this.selection.aiClassMix) {
+        picked.push(roster[i % roster.length]);
+      } else {
+        picked.push(this.params);
+      }
+    }
+    return picked;
+  }
+
   private reset(): void {
     this.env = this.makeEnvironment();
     this.realroad = createRealRoadState(this.track.lengthM, this.selection.weather);
+    const playerSlot = 0;
+    const pose = gridPose(this.track, playerSlot);
     this.vehicle = createVehicleState(this.track, this.params, {
       compound: this.selection.compound,
       waterDepthMm: this.env.waterHintMm,
+      pose,
     });
     this.previous = { ...this.vehicle, tires: { ...this.vehicle.tires } };
     this.race = createRaceState();
     this.clock.reset();
     this.headlightsManual = null;
     this.paused = false;
+    this.session = createSessionControl({
+      mode: this.selection.sessionMode,
+      startType: this.selection.startType,
+      raceLaps: this.selection.raceLaps,
+      qualifyingTimeS: this.selection.sessionMode === "practice" ? 240 : 180,
+    });
+    this.pit = createPitStopState(this.params, this.selection.compound, this.selection.autoPitLimiter);
+    this.limits = createTrackLimitsState();
+    this.penalties = [];
+    this.flag = "green";
+    this.replay.reset();
+    this.penaltySeq = 0;
+    const aiCars = this.pickAiCars();
+    this.renderer.setOpponents(aiCars.map((car) => car.visualId));
+    this.field = aiCars.map((params, index) => {
+      const slot = gridPose(this.track, index + 1);
+      const vehicle = createVehicleState(this.track, params, {
+        compound: this.selection.compound,
+        pose: slot,
+      });
+      const ai: AiDriverState = {
+        id: `ai-${index + 1}`,
+        name: AI_NAMES[index % AI_NAMES.length],
+        carId: params.id,
+        classId: params.uiClass,
+        difficulty: this.selection.aiDifficulty as AiDifficulty,
+        vehicle,
+        targetLateralM: 0,
+        pitRequested: false,
+        inPit: false,
+        finished: false,
+      };
+      return {
+        id: ai.id,
+        name: ai.name,
+        params,
+        vehicle,
+        previous: { ...vehicle, tires: { ...vehicle.tires } },
+        race: createRaceState(),
+        ai,
+        finished: false,
+      };
+    });
+    this.refreshStandings();
   }
 
   private setScreen(screen: ScreenId): void {
     this.screen = screen;
-    const racing = screen === "race";
-    this.hud.setVisible(racing);
-    this.input.setDrivingEnabled(racing && !this.paused);
-    this.input.setTouchVisible(racing);
+    this.hud.setVisible(screen === "race");
+    this.input.setDrivingEnabled(screen === "race" && !this.paused);
+    this.input.setTouchVisible(screen === "race");
     this.shell.setScreen(screen);
-    if (!racing) this.paused = screen !== "menu" && screen !== "garage" && screen !== "setup" ? this.paused : false;
   }
 
   private startRace(selection: SessionSelection): void {
@@ -176,11 +342,31 @@ export class Game {
     this.setScreen("race");
     this.paused = false;
     this.input.setDrivingEnabled(true);
+    void this.audio.unlock();
   }
 
   private resumeRace(): void {
     this.paused = false;
     this.setScreen("race");
+  }
+
+  private quitToMenu(): void {
+    this.audio.teardown();
+    this.bindAudioUnlock();
+    this.setScreen("menu");
+  }
+
+  private openPitOverlay(): void {
+    if (this.screen !== "race") return;
+    this.paused = true;
+    this.shell.showPit(this.pit.request);
+    this.screen = "pit";
+    this.input.setDrivingEnabled(false);
+  }
+
+  private confirmPit(request: PitRequest): void {
+    this.pit = { ...this.pit, request: { ...request } };
+    this.resumeRace();
   }
 
   private headlightsOn(): boolean {
@@ -189,13 +375,273 @@ export class Game {
   }
 
   private assists(): AssistConfig {
-    return this.selection.assists;
+    return this.selection.assists ?? DEFAULT_ASSISTS;
+  }
+
+  private refreshStandings(): void {
+    const playerQuery = queryTrack(this.track, { x: this.vehicle.xM, y: this.vehicle.yM });
+    const cars = [
+      {
+        id: "player",
+        name: "Player",
+        classId: this.params.uiClass,
+        isPlayer: true,
+        finishedLaps: this.race.finishedLaps,
+        sM: playerQuery.s,
+        totalTimeS: this.session.sessionTimeS,
+        bestLapTimeS: this.race.bestLapTimeS,
+        lastLapTimeS: this.race.lastLapTimeS,
+        finished: this.session.phase === "finished" || this.race.finishedLaps >= this.selection.raceLaps,
+        penaltyTimeS: totalTimePenaltyS(this.penalties),
+      },
+      ...this.field.map((car) => {
+        const q = queryTrack(this.track, { x: car.vehicle.xM, y: car.vehicle.yM });
+        return {
+          id: car.id,
+          name: car.name,
+          classId: car.params.uiClass,
+          isPlayer: false,
+          finishedLaps: car.race.finishedLaps,
+          sM: q.s,
+          totalTimeS: this.session.sessionTimeS,
+          bestLapTimeS: car.race.bestLapTimeS,
+          lastLapTimeS: car.race.lastLapTimeS,
+          finished: car.finished,
+          penaltyTimeS: 0,
+        };
+      }),
+    ];
+    if (this.selection.sessionMode === "qualifying") {
+      cars.sort((a, b) => (a.bestLapTimeS ?? 1e9) - (b.bestLapTimeS ?? 1e9));
+    }
+    this.standings = computeStandings(cars, this.track.lengthM);
+    const others = this.field.map((car) => {
+      const q = queryTrack(this.track, { x: car.vehicle.xM, y: car.vehicle.yM });
+      return {
+        id: car.id,
+        classRank: CLASS_RANK[car.params.uiClass],
+        sM: q.s,
+        speedMS: Math.hypot(car.vehicle.uMs, car.vehicle.vMs),
+        finished: car.finished,
+        lap: car.race.lap,
+      };
+    });
+    this.flag = evaluatePlayerFlag({
+      player: {
+        id: "player",
+        classRank: CLASS_RANK[this.params.uiClass],
+        sM: playerQuery.s,
+        speedMS: Math.hypot(this.vehicle.uMs, this.vehicle.vMs),
+        finished: this.session.phase === "finished",
+        lap: this.race.lap,
+      },
+      others,
+      trackLengthM: this.track.lengthM,
+      sessionFinished: this.session.phase === "finished",
+      raceLaps: this.selection.raceLaps,
+      sessionMode: this.selection.sessionMode,
+    });
+  }
+
+  private finishSession(): void {
+    this.session = { ...this.session, phase: "finished", holdCars: true };
+    this.flag = "checkered";
+    this.refreshStandings();
+    this.shell.showResults({
+      trackName: this.track.name,
+      carName: this.params.displayName,
+      rows: this.standings,
+      playerBestLapS: this.race.bestLapTimeS,
+    });
+    this.screen = "results";
+    this.hud.setVisible(false);
+    this.input.setDrivingEnabled(false);
+    this.input.setTouchVisible(false);
+  }
+
+  private exportCsv(): void {
+    downloadCsv("diao-motorsport-telemetry.csv", formatTelemetryCsv(this.replay.telemetrySamples()));
+  }
+
+  private openReplay(): void {
+    this.replayReturn = this.screen === "results" ? "results" : "race";
+    this.playback = createPlaybackState("player");
+    this.screen = "replay";
+    this.hud.setVisible(false);
+    this.input.setDrivingEnabled(false);
+    this.refreshReplayUi();
+  }
+
+  private refreshReplayUi(): void {
+    const durationS = replayDurationS(this.replay.frames);
+    this.shell.showReplay({
+      playing: this.playback.playing,
+      timeS: this.playback.timeS,
+      durationS,
+      speed: this.playback.speed,
+      camera: this.renderer.cameraMode,
+      focusCarId: this.playback.focusCarId,
+      cars: [{ id: "player", name: "Player" }, ...this.field.map((car) => ({ id: car.id, name: car.name }))],
+    });
+  }
+
+  private exitReplay(): void {
+    if (this.replayReturn === "results") {
+      this.finishSession();
+      return;
+    }
+    this.paused = true;
+    this.shell.showPause();
+    this.screen = "race";
+  }
+
+  private telemetryNow(): TelemetrySample {
+    const query = queryTrack(this.track, { x: this.vehicle.xM, y: this.vehicle.yM });
+    const readout = getVehicleReadout(this.vehicle, this.params);
+    return {
+      timestampS: this.session.sessionTimeS,
+      lap: this.race.lap,
+      trackProgressM: this.race.finishedLaps * this.track.lengthM + query.s,
+      speedKmh: readout.speedKmh,
+      throttle: this.lastDrive.throttle,
+      brake: this.lastDrive.brake,
+      steer: this.lastDrive.steer,
+      gear: readout.gear,
+      rpm: readout.rpm,
+      tireTempFlC: readout.tires.fl.tempC,
+      tireTempFrC: readout.tires.fr.tempC,
+      tireTempRlC: readout.tires.rl.tempC,
+      tireTempRrC: readout.tires.rr.tempC,
+      tireWearFlPct: readout.tires.fl.wearPct,
+      tireWearFrPct: readout.tires.fr.wearPct,
+      tireWearRlPct: readout.tires.rl.wearPct,
+      tireWearRrPct: readout.tires.rr.wearPct,
+      fuelL: readout.fuelL,
+      virtualEnergyPct: readout.virtualEnergyPct,
+      ersMode: readout.ersMode,
+      wetness01: this.wetSample,
+      lapValid: this.race.lapValid,
+    };
+  }
+
+  private recordReplay(dtS: number): void {
+    const wet = isWetWeather(this.env.weather, this.env.rainIntensity01);
+    const headlightsOn = this.headlightsOn();
+    this.replay.maybeRecord(dtS, {
+      timeS: this.session.sessionTimeS,
+      lap: this.race.lap,
+      telemetry: this.telemetryNow(),
+      cars: [
+        {
+          id: "player",
+          xM: this.vehicle.xM,
+          yM: this.vehicle.yM,
+          headingRad: this.vehicle.headingRad,
+          speedMS: Math.hypot(this.vehicle.uMs, this.vehicle.vMs),
+          steerRad: this.vehicle.steerRad,
+          wheelOmegaRadS: this.vehicle.wheelOmegaRadS,
+          brake: this.braking,
+          headlightsOn,
+          rainLightOn: rainLightBlinkOn(this.vehicle.timeS, wet),
+        },
+        ...this.field.map((car) => ({
+          id: car.id,
+          xM: car.vehicle.xM,
+          yM: car.vehicle.yM,
+          headingRad: car.vehicle.headingRad,
+          speedMS: Math.hypot(car.vehicle.uMs, car.vehicle.vMs),
+          steerRad: car.vehicle.steerRad,
+          wheelOmegaRadS: car.vehicle.wheelOmegaRadS,
+          brake: false,
+          headlightsOn,
+          rainLightOn: rainLightBlinkOn(car.vehicle.timeS, wet),
+        })),
+      ],
+    });
+  }
+
+  private stepPit(dtS: number): void {
+    const pitQuery = queryPitLane(this.track, this.pitLane, { x: this.vehicle.xM, y: this.vehicle.yM });
+    if (this.pit.autoLimiter && pitQuery.inEntry) this.pit.limiterActive = true;
+    if (!pitQuery.inLane && this.pit.phase !== "servicing" && this.pit.autoLimiter) {
+      this.pit.limiterActive = false;
+    }
+    if (pitQuery.inLane) {
+      this.pit.phase = this.pit.phase === "servicing" ? "servicing" : "in_lane";
+    } else if (this.pit.phase !== "none" && this.pit.phase !== "servicing") {
+      this.pit.phase = "none";
+    }
+    const speed = Math.hypot(this.vehicle.uMs, this.vehicle.vMs);
+    this.pit.speeding = detectPitSpeeding(speed, pitQuery.inSpeedZone, this.pit.limiterActive);
+    if (this.pit.speeding && this.selection.sessionMode === "race") {
+      const already = this.penalties.some((penalty) => penalty.reason === "pit_speeding" && !penalty.served);
+      if (!already) {
+        this.penaltySeq += 1;
+        this.penalties.push(createPenalty("drive_through", "pit_speeding", this.penaltySeq));
+        this.pit.driveThroughPending = true;
+      }
+    }
+    if (this.pit.driveThroughPending && pitQuery.inLane && !pitQuery.boxIndex) {
+      // Drive-through is served by traversing the lane under the limiter.
+    }
+    if (this.pit.driveThroughPending && pitQuery.inExit && this.pit.limiterActive) {
+      this.penalties = serveDriveThrough(this.penalties);
+      this.pit.driveThroughPending = unservedDriveThrough(this.penalties);
+    }
+
+    const stopped = speed < 0.6;
+    if (pitQuery.boxIndex === this.pit.assignedBoxIndex && stopped && this.pit.phase !== "servicing" && pitQuery.inLane) {
+      this.pit.phase = "servicing";
+      this.pit.serviceTotalS = estimateServiceTimeS(this.vehicle, this.params, this.pit.request);
+      this.pit.serviceRemainingS = this.pit.serviceTotalS;
+    }
+    if (this.pit.phase === "servicing") {
+      this.vehicle = { ...this.vehicle, uMs: 0, vMs: 0, yawRateRadS: 0 };
+      this.pit.serviceRemainingS = Math.max(0, this.pit.serviceRemainingS - dtS);
+      if (this.pit.serviceRemainingS <= 0) {
+        this.vehicle = applyPitService(this.vehicle, this.params, this.pit.request);
+        this.pit.phase = "exiting";
+      }
+    }
+  }
+
+  private separateField(): void {
+    const bodies = [
+      {
+        id: "player",
+        xM: this.vehicle.xM,
+        yM: this.vehicle.yM,
+        halfLengthM: this.params.halfLengthM,
+        halfWidthM: this.params.halfWidthM,
+      },
+      ...this.field.map((car) => ({
+        id: car.id,
+        xM: car.vehicle.xM,
+        yM: car.vehicle.yM,
+        halfLengthM: car.params.halfLengthM,
+        halfWidthM: car.params.halfWidthM,
+      })),
+    ];
+    const separated = separateCars(bodies);
+    const player = separated[0];
+    this.vehicle = { ...this.vehicle, xM: player.xM, yM: player.yM };
+    this.field = this.field.map((car, index) => ({
+      ...car,
+      vehicle: { ...car.vehicle, xM: separated[index + 1].xM, yM: separated[index + 1].yM },
+    }));
   }
 
   private frame = (nowMs: number): void => {
     if (!this.running) return;
     const frameDtS = Math.min(0.1, Math.max(0, (nowMs - this.lastFrameMs) / 1000));
     this.lastFrameMs = nowMs;
+
+    if (this.screen === "replay") {
+      this.drawReplay(frameDtS);
+      requestAnimationFrame(this.frame);
+      return;
+    }
+
     const racing = this.screen === "race" && !this.paused;
     this.input.setDrivingEnabled(racing);
     const { drive, actions } = this.input.sample(Math.hypot(this.vehicle.uMs, this.vehicle.vMs));
@@ -209,6 +655,7 @@ export class Game {
     if (actions.cycleCamera && this.screen === "race") this.renderer.cycleCamera();
     if (actions.cycleMfd && this.screen === "race") this.mfd = cycleMfdPage(this.mfd);
     if (actions.reset && racing) this.reset();
+    if (actions.togglePitLimiter && racing) this.pit.limiterActive = !this.pit.limiterActive;
     if (actions.cycleErs && racing && this.params.hybridEnabled) {
       this.vehicle = setVehicleErsMode(this.vehicle, nextErsMode(this.vehicle.ersMode), true);
     }
@@ -219,6 +666,7 @@ export class Game {
     if (drive.shiftDown) this.pendingShiftDown = true;
 
     const driving = racing ? drive : emptyDriveInput();
+    this.lastDrive = driving;
     this.braking = driving.brake > 0.05 || driving.handbrake;
 
     const result = this.clock.consume(racing ? frameDtS : 0, (dtS) => {
@@ -227,6 +675,7 @@ export class Game {
       this.env = stepEnvironment(this.env, dtS);
       const query = queryTrack(this.track, { x: this.vehicle.xM, y: this.vehicle.yM });
       this.realroad = stepRealRoad(this.realroad, this.env, dtS, query.s, query.onRoad);
+      this.session = stepSessionControl(this.session, dtS, this.race.finishedLaps);
       const tickDrive = {
         ...driving,
         shiftUp: this.pendingShiftUp,
@@ -234,19 +683,94 @@ export class Game {
       };
       this.pendingShiftUp = false;
       this.pendingShiftDown = false;
+      const hold = this.session.holdCars && this.selection.startType === "standing";
       this.vehicle = integrateVehicle(this.vehicle, tickDrive, dtS, this.track, this.params, {
         env: this.env,
         realroad: this.realroad,
         assists: this.assists(),
+        pitLimiterActive: this.pit.limiterActive,
+        pitSpeedLimitMs: PIT_SPEED_LIMIT_M_S,
+        holdOnGrid: hold || this.pit.phase === "servicing",
       });
+      if (this.session.holdCars && this.selection.startType === "rolling") {
+        this.vehicle = { ...this.vehicle, uMs: Math.max(this.vehicle.uMs, this.session.rollingSpeedMS) };
+      }
+      const after = queryTrack(this.track, { x: this.vehicle.xM, y: this.vehicle.yM });
+      const limitStep = stepTrackLimits(this.limits, after.surface, dtS, this.selection.sessionMode);
+      this.limits = limitStep.state;
+      if (limitStep.invalidateLap) this.race = { ...this.race, lapValid: false };
+      if (limitStep.issued === "time_s" || limitStep.issued === "drive_through" || limitStep.issued === "warning") {
+        this.penaltySeq += 1;
+        this.penalties.push(createPenalty(limitStep.issued, "track_limits", this.penaltySeq));
+        if (limitStep.issued === "drive_through") this.pit.driveThroughPending = true;
+      }
+      const lapBefore = this.race.finishedLaps;
       this.race = updateRace(this.race, this.track, before, { x: this.vehicle.xM, y: this.vehicle.yM }, dtS);
+      if (this.race.finishedLaps > lapBefore) this.limits = resetLapTrackLimits(this.limits);
+
+      const neighbors: AiNeighbor[] = [
+        {
+          id: "player",
+          xM: this.vehicle.xM,
+          yM: this.vehicle.yM,
+          sM: after.s,
+          lateralM: after.lateralM,
+          speedMS: Math.hypot(this.vehicle.uMs, this.vehicle.vMs),
+          classId: this.params.uiClass,
+        },
+        ...this.field.map((car) => {
+          const q = queryTrack(this.track, { x: car.vehicle.xM, y: car.vehicle.yM });
+          return {
+            id: car.id,
+            xM: car.vehicle.xM,
+            yM: car.vehicle.yM,
+            sM: q.s,
+            lateralM: q.lateralM,
+            speedMS: Math.hypot(car.vehicle.uMs, car.vehicle.vMs),
+            classId: car.params.uiClass,
+          };
+        }),
+      ];
+
+      this.field = this.field.map((car) => {
+        if (!car.ai) return car;
+        const prevPos = { x: car.vehicle.xM, y: car.vehicle.yM };
+        const stepped = stepAiDriver(car.ai, car.params, {
+          track: this.track,
+          pit: this.pitLane,
+          neighbors,
+          hold: this.session.holdCars,
+          rollingSpeedMS: this.session.rollingSpeedMS,
+          dtS,
+          raceLaps: this.selection.sessionMode === "race" ? this.selection.raceLaps : 999,
+          finishedLaps: car.race.finishedLaps,
+        });
+        const race = updateRace(
+          car.race,
+          this.track,
+          prevPos,
+          { x: stepped.vehicle.xM, y: stepped.vehicle.yM },
+          dtS,
+        );
+        return {
+          ...car,
+          ai: stepped,
+          previous: car.vehicle,
+          vehicle: stepped.vehicle,
+          race,
+          finished: stepped.finished || (this.selection.sessionMode === "race" && race.finishedLaps >= this.selection.raceLaps),
+        };
+      });
+      this.separateField();
+      this.stepPit(dtS);
+      this.refreshStandings();
+      const road = sampleRealRoad(this.realroad, after.s);
+      this.wetSample = Math.min(1, road.waterDepthMm / 4.2);
+      this.recordReplay(dtS);
     });
 
-    if (this.screen === "race" && this.race.finishedLaps >= this.selection.raceLaps) {
-      this.shell.showResults(this.race, this.track.name, this.params.displayName);
-      this.screen = "results";
-      this.hud.setVisible(false);
-      this.input.setDrivingEnabled(false);
+    if (this.screen === "race" && this.session.phase === "finished") {
+      this.finishSession();
     }
 
     const visual = interpolateVehicle(this.previous, this.vehicle, result.alpha);
@@ -255,17 +779,53 @@ export class Game {
     if (this.screen === "menu" || this.screen === "garage") {
       this.showcaseYaw += frameDtS * 0.25;
       this.renderer.drawShowcase(this.showcaseYaw, frameDtS);
-    } else {
-      this.renderer.draw(visual, frameDtS, this.braking, {
+    } else if (this.screen === "race" || this.screen === "pit" || this.screen === "results") {
+      const opponents: OpponentDraw[] = this.field.map((car) => ({
+        id: car.id,
+        visualId: car.params.visualId,
+        state: interpolateVehicle(car.previous, car.vehicle, result.alpha),
+        braking: false,
         headlightsOn,
-        rainLightOn: rainLightBlinkOn(this.vehicle.timeS, wet),
-        timeOfDayH: this.env.timeOfDayH,
-        rainIntensity01: this.env.rainIntensity01,
-        wet,
-      });
+        rainLightOn: rainLightBlinkOn(car.vehicle.timeS, wet),
+      }));
+      this.renderer.draw(
+        visual,
+        frameDtS,
+        this.braking,
+        {
+          headlightsOn,
+          rainLightOn: rainLightBlinkOn(this.vehicle.timeS, wet),
+          timeOfDayH: this.env.timeOfDayH,
+          rainIntensity01: this.env.rainIntensity01,
+          wet,
+        },
+        opponents,
+      );
     }
+
+    this.audio.update(
+      {
+        rpm: visual.rpm,
+        idleRpm: this.params.idleRpm,
+        redlineRpm: this.params.redlineRpm,
+        throttle: driving.throttle,
+        uiClass: this.params.uiClass,
+        slipRatio: 0,
+        slipAngleRad: Math.abs(visual.steerRad) * 0.2,
+        rain01: this.env.rainIntensity01,
+        speedMS: Math.hypot(visual.uMs, visual.vMs),
+        limiterOn: this.pit.limiterActive,
+        timeS: visual.timeS,
+        lightsLit: this.session.lightsLit,
+        lightsOut: this.session.phase === "racing" && this.session.phaseTimeS < 0.4,
+        onKerb: visual.surface === "kerb",
+      },
+      visual.gear,
+    );
+
     if (this.screen === "race") {
       const road = sampleRealRoad(this.realroad, queryTrack(this.track, { x: visual.xM, y: visual.yM }).s);
+      const playerRow = this.standings.find((row) => row.isPlayer);
       this.hud.update({
         readout: getVehicleReadout(visual, this.params),
         race: this.race,
@@ -284,11 +844,72 @@ export class Game {
         mfdPage: this.mfd.page,
         mfdVisible: this.mfd.visible,
         gamepadConnected: this.input.gamepadConnected,
-        lapTarget: this.selection.raceLaps,
+        lapTarget: this.selection.sessionMode === "race" ? this.selection.raceLaps : this.race.lap,
+        flag: this.flag,
+        standings: this.standings,
+        pit: this.pit,
+        session: this.session,
+        aiCount: this.field.length,
+        playerPosition: playerRow?.position ?? 1,
       });
       this.hud.root.dataset.camera = this.renderer.cameraMode;
       this.hud.root.dataset.mfd = String(this.mfd.page);
     }
     requestAnimationFrame(this.frame);
   };
+
+  private drawReplay(frameDtS: number): void {
+    const durationS = replayDurationS(this.replay.frames);
+    this.playback = stepPlayback(this.playback, frameDtS, durationS);
+    const frame = frameAtTime(this.replay.frames, (this.replay.frames[0]?.timeS ?? 0) + this.playback.timeS);
+    if (!frame) {
+      this.renderer.drawShowcase(this.showcaseYaw, frameDtS);
+      return;
+    }
+    const focus = frame.cars.find((car) => car.id === this.playback.focusCarId) ?? frame.cars[0];
+    const playerPose = frame.cars.find((car) => car.id === "player") ?? focus;
+    const toState = (pose: typeof focus): VehicleState => ({
+      ...this.vehicle,
+      xM: pose.xM,
+      yM: pose.yM,
+      headingRad: pose.headingRad,
+      uMs: pose.speedMS,
+      vMs: 0,
+      steerRad: pose.steerRad,
+      wheelOmegaRadS: pose.wheelOmegaRadS,
+      timeS: frame.timeS,
+    });
+    const opponents: OpponentDraw[] = this.field.map((car) => {
+      const pose = frame.cars.find((entry) => entry.id === car.id);
+      return {
+        id: car.id,
+        visualId: car.params.visualId,
+        state: pose ? toState(pose) : car.vehicle,
+        braking: pose?.brake ?? false,
+        headlightsOn: pose?.headlightsOn ?? false,
+        rainLightOn: pose?.rainLightOn ?? false,
+      };
+    });
+    const cameraState = toState(focus);
+    this.renderer.draw(
+      toState(playerPose),
+      frameDtS,
+      playerPose.brake,
+      {
+        headlightsOn: playerPose.headlightsOn,
+        rainLightOn: playerPose.rainLightOn,
+        timeOfDayH: this.env.timeOfDayH,
+        rainIntensity01: this.env.rainIntensity01,
+        wet: this.env.rainIntensity01 > 0.12,
+      },
+      opponents,
+      cameraState,
+    );
+    if (this.shell.replay) {
+      this.shell.replay.timeS = this.playback.timeS;
+      this.shell.replay.playing = this.playback.playing;
+    }
+  }
 }
+
+export type { CameraMode };

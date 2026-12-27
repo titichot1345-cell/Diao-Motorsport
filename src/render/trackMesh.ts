@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { TrackLayout } from "../track/types";
 import { EDGE_LINE_WIDTH_M, KERB_HEIGHT_M, KERB_STRIPE_M } from "../track/environmentSpec";
+import { pitSideSign, synthesizePitLane } from "../track/pitLane";
 import { pbr, palette } from "./materials";
 import { toWorld } from "./coords";
 
@@ -182,5 +183,14 @@ export function buildTrackMeshes(track: TrackLayout): THREE.Group {
   group.add(armco(track, 1));
   group.add(armco(track, -1));
   group.add(startLine(track));
+  group.add(pitLaneMesh(track));
   return group;
+}
+
+function pitLaneMesh(track: TrackLayout): THREE.Mesh {
+  const pit = synthesizePitLane(track);
+  const sign = pitSideSign(pit.side);
+  const inner = sign * (track.roadHalfWidthM + 0.4);
+  const outer = sign * (pit.laneOffsetM + pit.laneHalfWidthM);
+  return ribbon(track, inner, outer, 0.016, pbr(0x3a3f48, 0.86, 0.04));
 }

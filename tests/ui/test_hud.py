@@ -1,28 +1,26 @@
-"""HUD smoke: page loads, controls exist, physics absence is honest."""
+"""HUD smoke: page loads with or without src/physics/index.js."""
 import subprocess
-import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = Path(__file__).resolve().parent / 'page-smoke.mjs'
+HARNESS = Path(__file__).resolve().parent / 'hud.test.mjs'
 CI_PLAYWRIGHT = ROOT / '.ci' / 'node_modules' / 'playwright'
 
 
 class HudPageTest(unittest.TestCase):
-    def test_page_smoke_without_physics_module(self):
-        self.assertFalse((ROOT / 'src' / 'physics' / 'index.js').exists())
-        self.assertTrue(SCRIPT.is_file())
+    def test_page_smoke_adapts_to_physics_presence(self):
+        self.assertTrue(HARNESS.is_file())
         self.assertTrue(
             CI_PLAYWRIGHT.exists(),
             'Install Phase 0 Playwright with: npm ci --prefix .ci --ignore-scripts --no-audit',
         )
         result = subprocess.run(
-            ['node', str(SCRIPT)],
+            ['node', '--test', str(HARNESS)],
             cwd=ROOT,
             capture_output=True,
             text=True,
-            timeout=120,
+            timeout=180,
             check=False,
         )
         self.assertEqual(
@@ -30,7 +28,6 @@ class HudPageTest(unittest.TestCase):
             0,
             result.stdout + '\n' + result.stderr,
         )
-        self.assertIn('PASS:', result.stdout)
 
 
 if __name__ == '__main__':

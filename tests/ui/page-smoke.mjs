@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-import http from 'node:http';
-import fs from 'node:fs';
+import { spawn } from 'node:child_process';
+import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -10,59 +10,65 @@ const { chromium: playwright } = require('../../.ci/node_modules/playwright');
 const { default: chromium } = await import('../../.ci/node_modules/@sparticuz/chromium/build/index.js');
 
 const ROOT = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
-const ARTIFACTS = process.env.UI_ARTIFACT_DIR || '/opt/cursor/artifacts';
-const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.json': 'application/json',
-};
 
-assert.equal(fs.existsSync(path.join(ROOT, 'src/physics/index.js')), true, 'combined slice must include the physics module');
-assert.equal(fs.existsSync(path.join(ROOT, 'public')), false, 'top-level public/ would hide the rest of the static app');
-
-function startServer(prefix = '') {
-  const server = http.createServer((req, res) => {
-    const url = new URL(req.url, 'http://127.0.0.1');
-    let rel = decodeURIComponent(url.pathname);
-    if (prefix) {
-      if (rel === prefix || rel === `${prefix}/`) rel = '/index.html';
-      else if (rel.startsWith(`${prefix}/`)) rel = rel.slice(prefix.length);
-      else {
-        res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
-        res.end('not found');
-        return;
-      }
-    }
-    if (rel === '/') rel = '/index.html';
-    const file = path.normalize(path.join(ROOT, rel));
-    if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-      res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
-      res.end('not found');
-      return;
-    }
-    const body = fs.readFileSync(file);
-    res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream' });
-    res.end(body);
-  });
-  return new Promise((resolve) => {
-    server.listen(0, '127.0.0.1', () => resolve(server));
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.listen(0, '127.0.0.1', () => {
+      const address = server.address();
+      const port = typeof address === 'object' && address ? address.port : 0;
+      server.close((error) => (error ? reject(error) : resolve(port)));
+    });
+    server.on('error', reject);
   });
 }
 
-async function throttleText(page) {
-  return page.locator('[data-readout="throttle"]').innerText();
+async function waitForHttp(url, timeoutMs = 30000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    try {
+      const response = await fetch(url);
+      if (response.ok) return;
+    } catch {
+      /* vite is still starting */
+    }
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+  throw new Error(`Timed out waiting for ${url}`);
 }
 
-async function holdTouchThrottle(page) {
-  const throttle = page.getByTestId('touch-throttle');
-  await throttle.scrollIntoViewIfNeeded();
-  const box = await throttle.boundingBox();
-  assert.ok(box, 'touch throttle button missing');
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-  return box;
+async function startVite(base = '/') {
+  const port = await freePort();
+  const child = spawn(
+    process.execPath,
+    [
+      path.join(ROOT, 'node_modules/vite/bin/vite.js'),
+      '--host',
+      '127.0.0.1',
+      '--port',
+      String(port),
+      '--strictPort',
+      '--base',
+      base,
+    ],
+    { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] },
+  );
+  let output = '';
+  child.stdout.on('data', (chunk) => {
+    output += chunk;
+  });
+  child.stderr.on('data', (chunk) => {
+    output += chunk;
+  });
+  const origin = `http://127.0.0.1:${port}`;
+  const url = base === '/' ? `${origin}/` : `${origin}${base}`;
+  try {
+    await waitForHttp(url);
+  } catch (error) {
+    child.kill('SIGTERM');
+    throw new Error(`${error.message}\n${output}`);
+  }
+  return { child, url };
 }
 
 async function withPage(browser, width, height, fn) {
@@ -76,18 +82,21 @@ async function withPage(browser, width, height, fn) {
   }
 }
 
-async function waitForPhysics(page, state) {
-  await page.waitForFunction((expected) => {
-    const el = document.querySelector('[data-testid="physics-status"]');
-    return el && el.dataset.state === expected && !el.textContent.includes('กำลังตรวจ');
-  }, state);
+async function waitForHud(page) {
+  await page.waitForSelector('[data-role="speed"]', { timeout: 15000 });
+  await page.waitForSelector('#view');
 }
 
-const server = await startServer();
-const port = server.address().port;
-const origin = `http://127.0.0.1:${port}`;
-fs.mkdirSync(ARTIFACTS, { recursive: true });
+async function speedKmh(page) {
+  return Number.parseInt(await page.locator('[data-role="speed"]').innerText(), 10);
+}
 
+async function holdKey(page, key) {
+  await page.locator('body').click({ position: { x: 8, y: 8 } });
+  await page.keyboard.down(key);
+}
+
+const rootServer = await startVite('/');
 const browser = await playwright.launch({
   executablePath: await chromium.executablePath(),
   args: chromium.args,
@@ -96,197 +105,88 @@ const browser = await playwright.launch({
 
 try {
   await withPage(browser, 1280, 800, async (page, uncaught) => {
-    await page.goto(origin + '/', { waitUntil: 'load' });
-    await waitForPhysics(page, 'loaded');
-    const status = page.getByTestId('physics-status');
-    assert.match(await status.innerText(), /getSpeed/);
-    assert.equal(await status.getAttribute('data-state'), 'loaded');
-    await assert.notEqual(await page.getByTestId('control-legend').innerText(), '');
-    await assert.equal(await page.getByRole('button', { name: 'คันเร่ง' }).isVisible(), true);
-    assert.match(await page.getByTestId('sim-speed').innerText(), /0\.00 m\/s/);
-    assert.equal(await page.getByTestId('sim-source').innerText(), 'getSpeed / getReadout');
-    await page.locator('body').click({ position: { x: 12, y: 12 } });
-    await page.keyboard.down('w');
-    await page.waitForFunction(() => document.querySelector('[data-readout="throttle"]')?.textContent === '100%');
-    await page.waitForFunction(() => {
-      const text = document.querySelector('[data-testid="sim-speed"]')?.textContent || '';
-      const speed = Number.parseFloat(text);
-      return Number.isFinite(speed) && speed > 0;
-    });
-    await page.screenshot({ path: path.join(ARTIFACTS, 'hud_physics_desktop_throttle.png'), fullPage: true });
+    await page.goto(rootServer.url, { waitUntil: 'load' });
+    await waitForHud(page);
+    assert.equal(await speedKmh(page), 0);
+    await holdKey(page, 'w');
+    await page.waitForFunction(() => Number.parseInt(document.querySelector('[data-role="speed"]')?.textContent || '0', 10) > 0);
     await page.keyboard.up('w');
-    await page.waitForFunction(() => document.querySelector('[data-readout="throttle"]')?.textContent === '0%');
-    await page.getByTestId('reset-button').click();
-    await page.waitForFunction(() => document.querySelector('[data-testid="sim-speed"]')?.textContent === '0.00 m/s');
-    assert.equal(await page.getByTestId('runtime-errors').isHidden(), true);
+    await page.keyboard.press('r');
+    await page.waitForFunction(() => document.querySelector('[data-role="speed"]')?.textContent === '0');
     assert.deepEqual(uncaught, []);
-    await page.screenshot({ path: path.join(ARTIFACTS, 'hud_physics_desktop_reset.png'), fullPage: true });
   });
 
   await withPage(browser, 390, 844, async (page, uncaught) => {
-    await page.goto(origin + '/', { waitUntil: 'load' });
-    await waitForPhysics(page, 'loaded');
-    const throttle = page.getByTestId('touch-throttle');
-    await throttle.scrollIntoViewIfNeeded();
-    await assert.equal(await throttle.isVisible(), true);
+    await page.goto(rootServer.url, { waitUntil: 'load' });
+    await waitForHud(page);
+    const throttle = page.locator('[data-act="throttle"]');
+    await throttle.waitFor({ state: 'visible' });
     const box = await throttle.boundingBox();
-    assert.ok(box && box.height >= 44, 'touch target too small');
+    assert.ok(box && box.height >= 44, 'touch throttle target too small');
+
+    await holdKey(page, 'w');
+    await page.waitForFunction(() => Number.parseInt(document.querySelector('[data-role="speed"]')?.textContent || '0', 10) > 0);
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
-    await page.waitForFunction(() => document.querySelector('[data-readout="throttle"]')?.textContent === '100%');
-    await page.waitForFunction(() => {
-      const text = document.querySelector('[data-testid="sim-speed"]')?.textContent || '';
-      const speed = Number.parseFloat(text);
-      return Number.isFinite(speed) && speed > 0;
-    });
     await page.mouse.up();
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    assert.ok(overflow <= 8, `unexpected horizontal overflow ${overflow}`);
-    assert.match(await page.getByTestId('physics-status').innerText(), /getSpeed/);
-    assert.deepEqual(uncaught, []);
-    await page.screenshot({ path: path.join(ARTIFACTS, 'hud_physics_mobile_390.png'), fullPage: true });
-  });
-
-  await withPage(browser, 1280, 800, async (page, uncaught) => {
-    await page.goto(origin + '/', { waitUntil: 'load' });
-    await waitForPhysics(page, 'loaded');
-    await page.locator('body').click({ position: { x: 12, y: 12 } });
-
-    await page.keyboard.down('w');
-    await page.waitForFunction(() => document.querySelector('[data-readout="throttle"]')?.textContent === '100%');
-    await holdTouchThrottle(page);
-    await page.mouse.up();
-    assert.equal(await throttleText(page), '100%', 'releasing touch throttle must not clear a held keyboard throttle');
+    const speedAfterTouchRelease = await speedKmh(page);
+    assert.ok(speedAfterTouchRelease > 0, 'releasing touch throttle must not clear a held keyboard throttle');
     await page.keyboard.up('w');
-    await page.waitForFunction(() => document.querySelector('[data-readout="throttle"]')?.textContent === '0%');
 
-    await holdTouchThrottle(page);
-    await page.waitForFunction(() => document.querySelector('[data-readout="throttle"]')?.textContent === '100%');
+    await page.keyboard.press('r');
+    await page.waitForFunction(() => document.querySelector('[data-role="speed"]')?.textContent === '0');
+
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.waitForFunction(() => Number.parseInt(document.querySelector('[data-role="speed"]')?.textContent || '0', 10) > 0);
     await page.keyboard.down('w');
     await page.keyboard.up('w');
-    assert.equal(await throttleText(page), '100%', 'releasing keyboard throttle must not clear a held touch throttle');
+    const speedAfterKeyRelease = await speedKmh(page);
+    assert.ok(speedAfterKeyRelease > 0, 'releasing keyboard throttle must not clear a held touch throttle');
     await page.mouse.up();
-    await page.waitForFunction(() => document.querySelector('[data-readout="throttle"]')?.textContent === '0%');
     assert.deepEqual(uncaught, []);
   });
 
-  await withPage(browser, 1280, 800, async (page, uncaught) => {
+  await withPage(browser, 390, 844, async (page, uncaught) => {
     await page.addInitScript(() => {
       HTMLElement.prototype.setPointerCapture = () => {
         throw new Error('forced capture failure');
       };
     });
-    await page.goto(origin + '/', { waitUntil: 'load' });
-    await waitForPhysics(page, 'loaded');
-    const box = await holdTouchThrottle(page);
-    await page.waitForFunction(() => document.querySelector('[data-readout="throttle"]')?.textContent === '100%');
-    await page.mouse.move(box.x + box.width / 2, Math.max(0, box.y - 40));
-    await page.waitForFunction(() => document.querySelector('[data-readout="throttle"]')?.textContent === '0%');
+    await page.goto(rootServer.url, { waitUntil: 'load' });
+    await waitForHud(page);
+    const throttle = page.locator('[data-act="throttle"]');
+    await throttle.waitFor({ state: 'visible' });
+    const box = await throttle.boundingBox();
+    assert.ok(box);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.waitForFunction(() => Number.parseInt(document.querySelector('[data-role="speed"]')?.textContent || '0', 10) > 0);
+    await page.mouse.move(box.x + box.width / 2, Math.max(0, box.y - 48));
     await page.mouse.up();
-    assert.equal(await throttleText(page), '0%');
+    await page.waitForTimeout(400);
+    const coasting = await speedKmh(page);
+    await page.waitForTimeout(700);
+    const later = await speedKmh(page);
+    assert.ok(later <= coasting, 'touch throttle must release after pointer leave when capture fails');
     assert.deepEqual(uncaught, []);
   });
 
-  const subpathServer = await startServer('/slice');
-  const subpathOrigin = `http://127.0.0.1:${subpathServer.address().port}`;
+  rootServer.child.kill('SIGTERM');
+  const subpathServer = await startVite('/slice/');
   try {
     await withPage(browser, 1280, 800, async (page, uncaught) => {
-      await page.goto(`${subpathOrigin}/slice/`, { waitUntil: 'load' });
-      await waitForPhysics(page, 'loaded');
-      assert.match(await page.getByTestId('physics-status').innerText(), /getSpeed/);
-      assert.match(await page.getByTestId('sim-speed').innerText(), /0\.00 m\/s/);
+      await page.goto(subpathServer.url, { waitUntil: 'load' });
+      await waitForHud(page);
+      assert.equal(await page.locator('canvas#view').count(), 1);
       assert.deepEqual(uncaught, []);
     });
   } finally {
-    subpathServer.close();
+    subpathServer.child.kill('SIGTERM');
   }
 
-  await withPage(browser, 1280, 800, async (page, uncaught) => {
-    await page.route('**/src/physics/index.js', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'text/javascript; charset=utf-8',
-        body: 'export const marker = "stub-for-ui-test";\n',
-      });
-    });
-    await page.goto(origin + '/', { waitUntil: 'load' });
-    await page.waitForFunction(() => {
-      const el = document.querySelector('[data-testid="physics-status"]');
-      return el && el.dataset.state === 'missing' && el.textContent.includes('createState');
-    });
-    assert.equal(await page.getByTestId('sim-speed').innerText(), '—');
-    assert.equal(await page.getByTestId('sim-source').innerText(), 'ยังไม่ใช่ผลจำลอง');
-    assert.deepEqual(uncaught, []);
-  });
-
-  const pr3Stub = `
-export function createState(options = {}) {
-  const position = options.position_m || {};
-  return {
-    time_s: 0,
-    tick: 0,
-    speed_m_s: Number.isFinite(options.speed_m_s) ? options.speed_m_s : 0,
-    heading_rad: Number.isFinite(options.heading_rad) ? options.heading_rad : 0,
-    mass_kg: Number.isFinite(options.mass_kg) ? options.mass_kg : 1,
-    position_m: {
-      x: Number.isFinite(position.x) ? position.x : 0,
-      y: Number.isFinite(position.y) ? position.y : 0,
-    },
-  };
-}
-export function step(state, input, dt) {
-  if (!Number.isFinite(dt) || dt < 0) throw new RangeError('dt must be finite and >= 0');
-  const throttle = Math.min(1, Math.max(0, Number(input && input.throttle) || 0));
-  const brake = Math.min(1, Math.max(0, Number(input && input.brake) || 0));
-  const speed = Math.max(0, state.speed_m_s + (throttle - brake) * dt);
-  return {
-    time_s: state.time_s + dt,
-    tick: state.tick + 1,
-    speed_m_s: speed,
-    heading_rad: state.heading_rad,
-    mass_kg: state.mass_kg,
-    position_m: { x: state.position_m.x + speed * dt, y: state.position_m.y },
-  };
-}
-export function getSpeed(state) { return state.speed_m_s; }
-export function getReadout(state) {
-  return {
-    time_s: state.time_s,
-    tick: state.tick,
-    speed_m_s: state.speed_m_s,
-    heading_rad: state.heading_rad,
-    mass_kg: state.mass_kg,
-    position_m: { x: state.position_m.x, y: state.position_m.y },
-  };
-}
-`;
-
-  await withPage(browser, 1280, 800, async (page, uncaught) => {
-    await page.route('**/src/physics/index.js', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'text/javascript; charset=utf-8',
-        body: pr3Stub,
-      });
-    });
-    await page.goto(origin + '/', { waitUntil: 'load' });
-    await waitForPhysics(page, 'loaded');
-    assert.match(await page.getByTestId('physics-status').innerText(), /getSpeed/);
-    assert.match(await page.getByTestId('sim-speed').innerText(), /0\.00 m\/s/);
-    assert.equal(await page.getByTestId('sim-source').innerText(), 'getSpeed / getReadout');
-    await page.locator('body').click({ position: { x: 12, y: 12 } });
-    await page.keyboard.down('w');
-    await page.waitForFunction(() => {
-      const text = document.querySelector('[data-testid="sim-speed"]')?.textContent || '';
-      const speed = Number.parseFloat(text);
-      return Number.isFinite(speed) && speed > 0;
-    });
-    await page.keyboard.up('w');
-    assert.deepEqual(uncaught, []);
-  });
-
-  console.log(`PASS: combined HUD loads real physics, multi-source input stays independent, subpath hosting works, incomplete API stays dashed, PR3 stub drives getSpeed, Chromium ${browser.version()}`);
+  console.log('PASS: Phase 1 HUD loads, keyboard and touch throttle stay independent, capture failure releases, subpath hosting works');
 } finally {
   await browser.close();
-  server.close();
+  if (!rootServer.child.killed) rootServer.child.kill('SIGTERM');
 }

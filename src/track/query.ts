@@ -80,6 +80,12 @@ export function queryTrack(track: TrackLayout, point: Vec2): TrackQuery {
   const lateralM = dot(sub(point, best.nearest), normal);
   const sample = track.samples[nearestSampleIndex(track, best.nearest)];
   const surface = classifySurface(track, lateralM, sample.kerb);
+  const nextIndex = track.samples.findIndex((entry) => entry.s > best.s);
+  const a = sample;
+  const b = track.samples[(nextIndex === -1 ? 0 : nextIndex) % track.samples.length];
+  const span = b.s > a.s ? b.s - a.s : track.lengthM - a.s;
+  const t = span > 1e-9 ? Math.min(1, Math.max(0, (best.s - a.s) / span)) : 0;
+  const elevationM = a.elevationM + (b.elevationM - a.elevationM) * t;
   return {
     s: best.s,
     lateralM,
@@ -89,7 +95,12 @@ export function queryTrack(track: TrackLayout, point: Vec2): TrackQuery {
     nearest: best.nearest,
     tangent: best.tangent,
     normal,
+    elevationM,
   };
+}
+
+export function elevationAt(track: TrackLayout, point: Vec2): number {
+  return queryTrack(track, point).elevationM;
 }
 
 export function surfaceGrip(surface: SurfaceKind): number {

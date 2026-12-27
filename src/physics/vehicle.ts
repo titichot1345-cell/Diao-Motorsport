@@ -77,10 +77,12 @@ export function integrateVehicle(
 
   const query = queryTrack(track, { x: next.xM, y: next.yM });
   next.surface = query.surface === "barrier" ? "grass" : query.surface;
-  const mu = surfaceGrip(next.surface);
+  const mu = surfaceGrip(next.surface) * (params.tireGrip / 1.38);
   const g = STANDARD_GRAVITY_M_S2;
   const mass = params.massKg;
-  const fz = mass * g;
+  const speedNow = Math.hypot(next.uMs, next.vMs);
+  const downforceN = 0.5 * AIR_DENSITY_KG_M3 * params.downforceClA * speedNow * speedNow;
+  const fz = mass * g + downforceN;
   const fzFront = fz * (params.rearAxleM / params.wheelbaseM);
   const fzRear = fz * (params.frontAxleM / params.wheelbaseM);
 
@@ -148,13 +150,13 @@ export function integrateVehicle(
   next.lastAxMs2 = ax;
   next.lastAyMs2 = ay;
 
-  resolveBarrier(next, track);
+  resolveBarrier(next, track, params);
   updateRpm(next, params, throttle);
   return next;
 }
 
-function resolveBarrier(state: VehicleState, track: TrackLayout): void {
-  const radius = Math.hypot(VEHICLE_PARAMS.halfWidthM, VEHICLE_PARAMS.halfLengthM) * 0.55;
+function resolveBarrier(state: VehicleState, track: TrackLayout, params: VehicleParams): void {
+  const radius = Math.hypot(params.halfWidthM, params.halfLengthM) * 0.55;
   const q = queryTrack(track, { x: state.xM, y: state.yM });
   const limit = track.barrierOffsetM - radius;
   if (Math.abs(q.lateralM) <= limit) {

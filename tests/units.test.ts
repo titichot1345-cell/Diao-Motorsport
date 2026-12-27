@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { degToRad, kmhToMs, msToKmh, radSToRpm, radToDeg, rpmToRadS, wrapAngle } from "../src/core/units";
+import { degToRad, kmhToMs, msToKmh, radSToRpm, radToDeg, rpmToRadS, wrapAngle, wrapPi } from "../src/core/units";
 
 describe("SI unit conversions", () => {
   it("converts km/h and m/s both ways", () => {
@@ -21,5 +21,6 @@ describe("SI unit conversions", () => {
   it("wraps heading into (-pi, pi]", () => {
     expect(wrapAngle(Math.PI * 3)).toBeCloseTo(Math.PI, 12);
     expect(wrapAngle(-Math.PI * 3)).toBeCloseTo(Math.PI, 12);
+    expect(wrapPi(-Math.PI * 3)).toBeCloseTo(Math.PI, 12);
   });
 });

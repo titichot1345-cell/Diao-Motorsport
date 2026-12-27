@@ -12,6 +12,7 @@ export class InputManager {
   readonly touch: TouchControls | null;
   queuedReset = false;
   queuedCamera = false;
+  queuedGarage = false;
 
   constructor(touchHost: HTMLElement) {
     this.keyboard = new KeyboardInput();
@@ -29,6 +30,14 @@ export class InputManager {
     this.queuedCamera = true;
   }
 
+  requestGarage(): void {
+    this.queuedGarage = true;
+  }
+
+  setDrivingEnabled(enabled: boolean): void {
+    this.keyboard.drivingEnabled = enabled;
+  }
+
   sample(): { drive: DriveInput; actions: FrameActions } {
     const key = this.keyboard.sample();
     const touch = this.touch?.sample();
@@ -41,9 +50,11 @@ export class InputManager {
     const actions: FrameActions = {
       reset: key.actions.reset || Boolean(touch?.actions.reset) || this.queuedReset,
       cycleCamera: key.actions.cycleCamera || Boolean(touch?.actions.cycleCamera) || this.queuedCamera,
+      toggleGarage: key.actions.toggleGarage || Boolean(touch?.actions.toggleGarage) || this.queuedGarage,
     };
     this.queuedReset = false;
     this.queuedCamera = false;
+    this.queuedGarage = false;
     return { drive, actions };
   }
 }

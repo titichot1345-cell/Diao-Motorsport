@@ -54,7 +54,7 @@ Rules:
 Physics owns simulation time. Rendering observes state.
 
 - Candidate physics tick: 120 Hz (`dt = 1/120` s). This rate is a candidate, not a locked constant. Tune later by stability and CPU measurement.
-- The physics module exports a fixed-step API. Callers pass elapsed real time or request whole ticks; the module decides how many ticks to run.
+- The physics module exports a fixed-step API. Callers pass elapsed real time; the module decides how many ticks to run. The accepted exports and field names are in `docs/spec/team-interfaces.md`.
 - Units at the boundary: meters, seconds, kilograms, radians, newtons.
 - Rendering interpolates observed state. Rendering must not integrate vehicle motion or mutate physics internals.
 - If frame time is long, the host bounds the number of physics ticks per frame and records that the budget was exceeded. The sim must not spiral.

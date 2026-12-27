@@ -44,10 +44,10 @@ describe("per-car driving systems and expansion batch 1", () => {
     expect(getVehiclePreset("N07").gearRatios).toHaveLength(4);
   });
 
-  it("loads Batch 1 expansion circuits and keeps the rally catalog for later stages", () => {
-    expect(EXPANSION_PACK_TRACK_IDS).toHaveLength(36);
+  it("loads expansion circuits and keeps the rally catalog for later stages", () => {
+    expect(EXPANSION_PACK_TRACK_IDS).toHaveLength(59);
     expect(RALLY_STAGE_CATALOG.length).toBe(133);
-    for (const id of ["x001-imola", "x002-le-mans", "x033-bowman-gray", "x059-nurburgring-24h"] as const) {
+    for (const id of ["x001-imola", "x002-le-mans", "x033-bowman-gray", "x059-nurburgring-24h", "x007-motegi", "x024-buriram", "x051-indianapolis-oval"] as const) {
       const track = loadTrack(id);
       expect(track.visualGlbUrl).toMatch(/tracks-expansion-02/);
       expect(track.closed).toBe(true);

@@ -1,4 +1,4 @@
-"""HUD smoke: page loads, controls exist, physics absence is honest."""
+"""HUD smoke: page loads, controls exist, combined physics readout is live."""
 import subprocess
 import sys
 import unittest
@@ -10,8 +10,8 @@ CI_PLAYWRIGHT = ROOT / '.ci' / 'node_modules' / 'playwright'
 
 
 class HudPageTest(unittest.TestCase):
-    def test_page_smoke_without_physics_module(self):
-        self.assertFalse((ROOT / 'src' / 'physics' / 'index.js').exists())
+    def test_page_smoke_with_physics_module(self):
+        self.assertTrue((ROOT / 'src' / 'physics' / 'index.js').exists())
         self.assertTrue(SCRIPT.is_file())
         self.assertTrue(
             CI_PLAYWRIGHT.exists(),

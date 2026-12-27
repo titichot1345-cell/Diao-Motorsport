@@ -2,11 +2,15 @@
   "name": "motorsport-toolchain-checks",
   "version": "0.1.0",
   "private": true,
-  "description": "Development preparation checks only; not a game implementation",
+  "description": "Original Diao Motorsport HUD with the minimal fixed-step physics slice",
   "scripts": {
+    "build": "node scripts/check-static-app.mjs",
+    "start": "python3 -m http.server 4173 --bind 127.0.0.1",
     "test": ".venv/bin/python -m unittest discover -s tests -v",
     "test:skills": ".venv/bin/python scripts/check_skill_discovery.py",
     "test:browser": "node scripts/browser-smoke.mjs",
+    "test:physics": "node --test tests/physics/*.test.js",
+    "test:ui": "node tests/ui/page-smoke.mjs",
     "test:all": "npm test && npm run test:skills && npm run test:browser",
     "test:security": ".venv/bin/python scripts/audit_dependencies.py",
     "release:check": "npm run test:all && npm run test:security"

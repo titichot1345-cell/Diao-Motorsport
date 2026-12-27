@@ -33,7 +33,7 @@
 
 ตามศัพท์ใน `GLOSSARY.md` สเกลกายภาพของถนน ขอบทาง runoff และกำแพงเป็นคนละชั้นกับงานปั้น หน้านี้ยังไม่มีเรขาคณิตสนาม จึงไม่มีเส้นทางที่อ้างว่าวัดได้
 
-แผงสถานะเรียกเฉพาะ API สาธารณะของสาขาฟิสิกส์ PR #3: `createState`, `step(state, input, dt)`, `getSpeed`, `getReadout` ไม่เรียกชื่อ `createSimulation` / `stepSimulation` / `readState` สาขา UI นี้ไม่มี `src/physics` ถ้าโมดูลหรือ export เหล่านี้ขาด ช่องความเร็วเป็นขีด ไม่คำนวณความเร็วเองบนหน้า
+แผงสถานะเรียกเฉพาะ API สาธารณะของสาขาฟิสิกส์ PR #3: `createState`, `step(state, input, dt)`, `getSpeed`, `getReadout` ไม่เรียกชื่อ `createSimulation` / `stepSimulation` / `readState` สาขารวมนี้มี `src/physics` ถ้าโมดูลหรือ export เหล่านี้ขาด ช่องความเร็วเป็นขีด ไม่คำนวณความเร็วเองบนหน้า
 
 ## งานถัดไปเมื่อมีแอสเซท
 

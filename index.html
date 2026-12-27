@@ -9,7 +9,7 @@
       content="แผงขับต้นฉบับของ Diao Motorsport — สถานะโมดูลจำลอง คำสั่งคีย์บอร์ด และลานปั้น ไม่ใช่ผังสนามจริง"
     />
     <title>Diao Motorsport — แผงขับต้นฉบับ</title>
-    <link rel="icon" href="./public/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./src/ui/styles.css" />
   </head>
   <body>
@@ -17,7 +17,7 @@
 
     <header class="masthead">
       <div class="stamp" aria-hidden="true">
-        <img src="./public/favicon.svg" width="48" height="48" alt="" />
+        <img src="./assets/favicon.svg" width="48" height="48" alt="" />
       </div>
       <div class="masthead-copy">
         <p class="eyebrow">DIAO MOTORSPORT</p>
@@ -43,7 +43,7 @@
       <section class="stage-panel" aria-labelledby="stage-title">
         <div class="panel-head">
           <h2 id="stage-title">ลานปั้นในสตูดิโอ</h2>
-          <p>แท่นดินเหนียวว่าง — ไม่ใช่เส้นทางแข่ง และยังไม่เคลื่อนตามฟิสิกส์</p>
+          <p>แท่นดินเหนียวว่าง — ไม่ใช่เส้นทางแข่ง ก้อนดินยังไม่เลื่อนตามความเร็วจำลอง</p>
         </div>
         <div class="stage" data-testid="studio-stage">
           <svg
@@ -61,7 +61,7 @@
             <rect class="studio-bench" x="48" y="150" width="544" height="120" rx="18" />
             <rect class="studio-bench-lip" x="40" y="248" width="560" height="22" rx="8" />
             <g class="clay-token" transform="translate(250 168)">
-              <image href="./public/clay-token.svg" width="140" height="72" />
+              <image href="./assets/clay-token.svg" width="140" height="72" />
             </g>
             <text class="studio-caption" x="320" y="46" text-anchor="middle">
               ต้นแบบดินเหนียว — ยังไม่ใช่เรขาคณิตสนาม
@@ -73,7 +73,7 @@
       <section class="hud-panel" aria-labelledby="hud-title">
         <div class="panel-head">
           <h2 id="hud-title">แผงสถานะ</h2>
-          <p>แถบคำสั่งมาจากคีย์บอร์ดหรือปุ่มสัมผัส ค่าจากตัวจำลองจะว่างไว้จนกว่าโมดูลจะเชื่อมจริง</p>
+          <p>แถบคำสั่งมาจากคีย์บอร์ดหรือปุ่มสัมผัส ความเร็วและเวลาจำลองมาจากโมดูลฟิสิกส์บนหน้านี้</p>
         </div>
 
         <div class="meter-grid">
@@ -234,7 +234,7 @@
 
     <footer class="colophon">
       <p>
-        Diao Motorsport — งานต้นฉบับของทีม ยังไม่เผยแพร่ ยังไม่เชื่อมตัวจำลองบนสาขา UI นี้
+        Diao Motorsport — งานต้นฉบับของทีม แผงนี้เชื่อมโมดูลจำลองแบบจุดมวลแล้ว พารามิเตอร์ยังเป็นค่าประมาณ
       </p>
     </footer>
 

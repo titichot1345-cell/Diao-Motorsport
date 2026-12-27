@@ -19,7 +19,8 @@ const MIME = {
   '.json': 'application/json',
 };
 
-assert.equal(fs.existsSync(path.join(ROOT, 'src/physics/index.js')), false, 'physics module must be absent on this branch');
+assert.equal(fs.existsSync(path.join(ROOT, 'src/physics/index.js')), true, 'combined slice must include the physics module');
+assert.equal(fs.existsSync(path.join(ROOT, 'public')), false, 'top-level public/ would hide the rest of the static app');
 
 function startServer() {
   const server = http.createServer((req, res) => {
@@ -52,6 +53,13 @@ async function withPage(browser, width, height, fn) {
   }
 }
 
+async function waitForPhysics(page, state) {
+  await page.waitForFunction((expected) => {
+    const el = document.querySelector('[data-testid="physics-status"]');
+    return el && el.dataset.state === expected && !el.textContent.includes('กำลังตรวจ');
+  }, state);
+}
+
 const server = await startServer();
 const port = server.address().port;
 const origin = `http://127.0.0.1:${port}`;
@@ -66,33 +74,35 @@ const browser = await playwright.launch({
 try {
   await withPage(browser, 1280, 800, async (page, uncaught) => {
     await page.goto(origin + '/', { waitUntil: 'load' });
+    await waitForPhysics(page, 'loaded');
     const status = page.getByTestId('physics-status');
-    await page.waitForFunction(() => {
-      const text = document.querySelector('[data-testid="physics-status"]')?.textContent || '';
-      return text.includes('โมดูลจำลอง') && !text.includes('กำลังตรวจ');
-    });
-    const statusText = await status.innerText();
-    assert.match(statusText, /โมดูลจำลองยังไม่อยู่บนสาขานี้/);
-    assert.equal(await status.getAttribute('data-state'), 'missing');
+    assert.match(await status.innerText(), /getSpeed/);
+    assert.equal(await status.getAttribute('data-state'), 'loaded');
     await assert.notEqual(await page.getByTestId('control-legend').innerText(), '');
     await assert.equal(await page.getByRole('button', { name: 'คันเร่ง' }).isVisible(), true);
+    assert.match(await page.getByTestId('sim-speed').innerText(), /0\.00 m\/s/);
+    assert.equal(await page.getByTestId('sim-source').innerText(), 'getSpeed / getReadout');
     await page.locator('body').click({ position: { x: 12, y: 12 } });
     await page.keyboard.down('w');
     await page.waitForFunction(() => document.querySelector('[data-readout="throttle"]')?.textContent === '100%');
-    await page.screenshot({ path: path.join(ARTIFACTS, 'hud_absent_desktop_throttle.png'), fullPage: true });
+    await page.waitForFunction(() => {
+      const text = document.querySelector('[data-testid="sim-speed"]')?.textContent || '';
+      const speed = Number.parseFloat(text);
+      return Number.isFinite(speed) && speed > 0;
+    });
+    await page.screenshot({ path: path.join(ARTIFACTS, 'hud_physics_desktop_throttle.png'), fullPage: true });
     await page.keyboard.up('w');
     await page.waitForFunction(() => document.querySelector('[data-readout="throttle"]')?.textContent === '0%');
-    assert.equal(await page.getByTestId('sim-speed').innerText(), '—');
-    assert.equal(await page.getByTestId('sim-time').innerText(), '—');
-    assert.equal(await page.getByTestId('sim-source').innerText(), 'ยังไม่ใช่ผลจำลอง');
+    await page.getByTestId('reset-button').click();
+    await page.waitForFunction(() => document.querySelector('[data-testid="sim-speed"]')?.textContent === '0.00 m/s');
     assert.equal(await page.getByTestId('runtime-errors').isHidden(), true);
     assert.deepEqual(uncaught, []);
-    await page.screenshot({ path: path.join(ARTIFACTS, 'hud_absent_desktop_idle.png'), fullPage: true });
+    await page.screenshot({ path: path.join(ARTIFACTS, 'hud_physics_desktop_reset.png'), fullPage: true });
   });
 
   await withPage(browser, 390, 844, async (page, uncaught) => {
     await page.goto(origin + '/', { waitUntil: 'load' });
-    await page.waitForFunction(() => document.querySelector('[data-testid="physics-status"]')?.dataset.state === 'missing');
+    await waitForPhysics(page, 'loaded');
     const throttle = page.getByTestId('touch-throttle');
     await throttle.scrollIntoViewIfNeeded();
     await assert.equal(await throttle.isVisible(), true);
@@ -101,13 +111,17 @@ try {
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
     await page.waitForFunction(() => document.querySelector('[data-readout="throttle"]')?.textContent === '100%');
+    await page.waitForFunction(() => {
+      const text = document.querySelector('[data-testid="sim-speed"]')?.textContent || '';
+      const speed = Number.parseFloat(text);
+      return Number.isFinite(speed) && speed > 0;
+    });
     await page.mouse.up();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     assert.ok(overflow <= 8, `unexpected horizontal overflow ${overflow}`);
-    assert.match(await page.getByTestId('physics-status').innerText(), /โมดูลจำลองยังไม่อยู่บนสาขานี้/);
-    assert.equal(await page.getByTestId('sim-speed').innerText(), '—');
+    assert.match(await page.getByTestId('physics-status').innerText(), /getSpeed/);
     assert.deepEqual(uncaught, []);
-    await page.screenshot({ path: path.join(ARTIFACTS, 'hud_absent_mobile_390.png'), fullPage: true });
+    await page.screenshot({ path: path.join(ARTIFACTS, 'hud_physics_mobile_390.png'), fullPage: true });
   });
 
   await withPage(browser, 1280, 800, async (page, uncaught) => {
@@ -179,7 +193,7 @@ export function getReadout(state) {
       });
     });
     await page.goto(origin + '/', { waitUntil: 'load' });
-    await page.waitForFunction(() => document.querySelector('[data-testid="physics-status"]')?.dataset.state === 'loaded');
+    await waitForPhysics(page, 'loaded');
     assert.match(await page.getByTestId('physics-status').innerText(), /getSpeed/);
     assert.match(await page.getByTestId('sim-speed').innerText(), /0\.00 m\/s/);
     assert.equal(await page.getByTestId('sim-source').innerText(), 'getSpeed / getReadout');
@@ -194,7 +208,7 @@ export function getReadout(state) {
     assert.deepEqual(uncaught, []);
   });
 
-  console.log(`PASS: HUD loads without physics, incomplete API stays dashed, PR3 stub drives getSpeed, Chromium ${browser.version()}`);
+  console.log(`PASS: combined HUD loads real physics, incomplete API stays dashed, PR3 stub drives getSpeed, Chromium ${browser.version()}`);
 } finally {
   await browser.close();
   server.close();

@@ -8,6 +8,8 @@ import {
 } from "../core/units";
 import type { DriveInput } from "../input/types";
 import { querySurface3, queryTrack, surfaceGrip } from "../track/query";
+import { surfaceProperties, wetSurfaceAdjust } from "../track/surface";
+import { applyLoadTransfer } from "./loads";
 import type { TrackLayout } from "../track/types";
 import { aeroForces, availableGripN } from "./aero";
 import {
@@ -41,10 +43,11 @@ import {
 
 import { VEHICLE_PARAMS, energySpecFromParams, type VehicleParams } from "./params";
 import {
+  integrateQuat,
   pitchFromQuat,
-  quatFromEulerYxz,
   quatFromYaw,
   quatInverseRotate,
+  quatNormalize,
   quatRotate,
   rollFromQuat,
   slerpQuat,
@@ -121,13 +124,13 @@ function applyEnergy(state: VehicleState, energy: EnergyState, dryMassKg: number
   state.massKg = liveVehicleMassKg(dryMassKg, energy.fuelKg);
 }
 
-function emptyWheel(): WheelRuntimeState {
+function emptyWheel(compressionM = 0.02, loadN = 0): WheelRuntimeState {
   return {
-    compressionM: 0.02,
+    compressionM,
     compressionVelMs: 0,
     omegaRadS: 0,
     steerRad: 0,
-    loadN: 0,
+    loadN,
     slipRatio: 0,
     slipAngleRad: 0,
     surface: "asphalt",
@@ -182,7 +185,11 @@ export function createVehicleState(
   };
   const q = quatFromYaw(pose.headingRad);
   const ground = queryTrack(track, { x: pose.xM, y: pose.yM });
-  const zM = ground.elevationM + params.rideHeightM + params.wheelRadiusM;
+  const liveMassKg = liveVehicleMassKg(dryMassKg, energy.fuelKg);
+  const staticSagM = (liveMassKg * STANDARD_GRAVITY_M_S2) / (4 * Math.max(1, params.springRateNpm));
+  const zM = ground.elevationM + params.rideHeightM + params.wheelRadiusM - staticSagM;
+  const cornerLoadN = (liveMassKg * STANDARD_GRAVITY_M_S2) / 4;
+  const restWheel = emptyWheel(staticSagM, cornerLoadN);
   return {
     timeS: 0,
     xM: pose.xM,
@@ -230,7 +237,7 @@ export function createVehicleState(
     heaveMs: 0,
     surgeMs: 0,
     swayMs: 0,
-    wheels: { fl: emptyWheel(), fr: emptyWheel(), rl: emptyWheel(), rr: emptyWheel() },
+    wheels: { fl: { ...restWheel }, fr: { ...restWheel }, rl: { ...restWheel }, rr: { ...restWheel } },
     brakeTempC: 80,
     shiftTimerS: 0,
     drsActive: false,
@@ -405,7 +412,6 @@ export function integrateVehicle(
 
   let force: Vec3 = { x: 0, y: -mass * g, z: 0 };
   let torqueBody: Vec3 = { x: 0, y: 0, z: 0 };
-  const loads: number[] = [];
 
   for (const id of WHEEL_IDS) {
     const local = offsets[id];
@@ -414,21 +420,24 @@ export function integrateVehicle(
     const wy = next.yM - worldOff.z;
     const surface = querySurface3(track, wx, wy);
     const staticSagM = (mass * g) / (4 * Math.max(1, params.springRateNpm));
-    const ride = params.rideHeightM + params.wheelRadiusM + staticSagM;
+    const ride = params.rideHeightM + params.wheelRadiusM;
     const compression = clamp(ride - (next.zM + worldOff.y - surface.heightM), 0, params.suspensionTravelM + staticSagM);
     const prev = next.wheels[id].compressionM;
     const vel = (compression - prev) / Math.max(dtS, 1e-4);
-    const damper = vel > 0 ? params.damperBumpNsM : params.damperReboundNsM;
-    let spring = compression * params.springRateNpm + vel * damper;
-    if (compression >= params.suspensionTravelM - 1e-4) spring += (compression - params.suspensionTravelM + 0.004) * params.springRateNpm * 8;
+    const props = wetSurfaceAdjust(surfaceProperties(surface.surface === "barrier" ? "grass" : surface.surface), waterDepthMm);
+    const damper = (vel > 0 ? params.damperBumpNsM : params.damperReboundNsM) * props.damperScale;
+    const springOnly = compression * params.springRateNpm;
+    const damperForce = clamp(vel * damper, -springOnly * 0.85, mass * g * 0.9);
+    let spring = springOnly + damperForce;
+    if (compression >= params.suspensionTravelM - 1e-4) {
+      spring += (compression - params.suspensionTravelM + 0.004) * params.springRateNpm * 6;
+    }
     spring = Math.max(0, spring);
     const onSurface = next.zM - surface.heightM < params.wheelRadiusM + params.rideHeightM + params.suspensionTravelM + 0.12;
-    if (spring < mass * g * 0.08 && onSurface) spring = mass * g * 0.22;
-    next.wheels[id].compressionM = Math.max(compression, onSurface ? 0.008 : 0);
+    next.wheels[id].compressionM = Math.min(params.suspensionTravelM, Math.max(compression, onSurface ? 0.004 : 0));
     next.wheels[id].compressionVelMs = vel;
     next.wheels[id].surface = surface.surface;
     next.wheels[id].loadN = spring;
-    loads.push(spring);
     const n = surface.normal;
     force.x += n.x * spring;
     force.y += n.y * spring;
@@ -442,7 +451,28 @@ export function integrateVehicle(
   next.wheels.rl.loadN = Math.max(0, next.wheels.rl.loadN + arbR);
   next.wheels.rr.loadN = Math.max(0, next.wheels.rr.loadN - arbR);
 
-  const downEach = aero.downforceN * 0.25;
+  const transferred = applyLoadTransfer(
+    {
+      fl: next.wheels.fl.loadN,
+      fr: next.wheels.fr.loadN,
+      rl: next.wheels.rl.loadN,
+      rr: next.wheels.rr.loadN,
+    },
+    {
+      massKg: mass,
+      cgHeightM: params.cgHeightM,
+      wheelbaseM: params.wheelbaseM,
+      trackWidthM: params.halfWidthM * 1.64,
+      axMs2: clamp(next.lastAxMs2, -14, 12),
+      ayMs2: clamp(next.yawRateRadS * next.uMs, -18, 18),
+      downforceFrontN: aero.downforceFrontN,
+      downforceRearN: aero.downforceRearN,
+    },
+  );
+  next.wheels.fl.loadN = transferred.fl;
+  next.wheels.fr.loadN = transferred.fr;
+  next.wheels.rl.loadN = transferred.rl;
+  next.wheels.rr.loadN = transferred.rr;
   force.y -= aero.downforceN;
 
   const muBase = (params.tireGrip / 1.38) * tireGrip * realroadGrip * (1 + forgiveness * 0.25);
@@ -486,8 +516,9 @@ export function integrateVehicle(
     const front = id === "fl" || id === "fr";
     const steer = front ? next.steerRad : 0;
     next.wheels[id].steerRad = steer;
-    const load = next.wheels[id].loadN + downEach;
-    const mu = surfaceGrip(next.wheels[id].surface) * muBase * hydro * (0.92 + 0.08 * Math.min(1, load / (mass * g * 0.3)));
+    const load = next.wheels[id].loadN;
+    const props = wetSurfaceAdjust(surfaceProperties(next.wheels[id].surface), waterDepthMm);
+    const mu = props.grip * (params.tireGrip / 1.38) * tireGrip * realroadGrip * hydro * (1 + forgiveness * 0.25) * (0.9 + 0.1 * Math.min(1, load / (mass * g * 0.28)));
     const peak = mu * Math.max(80, load);
     const vx = bodyVel.x - next.yawRateRadS * offsets[id].z;
     const vz = bodyVel.z + next.yawRateRadS * offsets[id].x;
@@ -498,8 +529,10 @@ export function integrateVehicle(
     const slipAngle = Math.atan2(lat, Math.max(2.2, Math.abs(long)));
     next.wheels[id].slipRatio = slipRatio;
     next.wheels[id].slipAngleRad = slipAngle;
-    let fx = pacejkaLite(slipRatio, 12, peak);
-    let fy = -pacejkaLite(slipAngle, 14, peak);
+    const slipScale = props.slipStiffnessScale;
+    const latStiff = (front ? params.corneringStiffnessFront : params.corneringStiffnessRear) / 7000;
+    let fx = pacejkaLite(slipRatio, 11 * slipScale, peak);
+    let fy = -pacejkaLite(slipAngle, latStiff * slipScale, peak);
     let driveShare = driven.includes(id) ? driveForce / driven.length : 0;
     if (params.hybridSystem === "lmh-awd" && (id === "fl" || id === "fr")) driveShare += ersForce / 2;
     fx += driveShare;
@@ -521,8 +554,10 @@ export function integrateVehicle(
     force.y += worldF.y;
     force.z += worldF.z;
     torqueBody.y += offsets[id].x * fyBody - offsets[id].z * fxBody;
-    torqueBody.x += offsets[id].z * (next.wheels[id].loadN - mass * g * 0.25) * 0.12;
-    torqueBody.z += -offsets[id].x * (next.wheels[id].loadN - mass * g * 0.25) * 0.12;
+    torqueBody.x += offsets[id].z * (next.wheels[id].loadN - mass * g * 0.25) * 0.045;
+    torqueBody.z += -offsets[id].x * (next.wheels[id].loadN - mass * g * 0.25) * 0.045;
+    torqueBody.x -= next.rollRateRadS * params.damperBumpNsM * 0.018;
+    torqueBody.z -= next.pitchRateRadS * params.damperBumpNsM * 0.02;
     const driveOmega = long / Math.max(0.15, params.wheelRadiusM);
     next.wheels[id].omegaRadS += ((driveOmega - omega) * 18 + (fx * params.wheelRadiusM) / 1.4) * dtS;
   }
@@ -533,7 +568,14 @@ export function integrateVehicle(
     force.x -= (next.vxMs / speedHoriz) * drag;
     force.z -= (next.vzMs / speedHoriz) * drag;
   }
-  const rolling = params.rollingResistance * (mass * g + aero.downforceN);
+  const surfaceRoll =
+    (surfaceProperties(next.wheels.fl.surface).rollingResistance +
+      surfaceProperties(next.wheels.fr.surface).rollingResistance +
+      surfaceProperties(next.wheels.rl.surface).rollingResistance +
+      surfaceProperties(next.wheels.rr.surface).rollingResistance) *
+    0.25;
+  const wetRoll = clamp(waterDepthMm / 4.5, 0, 1) * 0.01;
+  const rolling = (params.rollingResistance * 0.45 + surfaceRoll + wetRoll) * (mass * g + aero.downforceN);
   if (speedHoriz > 0.15) {
     force.x -= (next.vxMs / speedHoriz) * rolling;
     force.z -= (next.vzMs / speedHoriz) * rolling;
@@ -543,31 +585,32 @@ export function integrateVehicle(
   next.vyMs += (force.y / mass) * dtS;
   next.vzMs += (force.z / mass) * dtS;
 
-  const omegaBody: Vec3 = { x: next.rollRateRadS, y: next.yawRateRadS, z: next.pitchRateRadS };
   next.rollRateRadS += (torqueBody.x / Math.max(40, params.inertiaRollKgM2)) * dtS;
   next.yawRateRadS += (torqueBody.y / Math.max(40, params.yawInertiaKgM2)) * dtS;
   next.pitchRateRadS += (torqueBody.z / Math.max(40, params.inertiaPitchKgM2)) * dtS;
-  next.rollRateRadS *= 0.86;
-  next.pitchRateRadS *= 0.86;
-  next.yawRateRadS *= 0.999;
+  next.rollRateRadS *= 0.94;
+  next.pitchRateRadS *= 0.94;
+  next.yawRateRadS *= 0.998;
   if (Math.abs(next.steerRad) > 0.02 && Math.abs(next.uMs) > 3) {
     const bicycleYaw = (next.uMs / Math.max(1.2, params.wheelbaseM)) * Math.tan(next.steerRad);
-    next.yawRateRadS += (bicycleYaw - next.yawRateRadS) * 0.18;
+    next.yawRateRadS += (bicycleYaw - next.yawRateRadS) * 0.11;
   }
   if (params.drivetrain === "fwd" && throttleCmd > 0.2) {
-    next.yawRateRadS += next.steerRad * throttleCmd * 0.55;
+    next.yawRateRadS += next.steerRad * throttleCmd * 0.22;
   }
-  if (params.drivetrain === "fwd" && throttleCmd < 0.05 && Math.abs(next.uMs) > 8) {
-    next.yawRateRadS += next.steerRad * 0.12;
-  }
-  next.rollRateRadS = clamp(next.rollRateRadS, -2.4, 2.4);
-  next.pitchRateRadS = clamp(next.pitchRateRadS, -2.4, 2.4);
+  next.rollRateRadS = clamp(next.rollRateRadS, -2.8, 2.8);
+  next.pitchRateRadS = clamp(next.pitchRateRadS, -2.8, 2.8);
+  next.yawRateRadS = clamp(next.yawRateRadS, -4.2, 4.2);
 
-  const yaw = wrapAngle(yawFromQuat(q) + next.yawRateRadS * dtS);
-  const pitch = clamp(pitchFromQuat(q) + next.pitchRateRadS * dtS, -0.18, 0.18);
-  const roll = clamp(rollFromQuat(q) + next.rollRateRadS * dtS, -0.16, 0.16);
-  const qNext = quatFromEulerYxz(yaw, pitch, roll);
-  writeQuat(next, qNext);
+  const pitchLimit = params.suspensionTravelM > 0.12 ? 0.24 : 0.18;
+  const rollLimit = params.suspensionTravelM > 0.12 ? 0.22 : 0.16;
+  let qNext = integrateQuat(q, { x: next.rollRateRadS, y: next.yawRateRadS, z: next.pitchRateRadS }, dtS);
+  if (Math.abs(pitchFromQuat(qNext)) > pitchLimit || Math.abs(rollFromQuat(qNext)) > rollLimit) {
+    qNext = integrateQuat(q, { x: 0, y: next.yawRateRadS, z: 0 }, dtS);
+    next.pitchRateRadS *= 0.4;
+    next.rollRateRadS *= 0.4;
+  }
+  writeQuat(next, quatNormalize(qNext));
 
   next.xM += next.vxMs * dtS;
   next.zM += next.vyMs * dtS;
@@ -582,11 +625,24 @@ export function integrateVehicle(
     if (next.vyMs < 0) next.vyMs *= -0.12;
   }
   const staticSagM = (next.massKg * g) / (4 * Math.max(1, params.springRateNpm));
-  const targetZ = after.elevationM + params.rideHeightM + params.wheelRadiusM;
-  next.zM += (targetZ - next.zM) * clamp(10 * dtS, 0, 0.4);
-  next.zM = clamp(next.zM, after.elevationM + params.wheelRadiusM * 0.45, targetZ + params.suspensionTravelM + staticSagM + 0.08);
-  if (next.vyMs > 2.5) next.vyMs = 2.5;
-  if (next.vyMs < -3.5) next.vyMs = -3.5;
+  const restZ = after.elevationM + params.rideHeightM + params.wheelRadiusM - staticSagM;
+  next.zM += (restZ - next.zM) * clamp(6 * dtS, 0, 0.18);
+  next.zM = clamp(
+    next.zM,
+    after.elevationM + params.wheelRadiusM * 0.42,
+    restZ + params.suspensionTravelM + 0.08,
+  );
+  if (next.vyMs > 4.2) next.vyMs = 4.2;
+  if (next.vyMs < -5.5) next.vyMs = -5.5;
+  if (![next.xM, next.yM, next.zM, next.vxMs, next.vyMs, next.vzMs, next.yawRateRadS].every(Number.isFinite)) {
+    next.vxMs = 0;
+    next.vyMs = 0;
+    next.vzMs = 0;
+    next.yawRateRadS = 0;
+    next.rollRateRadS = 0;
+    next.pitchRateRadS = 0;
+    next.zM = restZ;
+  }
 
   const bodyAfter = quatInverseRotate(qNext, { x: next.vxMs, y: next.vyMs, z: next.vzMs });
   next.uMs = bodyAfter.x;
@@ -627,8 +683,6 @@ export function integrateVehicle(
   );
 
   resolveBarrier(next, track, params);
-  void omegaBody;
-  void loads;
   return next;
 }
 

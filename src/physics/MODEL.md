@@ -60,6 +60,16 @@ Every default vehicle/environment number in `DEFAULT_PARAMS` is **estimated**. S
 
 The browser game uses a 6DOF rigid-body chassis: world position, quaternion orientation, surge/sway/heave, roll/pitch/yaw, four-corner suspension, combined-slip tyres, class presets, and auto/manual gears including reverse and neutral. Parameters in `params.ts` and `classProfiles.ts` are **estimated**. Fixed tick remains 120 Hz.
 
+### 6DOF tuning notes (estimated)
+
+- Rest ride height includes static spring sag `m g / (4 k)` so the chassis is not kinematically pulled back to the unloaded pose.
+- Quasi-static load transfer uses CG height, wheelbase, and track width (`loads.ts`). This is a playable approximation, not a correlated multibody model.
+- Downforce is split by estimated aero balance.
+- Surface tables in `src/track/surface.ts` scale peak grip, slip stiffness, rolling resistance, and damper response for asphalt, gravel, dirt, snow, ice, wet water film, and mixed rally patches.
+- Mixed rally stages (`surfaceProfile: "mixed"`) use a deterministic estimated patch map; they are not surveyed surface logs.
+- Roll/pitch/yaw rates are clamped for 120 Hz stability on kerbs, camber, and standing starts.
+- AI skill tiers use pace scales 0.60–1.20 matching 60–120% skill. AI remains a kinematic line follower, not a second 6DOF solver.
+
 ### Clock and units
 
 - Fixed tick: 120 Hz
@@ -71,12 +81,12 @@ The browser game uses a 6DOF rigid-body chassis: world position, quaternion orie
 - Automatic 6-speed gearbox with an estimated torque curve
 - Longitudinal drive and brake, quadratic drag, rolling resistance
 - Bicycle-model slip angles and linear cornering stiffness, clipped to a surface-dependent friction circle
-- Surface grip: asphalt, kerb, grass
+- Surface grip, slip stiffness, rolling resistance, and damping: asphalt, concrete, kerb, gravel, dirt, grass, snow, ice, plus wet water film
 - Barrier response projects the car back inside the track envelope and damps outward velocity
 
 ### Limits
 
-No suspension, tyre temperature, or ABS. Combined slip is a friction-circle clip, not a full Pacejka model. Phase 2 adds estimated downforce as extra vertical load and per-car tyre grip. Parameters remain estimated or estimated-fictional; they are not correlated homologation values.
+The 6DOF solver uses estimated spring-damper contacts, quasi-static load transfer, and a lite combined-slip tyre. It is not a Pacejka or homologation model. A light ride-height constraint keeps the chassis near static sag at 120 Hz. Parameters remain estimated or estimated-fictional.
 
 ## Phase 3 realism layer
 

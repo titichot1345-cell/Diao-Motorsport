@@ -1,5 +1,8 @@
 import { distSq, dot, leftNormal, normalize, sub, type Vec2 } from "../core/math";
+import { onRoadSurface, surfaceGrip } from "./surface";
 import type { SurfaceKind, TrackLayout, TrackQuery, TrackSample } from "./types";
+
+export { surfaceGrip };
 
 function wrapS(s: number, lengthM: number): number {
   return ((s % lengthM) + lengthM) % lengthM;
@@ -130,7 +133,8 @@ function queryOpenTrack(track: TrackLayout, point: Vec2): TrackQuery {
   const lateralM = dot(sub(point, nearest), normal);
   const halfWidthM = (a.halfWidthM ?? track.roadHalfWidthM) * (1 - t) + (b.halfWidthM ?? track.roadHalfWidthM) * t;
   const onRoad = Math.abs(lateralM) <= halfWidthM + 0.05;
-  const surface = onRoad ? (track.defaultSurface ?? "gravel") : classifySurface(track, lateralM, false, halfWidthM);
+  const s = a.s + (b.s - a.s) * t;
+  const surface = onRoad ? onRoadSurface(track, s) : classifySurface(track, lateralM, false, halfWidthM);
   const span = Math.max(1e-9, b.s - a.s);
   const bankSlope = (a.bankSlope ?? 0) + ((b.bankSlope ?? 0) - (a.bankSlope ?? 0)) * t;
   const elevationM = a.elevationM + (b.elevationM - a.elevationM) * t;
@@ -139,7 +143,7 @@ function queryOpenTrack(track: TrackLayout, point: Vec2): TrackQuery {
   const nz = normal.y * bankSlope + tangent.y * grade;
   const nLen = Math.hypot(nx, 1, nz) || 1;
   return {
-    s: a.s + (b.s - a.s) * t,
+    s,
     lateralM,
     surface,
     onRoad,
@@ -220,29 +224,6 @@ export function queryTrack(track: TrackLayout, point: Vec2): TrackQuery {
 
 export function elevationAt(track: TrackLayout, point: Vec2): number {
   return queryTrack(track, point).elevationM;
-}
-
-export function surfaceGrip(surface: SurfaceKind): number {
-  switch (surface) {
-    case "asphalt":
-      return 1.38;
-    case "kerb":
-      return 1.08;
-    case "concrete":
-      return 1.22;
-    case "grass":
-      return 0.48;
-    case "gravel":
-      return 0.62;
-    case "dirt":
-      return 0.58;
-    case "snow":
-      return 0.34;
-    case "ice":
-      return 0.18;
-    case "barrier":
-      return 0.9;
-  }
 }
 
 export function isInsideBarrier(track: TrackLayout, point: Vec2, marginM = 0): boolean {

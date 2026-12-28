@@ -9,6 +9,7 @@ import type { UiClassGroup, VehicleParams } from "../physics/params";
 import type { VehicleState } from "../physics/types";
 import { queryTrack, stationIndex } from "../track/query";
 import { generateRacingLine } from "../track/racingLine";
+import { surfaceProperties } from "../track/surface";
 import type { TrackLayout } from "../track/types";
 import { pitLanePose, type PitLaneSpec } from "../track/pitLane";
 import {
@@ -58,33 +59,28 @@ function wrapDeltaS(from: number, to: number, lengthM: number): number {
 }
 
 function sampleAtS(track: TrackLayout, sM: number) {
-  if (track.closed === false) {
-    const s = Math.min(track.lengthM, Math.max(0, sM));
-    const i = stationIndex(track, s);
-    const a = track.samples[i];
-    const b = track.samples[Math.min(i + 1, track.samples.length - 1)];
-    return s - a.s <= b.s - s ? a : b;
-  }
-  const s = ((sM % track.lengthM) + track.lengthM) % track.lengthM;
-  let best = track.samples[0];
-  let bestDs = Infinity;
-  for (const sample of track.samples) {
-    const ds = Math.min(Math.abs(sample.s - s), track.lengthM - Math.abs(sample.s - s));
-    if (ds < bestDs) {
-      bestDs = ds;
-      best = sample;
-    }
-  }
-  return best;
+  const s = track.closed === false ? Math.min(track.lengthM, Math.max(0, sM)) : ((sM % track.lengthM) + track.lengthM) % track.lengthM;
+  const i = stationIndex(track, s);
+  const a = track.samples[i];
+  const b = track.samples[Math.min(i + 1, track.samples.length - 1)];
+  return s - a.s <= b.s - s ? a : b;
+}
+
+function surfacePaceScale(track: TrackLayout, sM: number): number {
+  const sample = sampleAtS(track, sM);
+  const kind = queryTrack(track, sample.position).surface;
+  const gripScale = clamp(surfaceProperties(kind === "barrier" ? "grass" : kind).grip / 1.38, 0.28, 1);
+  return 0.55 + 0.45 * gripScale;
 }
 
 function cornerSpeedMS(track: TrackLayout, sM: number, classId: UiClassGroup, lookM: number): number {
   let minSpeed = CLASS_TOP_SPEED_M_S[classId];
-  const steps = 8;
+  const steps = 10;
+  const pace = surfacePaceScale(track, sM);
   for (let i = 1; i <= steps; i += 1) {
     const sample = sampleAtS(track, sM + (lookM * i) / steps);
     const kappa = Math.max(1e-4, Math.abs(sample.curvature));
-    const v = Math.sqrt(CLASS_LAT_ACCEL_M_S2[classId] / kappa);
+    const v = Math.sqrt((CLASS_LAT_ACCEL_M_S2[classId] * pace) / kappa);
     minSpeed = Math.min(minSpeed, v);
   }
   return minSpeed;
@@ -141,20 +137,26 @@ export function stepAiDriver(driver: AiDriverState, params: VehicleParams, ctx: 
     if (other.id === next.id) continue;
     const ahead = ctx.track.closed === false ? other.sM - query.s : wrapDeltaS(query.s, other.sM, ctx.track.lengthM);
     const behind = ctx.track.closed === false ? query.s - other.sM : wrapDeltaS(other.sM, query.s, ctx.track.lengthM);
-    if (ahead > 3 && ahead < 22) {
+    if (ahead > 3 && ahead < 26) {
       const slipstream = ahead < 14 && Math.abs(other.lateralM - query.lateralM) < 1.6;
       if (slipstream) targetSpeed = Math.max(targetSpeed, other.speedMS + 1.4 * profile.paceScale);
       else targetSpeed = Math.min(targetSpeed, Math.max(8, other.speedMS - 1.2));
       if (Math.abs(other.lateralM - query.lateralM) < 2.1) {
-        const passSide = profile.skillPct >= 90 ? (query.lateralM >= 0 ? -2.8 : 2.8) : query.lateralM >= 0 ? -2.2 : 2.2;
-        targetLat = query.lateralM + passSide;
+        const preferred = next.targetLateralM >= other.lateralM ? 1 : -1;
+        const passSide = (profile.skillPct >= 90 ? 2.8 : 2.2) * preferred;
+        targetLat = clamp(other.lateralM + passSide, -(ctx.track.roadHalfWidthM - 0.9), ctx.track.roadHalfWidthM - 0.9);
       }
     }
     if (behind > 2 && behind < 16 && Math.abs(other.lateralM - query.lateralM) < 2.4 && profile.skillPct >= 100) {
-      targetLat = query.lateralM + (other.lateralM >= query.lateralM ? -1.1 : 1.1);
+      targetLat = clamp(
+        query.lateralM + (other.lateralM >= query.lateralM ? -1.1 : 1.1),
+        -(ctx.track.roadHalfWidthM - 0.9),
+        ctx.track.roadHalfWidthM - 0.9,
+      );
     }
     if (CLASS_RANK[other.classId] > classRank && behind > 3 && behind < 38) {
-      targetLat = query.lateralM >= 0 ? ctx.track.roadHalfWidthM - 1.1 : -(ctx.track.roadHalfWidthM - 1.1);
+      const yieldSide = query.lateralM >= 0 ? 1 : -1;
+      targetLat = yieldSide * (ctx.track.roadHalfWidthM - 1.1);
       targetSpeed *= 0.92;
     }
   }
@@ -164,9 +166,14 @@ export function stepAiDriver(driver: AiDriverState, params: VehicleParams, ctx: 
   }
 
   const speed = Math.hypot(next.vehicle.uMs, next.vehicle.vMs);
-  const accel = targetSpeed > speed ? 7.4 * profile.paceScale : -11.5;
-  const nextSpeed = Math.max(0, speed + accel * ctx.dtS);
-  next.targetLateralM += clamp(targetLat - next.targetLateralM, -3.4 * ctx.dtS, 3.4 * ctx.dtS);
+  const stuck = speed < 3.2 && !ctx.hold;
+  if (stuck) targetSpeed = Math.max(targetSpeed, 12 * profile.paceScale);
+  const accel = targetSpeed > speed ? 7.8 * profile.paceScale : -12.4;
+  const nextSpeed = Math.max(stuck ? 2.4 : 0, speed + accel * ctx.dtS);
+  const latLimit = Math.max(0.8, (query.halfWidthM ?? ctx.track.roadHalfWidthM) - 0.85);
+  targetLat = clamp(targetLat, -latLimit, latLimit);
+  next.targetLateralM += clamp(targetLat - next.targetLateralM, -2.6 * ctx.dtS, 2.6 * ctx.dtS);
+  next.targetLateralM = clamp(next.targetLateralM, -latLimit, latLimit);
 
   if (next.inPit) {
     const pose = pitLanePose(ctx.track, ctx.pit, query.s + nextSpeed * ctx.dtS);
@@ -180,15 +187,23 @@ export function stepAiDriver(driver: AiDriverState, params: VehicleParams, ctx: 
       next.inPit = false;
     }
   } else {
-    const look = sampleAtS(ctx.track, query.s + Math.max(6, nextSpeed * 0.35));
+    const lookAheadM = Math.max(8, nextSpeed * 0.42);
+    const look = sampleAtS(ctx.track, query.s + lookAheadM);
     const xM = look.position.x + look.normal.x * next.targetLateralM;
     const yM = look.position.y + look.normal.y * next.targetLateralM;
     const desiredHeading = Math.atan2(yM - next.vehicle.yM, xM - next.vehicle.xM);
+    const yawCap = clamp(1.15 + nextSpeed * 0.035, 1.2, 3.4);
     next.vehicle.headingRad = wrapAngle(
-      next.vehicle.headingRad + clamp(wrapAngle(desiredHeading - next.vehicle.headingRad), -1.8 * ctx.dtS, 1.8 * ctx.dtS),
+      next.vehicle.headingRad + clamp(wrapAngle(desiredHeading - next.vehicle.headingRad), -yawCap * ctx.dtS, yawCap * ctx.dtS),
     );
     next.vehicle.xM += Math.cos(next.vehicle.headingRad) * nextSpeed * ctx.dtS;
     next.vehicle.yM += Math.sin(next.vehicle.headingRad) * nextSpeed * ctx.dtS;
+    const recovered = queryTrack(ctx.track, { x: next.vehicle.xM, y: next.vehicle.yM });
+    if (Math.abs(recovered.lateralM) > latLimit + 0.6) {
+      next.vehicle.xM = recovered.nearest.x + recovered.normal.x * Math.sign(recovered.lateralM) * latLimit;
+      next.vehicle.yM = recovered.nearest.y + recovered.normal.y * Math.sign(recovered.lateralM) * latLimit;
+      next.vehicle.headingRad = recovered.headingRad;
+    }
   }
 
   next.vehicle.uMs = nextSpeed;

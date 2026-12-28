@@ -6,6 +6,7 @@
 import * as THREE from "three";
 import type { VehicleState } from "../physics/types";
 import { ParticlePool, planSurfaceVfx, type VfxKind } from "./vfxMath";
+import { vfxBudgetForQuality, type QualitySetting, type QualityTier } from "./qualityScaler";
 
 const KIND_ORDER: VfxKind[] = ["smoke", "dust", "snow", "mist", "spark"];
 
@@ -37,7 +38,7 @@ export interface SurfaceVfxInput {
   uiClass: string;
   wet01: number;
   bottoming01: number;
-  quality: "low" | "auto" | "high";
+  quality: QualitySetting | QualityTier;
 }
 
 export class SurfaceVfx {
@@ -99,7 +100,7 @@ export class SurfaceVfx {
       bottoming01: input.bottoming01,
       uiClass: input.uiClass,
     });
-    const budget = input.quality === "low" ? 0.45 : input.quality === "auto" ? 0.75 : 1;
+    const budget = vfxBudgetForQuality(input.quality);
     const heading = state.headingRad;
     const backX = -Math.cos(heading);
     const backY = -Math.sin(heading);

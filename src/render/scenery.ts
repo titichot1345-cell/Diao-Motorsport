@@ -1,116 +1,134 @@
 import * as THREE from "three";
-import type { TrackLayout } from "../track/types";
+import type { TrackLayout, TrackSample } from "../track/types";
 import { layoutBrakeBoards } from "../track/brakeBoardLayout";
 import { GANTRY_CLEARANCE_M } from "../track/environmentSpec";
+import { stationIndex } from "../track/query";
 import { pbr, palette } from "./materials";
 import { toWorld } from "./coords";
 import { crossSectionHeightM, sampleHalfWidthM } from "./roadProfile";
 import { buildTerrainMesh, createContourSampler, type ContourScratch } from "./terrainField";
+import {
+  QUALITY_PROFILES,
+  type LodBands,
+} from "./qualityScaler";
+import {
+  anchorsOfKind,
+  planTracksideAnchors,
+  resolveAnchorTier,
+  type SceneryAnchor,
+  type TreeVariant,
+} from "./sceneryPlan";
+import {
+  grandstandGeometry,
+  grassGeometry,
+  marshalGeometry,
+  sceneryMaterial,
+  treeGeometry,
+  type MeshTier,
+} from "./sceneryGeometry";
 
-function makeTreeTexture(): THREE.CanvasTexture | THREE.DataTexture {
-  if (typeof document === "undefined") {
-    const data = new Uint8Array([36, 61, 34, 255]);
-    const tex = new THREE.DataTexture(data, 1, 1);
-    tex.needsUpdate = true;
-    return tex;
-  }
-  const canvas = document.createElement("canvas");
-  canvas.width = 64;
-  canvas.height = 128;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) {
-    const data = new Uint8Array([36, 61, 34, 255]);
-    const tex = new THREE.DataTexture(data, 1, 1);
-    tex.needsUpdate = true;
-    return tex;
-  }
-  ctx.clearRect(0, 0, 64, 128);
-  ctx.fillStyle = "#3a2a1c";
-  ctx.fillRect(29, 78, 6, 50);
-  ctx.fillStyle = "#243D22";
-  ctx.beginPath();
-  ctx.moveTo(32, 8);
-  ctx.lineTo(58, 86);
-  ctx.lineTo(6, 86);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = "#35522C";
-  ctx.beginPath();
-  ctx.moveTo(32, 22);
-  ctx.lineTo(52, 78);
-  ctx.lineTo(12, 78);
-  ctx.closePath();
-  ctx.fill();
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
+const TREE_VARIANTS: readonly TreeVariant[] = ["conifer", "deciduous", "palm", "urban"];
+
+interface LodBatch {
+  anchors: SceneryAnchor[];
+  near: THREE.InstancedMesh;
+  mid: THREE.InstancedMesh;
+  far: THREE.InstancedMesh;
+  faceFar: boolean;
+  densityKind: boolean;
 }
 
-function instancedTrees(track: TrackLayout, sampleAt: (x: number, y: number, out: ContourScratch) => void): THREE.InstancedMesh {
-  const texture = makeTreeTexture();
-  const material = new THREE.MeshStandardMaterial({
-    map: texture,
-    transparent: true,
-    alphaTest: 0.35,
-    side: THREE.DoubleSide,
-    roughness: 0.9,
-    metalness: 0,
-  });
-  const geo = new THREE.PlaneGeometry(3.2, 7.4);
-  const maxCount = Math.min(1800, Math.max(80, Math.round(track.lengthM / 4)));
-  const mesh = new THREE.InstancedMesh(geo, material, maxCount);
-  mesh.name = "treeline";
-  mesh.castShadow = false;
-  const dummy = new THREE.Object3D();
-  const scratch: ContourScratch = { heightM: 0, distM: 0, lateralM: 0 };
-  const n = track.samples.length;
-  const step = Math.max(2, Math.round(n / Math.min(maxCount / 2, 700)));
-  let count = 0;
-  for (let i = 0; i < n && count < maxCount; i += step) {
-    const sample = track.samples[i];
-    for (const side of [1, -1] as const) {
-      if (count >= maxCount) break;
-      const lat = track.barrierOffsetM + 7 + ((i + side + 3) % 5);
-      const x = sample.position.x + sample.normal.x * side * lat;
-      const y = sample.position.y + sample.normal.y * side * lat;
-      sampleAt(x, y, scratch);
-      dummy.position.copy(toWorld(x, y, scratch.heightM + 3.7));
-      dummy.rotation.set(0, Math.atan2(sample.tangent.x, sample.tangent.y) + (side > 0 ? 0.2 : -0.2), 0);
-      dummy.scale.setScalar(0.85 + ((i + side) % 5) * 0.06);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(count, dummy.matrix);
-      count += 1;
-    }
-  }
-  mesh.count = count;
-  mesh.userData.instanceCount = count;
+export interface SceneryLodHandle {
+  update(cameraX: number, cameraTrackY: number, bands: LodBands, foliageDensity: number): void;
+}
+
+function makeInstanced(geometry: THREE.BufferGeometry, capacity: number, castShadow: boolean): THREE.InstancedMesh {
+  const mesh = new THREE.InstancedMesh(geometry, sceneryMaterial(), Math.max(1, capacity));
+  mesh.count = 0;
+  mesh.castShadow = castShadow;
+  mesh.receiveShadow = true;
+  mesh.frustumCulled = false;
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   return mesh;
 }
 
-function grandstand(x: number, y: number, elevationM: number, yaw: number): THREE.Group {
-  const group = new THREE.Group();
-  group.name = "grandstand";
-  for (let i = 0; i < 6; i += 1) {
-    const row = new THREE.Mesh(new THREE.BoxGeometry(22, 0.55, 1.5), pbr(palette.stand, 0.7, 0.12));
-    row.position.set(0, 0.35 + i * 0.55, -i * 1.25);
-    row.castShadow = true;
-    row.receiveShadow = true;
-    group.add(row);
+class SceneryLod implements SceneryLodHandle {
+  private readonly batches: LodBatch[] = [];
+  private readonly position = new THREE.Vector3();
+  private readonly quaternion = new THREE.Quaternion();
+  private readonly scale = new THREE.Vector3(1, 1, 1);
+  private readonly matrix = new THREE.Matrix4();
+  private readonly axisY = new THREE.Vector3(0, 1, 0);
+
+  add(parent: THREE.Object3D, name: string, anchors: SceneryAnchor[], geometryFor: (tier: MeshTier) => THREE.BufferGeometry, faceFar: boolean, densityKind: boolean, castNear: boolean): void {
+    if (anchors.length === 0) return;
+    const group = new THREE.Group();
+    group.name = name;
+    const batch: LodBatch = {
+      anchors,
+      near: makeInstanced(geometryFor("near"), anchors.length, castNear),
+      mid: makeInstanced(geometryFor("mid"), anchors.length, false),
+      far: makeInstanced(geometryFor("far"), anchors.length, false),
+      faceFar,
+      densityKind,
+    };
+    batch.near.name = `${name}_near`;
+    batch.mid.name = `${name}_mid`;
+    batch.far.name = `${name}_far`;
+    group.add(batch.near, batch.mid, batch.far);
+    parent.add(group);
+    this.batches.push(batch);
   }
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(23, 0.16, 8.2), pbr(0x6d7278, 0.45, 0.35));
-  roof.position.set(0, 4.1, -3.1);
-  roof.castShadow = true;
-  group.add(roof);
-  group.position.copy(toWorld(x, y, elevationM));
-  group.rotation.y = yaw;
-  return group;
+
+  update(cameraX: number, cameraTrackY: number, bands: LodBands, foliageDensity: number): void {
+    const cameraZ = -cameraTrackY;
+    for (const batch of this.batches) {
+      let nearCount = 0;
+      let midCount = 0;
+      let farCount = 0;
+      const density = batch.densityKind ? foliageDensity : 1;
+      for (let i = 0; i < batch.anchors.length; i += 1) {
+        const anchor = batch.anchors[i];
+        const tier = resolveAnchorTier(i, anchor.xM, anchor.yM, cameraX, cameraTrackY, bands, density);
+        if (tier === "culled") continue;
+        const yaw = tier === "far" && batch.faceFar
+          ? Math.atan2(cameraX - anchor.xM, cameraZ + anchor.yM)
+          : anchor.yawRad;
+        if (tier === "near") {
+          this.write(batch.near, nearCount, anchor, yaw);
+          nearCount += 1;
+        } else if (tier === "mid") {
+          this.write(batch.mid, midCount, anchor, yaw);
+          midCount += 1;
+        } else {
+          this.write(batch.far, farCount, anchor, yaw);
+          farCount += 1;
+        }
+      }
+      this.commit(batch.near, nearCount);
+      this.commit(batch.mid, midCount);
+      this.commit(batch.far, farCount);
+    }
+  }
+
+  private write(mesh: THREE.InstancedMesh, index: number, anchor: SceneryAnchor, yaw: number): void {
+    this.position.set(anchor.xM, anchor.heightM, -anchor.yM);
+    this.quaternion.setFromAxisAngle(this.axisY, yaw);
+    this.scale.setScalar(anchor.scale);
+    this.matrix.compose(this.position, this.quaternion, this.scale);
+    mesh.setMatrixAt(index, this.matrix);
+  }
+
+  private commit(mesh: THREE.InstancedMesh, count: number): void {
+    mesh.count = count;
+    mesh.visible = count > 0;
+    mesh.instanceMatrix.needsUpdate = true;
+  }
 }
 
-function startGantry(track: TrackLayout): THREE.Group {
+function gantryAt(track: TrackLayout, start: TrackSample, name: string): THREE.Group {
   const group = new THREE.Group();
-  group.name = "start_gantry";
-  const start = track.samples[0];
+  group.name = name;
   const half = sampleHalfWidthM(track, start) + 1.4;
   const leftH = crossSectionHeightM(start, half);
   const rightH = crossSectionHeightM(start, -half);
@@ -152,28 +170,37 @@ function startGantry(track: TrackLayout): THREE.Group {
   return group;
 }
 
-function pitComplex(track: TrackLayout, sampleAt: (x: number, y: number, out: ContourScratch) => void): THREE.Group {
+function timingGantries(track: TrackLayout): THREE.Group {
+  const group = new THREE.Group();
+  group.name = "timing_gantries";
+  if (track.lengthM < 1800 || track.samples.length < 4) return group;
+  for (const fraction of [0.34, 0.67]) {
+    const sample = track.samples[stationIndex(track, track.lengthM * fraction)];
+    if (!sample) continue;
+    group.add(gantryAt(track, sample, `timing_gantry_${Math.round(fraction * 100)}`));
+  }
+  return group;
+}
+
+function pitComplex(
+  anchor: SceneryAnchor,
+  sampleAt: (x: number, y: number, out: ContourScratch) => void,
+): THREE.Group {
   const group = new THREE.Group();
   group.name = "pit_complex";
-  const start = track.samples[0];
-  const side = -1;
-  const lat = track.roadHalfWidthM + 18;
-  const x = start.position.x + start.normal.x * side * lat;
-  const y = start.position.y + start.normal.y * side * lat;
-  const scratch: ContourScratch = { heightM: 0, distM: 0, lateralM: 0 };
-  sampleAt(x, y, scratch);
   const pit = new THREE.Mesh(new THREE.BoxGeometry(8, 0.04, 90), pbr(palette.pit, 0.86, 0.04));
-  pit.position.copy(toWorld(x, y, scratch.heightM + 0.02));
-  pit.rotation.y = Math.atan2(start.tangent.x, start.tangent.y);
+  pit.position.copy(toWorld(anchor.xM, anchor.yM, anchor.heightM + 0.02));
+  pit.rotation.y = anchor.yawRad;
   pit.receiveShadow = true;
   group.add(pit);
 
-  const bx = start.position.x + start.normal.x * side * (lat + 12);
-  const by = start.position.y + start.normal.y * side * (lat + 12);
+  const bx = anchor.xM + anchor.outXM * 12;
+  const by = anchor.yM + anchor.outYM * 12;
+  const scratch: ContourScratch = { heightM: anchor.heightM, distM: 0, lateralM: 0 };
   sampleAt(bx, by, scratch);
   const building = new THREE.Mesh(new THREE.BoxGeometry(10, 4.2, 36), pbr(palette.building, 0.62, 0.08));
   building.position.copy(toWorld(bx, by, scratch.heightM + 2.1));
-  building.rotation.y = pit.rotation.y;
+  building.rotation.y = anchor.yawRad;
   building.castShadow = true;
   building.receiveShadow = true;
   group.add(building);
@@ -212,29 +239,37 @@ export function buildScenery(track: TrackLayout): THREE.Group {
   const group = new THREE.Group();
   group.name = `scenery_${track.id}`;
   const sampleAt = createContourSampler(track);
-  const terrain = buildTerrainMesh(track, sampleAt);
-  group.add(terrain);
-  const trees = instancedTrees(track, sampleAt);
-  group.add(trees);
-  group.userData.treeInstances = trees.userData.instanceCount ?? trees.count;
+  group.add(buildTerrainMesh(track, sampleAt));
+  const anchors = planTracksideAnchors(track, sampleAt);
+  const lod = new SceneryLod();
 
-  const start = track.samples[Math.min(8, track.samples.length - 1)];
-  const standX = start.position.x - start.normal.x * (track.barrierOffsetM + 12);
-  const standY = start.position.y - start.normal.y * (track.barrierOffsetM + 12);
-  const scratch: ContourScratch = { heightM: start.elevationM, distM: 0, lateralM: 0 };
-  sampleAt(standX, standY, scratch);
-  group.add(
-    grandstand(
-      standX,
-      standY,
-      scratch.heightM,
-      Math.atan2(start.tangent.y, start.tangent.x) + Math.PI,
-    ),
-  );
-  group.add(startGantry(track));
-  group.add(pitComplex(track, sampleAt));
+  const treeline = new THREE.Group();
+  treeline.name = "treeline";
+  group.add(treeline);
+  for (const variant of TREE_VARIANTS) {
+    const trees = anchors.filter((anchor) => anchor.kind === "tree" && anchor.variant === variant);
+    lod.add(treeline, `treeline_${variant}`, trees, (tier) => treeGeometry(variant, tier), true, true, true);
+  }
+
+  const grass = anchorsOfKind(anchors, "grass");
+  lod.add(group, "grass", grass, grassGeometry, true, true, false);
+  lod.add(group, "grandstand", anchorsOfKind(anchors, "grandstand"), grandstandGeometry, true, false, true);
+  lod.add(group, "marshal_posts", anchorsOfKind(anchors, "marshal"), marshalGeometry, true, false, true);
+
+  const pit = anchors.find((anchor) => anchor.kind === "pit");
+  if (pit) group.add(pitComplex(pit, sampleAt));
+  group.add(gantryAt(track, track.samples[0], "start_gantry"));
+  group.add(timingGantries(track));
   const boards = brakeBoards(track);
   group.add(boards);
+
+  const start = track.startPose.position;
+  const high = QUALITY_PROFILES.high;
+  lod.update(start.x, start.y, { nearM: high.lodNearM, midM: high.lodMidM, farM: high.lodFarM }, high.foliageDensity);
+
+  group.userData.lod = lod;
+  group.userData.treeInstances = anchors.filter((anchor) => anchor.kind === "tree").length;
+  group.userData.grassInstances = grass.length;
   group.userData.brakeBoards = boards.userData.boardCount ?? 0;
   return group;
 }

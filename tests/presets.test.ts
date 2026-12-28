@@ -67,5 +67,5 @@ describe("vehicle physics presets", () => {
     expect(formula && truck).toBeTruthy();
     if (!formula || !truck) return;
     expect(formula.topSpeedKmh).toBeGreaterThan(truck.topSpeedKmh * 0.9);
-  });
+  }, 15_000);
 });

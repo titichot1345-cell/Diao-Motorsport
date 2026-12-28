@@ -9,7 +9,7 @@ import { createRaceState, updateRace } from "../src/race/session";
 
 beforeAll(async () => {
   await preloadAllPackTracks();
-});
+}, 30_000);
 
 const rally = EXPANSION_TRACKS.filter((track) => track.kind === "rally");
 

@@ -1,4 +1,4 @@
-import { listTracks, loadTrack, preloadPackTrack, type TrackId } from "../track/catalog";
+import { loadTrack, preloadPackTrack, type TrackId } from "../track/catalog";
 import { listVehiclePresets, type SelectableCarId, type VehicleParams } from "../physics/params";
 import { samplePerformance } from "../physics/performance";
 import {
@@ -20,27 +20,33 @@ import { CarPreview } from "./carPreview";
 import { drawTrackMinimap } from "./minimap";
 import { button, el } from "./dom";
 import { DEFAULT_SETTINGS, type ScreenId, type SessionSelection, type SettingsState } from "./session";
-import type { UiClassGroup } from "../physics/params";
 import type { CameraMode } from "../render/cameras";
 import { CAMERA_MODES } from "../render/cameras";
-
-const CLASS_FILTERS: Array<{ id: "all" | UiClassGroup; label: string }> = [
-  { id: "all", label: "All 77" },
-  { id: "formula", label: "Formula" },
-  { id: "hypercar", label: "Hypercar" },
-  { id: "lmp2", label: "LMP2" },
-  { id: "lmgt3", label: "LMGT3" },
-  { id: "gt500", label: "GT500" },
-  { id: "gt300", label: "GT300" },
-  { id: "rally1", label: "Rally1" },
-  { id: "rally2", label: "Rally2" },
-  { id: "rally3", label: "Rally3" },
-  { id: "rally4", label: "Rally4" },
-  { id: "rally5", label: "Rally5" },
-  { id: "stockcup", label: "Stock Cup" },
-  { id: "stock2", label: "Stock 2" },
-  { id: "truck", label: "Truck" },
-];
+import {
+  DEFAULT_CAR_FILTER,
+  DEFAULT_TRACK_FILTER,
+  filterCars,
+  filterTracks,
+  formatTrackLength,
+  listGarageCars,
+  listGarageTracks,
+  type CarFilterState,
+  type TrackFilterState,
+} from "./garageCatalog";
+import {
+  browserFavoritesStorage,
+  loadGarageFavorites,
+  toggleFavoriteId,
+  type GarageFavorites,
+} from "./garageFavorites";
+import {
+  buildGarageSelectors,
+  renderCarGrid,
+  renderTrackGrid,
+  selectedTrackSummary,
+  type GarageViewHandlers,
+  type GarageViewModel,
+} from "./garageView";
 
 export interface ResultsPayload {
   trackName: string;
@@ -93,8 +99,17 @@ export class UiShell {
   pitRequest: PitRequest | null = null;
   results: ResultsPayload | null = null;
   replay: ReplayUiState | null = null;
-  private classFilter: "all" | UiClassGroup = "all";
+  private carFilter: CarFilterState = { ...DEFAULT_CAR_FILTER };
+  private trackFilter: TrackFilterState = { ...DEFAULT_TRACK_FILTER };
+  private favorites: GarageFavorites = loadGarageFavorites();
   private preview: CarPreview | null = null;
+  private garageCarGrid: HTMLElement | null = null;
+  private garageTrackGrid: HTMLElement | null = null;
+  private garageCarCount: HTMLElement | null = null;
+  private garageTrackCount: HTMLElement | null = null;
+  private garageCarHeading: HTMLElement | null = null;
+  private garageTrackHeading: HTMLElement | null = null;
+  private setupFocusRole: string | null = null;
   private readonly handlers: ShellHandlers;
   private readonly perfCache = new Map<SelectableCarId, ReturnType<typeof samplePerformance>>();
 
@@ -196,53 +211,110 @@ export class UiShell {
     return panel;
   }
 
+  private toggleFavorite(kind: keyof GarageFavorites, id: string): GarageFavorites {
+    const storage = browserFavoritesStorage();
+    if (storage) return toggleFavoriteId(storage, kind, id);
+    const list = this.favorites[kind];
+    return {
+      ...this.favorites,
+      [kind]: list.includes(id) ? list.filter((entry) => entry !== id) : [...list, id],
+    };
+  }
+
+  private garageModel(): GarageViewModel {
+    return {
+      selectedCarId: this.selection.carId,
+      selectedTrackId: this.selection.trackId,
+      carFilter: this.carFilter,
+      trackFilter: this.trackFilter,
+      favorites: this.favorites,
+    };
+  }
+
+  private garageHandlers(): GarageViewHandlers {
+    return {
+      onSelectCar: (carId) => {
+        this.selection.carId = carId;
+        this.handlers.onSelectionChange(this.selection);
+        this.render();
+      },
+      onSelectTrack: (trackId) => {
+        this.selection.trackId = trackId;
+        this.handlers.onSelectionChange(this.selection);
+        void preloadPackTrack(trackId).then(() => this.render());
+      },
+      onToggleCarFavorite: (carId) => {
+        this.favorites = this.toggleFavorite("cars", carId);
+        this.refreshGarageLists();
+      },
+      onToggleTrackFavorite: (trackId) => {
+        this.favorites = this.toggleFavorite("tracks", trackId);
+        this.refreshGarageLists();
+      },
+      onCarFilterChange: (patch) => {
+        const queryOnly = patch.query !== undefined && Object.keys(patch).length === 1;
+        this.carFilter = { ...this.carFilter, ...patch };
+        if (queryOnly) this.refreshGarageLists();
+        else this.render();
+      },
+      onTrackFilterChange: (patch) => {
+        const queryOnly = patch.query !== undefined && Object.keys(patch).length === 1;
+        this.trackFilter = { ...this.trackFilter, ...patch };
+        if (queryOnly) this.refreshGarageLists();
+        else this.render();
+      },
+    };
+  }
+
+  private refreshGarageLists(): void {
+    if (!this.garageCarGrid || !this.garageTrackGrid || !this.garageCarCount || !this.garageTrackCount) {
+      this.render();
+      return;
+    }
+    const model = this.garageModel();
+    const handlers = this.garageHandlers();
+    const cars = renderCarGrid(this.garageCarGrid, model, handlers);
+    const tracks = renderTrackGrid(this.garageTrackGrid, model, handlers);
+    this.garageCarCount.textContent = `${cars.length} / ${listGarageCars().length} cars`;
+    this.garageTrackCount.textContent = `${tracks.length} / ${listGarageTracks().length} tracks`;
+    if (this.garageCarHeading) this.garageCarHeading.textContent = `Cars · ${cars.length} / ${listGarageCars().length}`;
+    if (this.garageTrackHeading) this.garageTrackHeading.textContent = `Tracks · ${tracks.length} / ${listGarageTracks().length}`;
+  }
+
   private garageScreen(): HTMLElement {
     const panel = el("section", "screen garage-screen");
     panel.dataset.screen = "garage";
     const head = el("header", "screen-head");
     head.append(button("กลับ", "dm-btn ghost", this.handlers.onQuitMenu), el("h1", "", "โรงรถ · GARAGE"));
-    const filters = el("div", "class-chips");
-    for (const filter of CLASS_FILTERS) {
-      const chip = button(filter.label, `class-chip ${this.classFilter === filter.id ? "selected" : ""}`, () => {
-        this.classFilter = filter.id;
-        this.render();
-      });
-      chip.dataset.class = filter.id;
-      filters.appendChild(chip);
-    }
-    const grid = el("div", "car-grid");
-    grid.dataset.role = "car-grid";
-    const cars = listVehiclePresets().filter((car) => this.classFilter === "all" || car.uiClass === this.classFilter);
-    grid.dataset.count = String(listVehiclePresets().length);
-    for (const car of cars) {
-      const card = button("", `car-card class-${car.uiClass} ${car.id === this.selection.carId ? "selected" : ""}`, () => {
-        this.selection.carId = car.id;
-        this.handlers.onSelectionChange(this.selection);
-        this.render();
-      });
-      card.dataset.carId = car.id;
-      card.append(
-        el("strong", "", car.displayName),
-        el("span", "", car.carClass),
-        el("span", "", `${car.massKg} kg · ${car.powerKw} kW`),
-        el("span", "", car.drivingSystemLabel),
-      );
-      grid.appendChild(card);
-    }
+    const selectedCar = listVehiclePresets().find((car) => car.id === this.selection.carId) as VehicleParams;
+    const selectedTrack = selectedTrackSummary(this.selection.trackId);
+    const summary = el("p", "garage-selection");
+    summary.dataset.role = "garage-selection";
+    summary.textContent = `${selectedCar.displayName} · ${selectedTrack?.name ?? this.selection.trackId}`;
     const previewWrap = el("div", "preview-wrap");
     const canvas = el("canvas", "garage-car");
     canvas.dataset.role = "car-preview";
     previewWrap.appendChild(canvas);
     const specs = el("dl", "garage-specs");
-    this.fillSpecs(specs, listVehiclePresets().find((car) => car.id === this.selection.carId) as VehicleParams);
-    const tracks = el("div", "track-row");
-    for (const track of listTracks()) {
-      const card = button(track.name, `track-chip ${track.id === this.selection.trackId ? "selected" : ""}`, () => {
-        this.selection.trackId = track.id;
-        this.handlers.onSelectionChange(this.selection);
-        void preloadPackTrack(track.id).then(() => this.render());
-      });
-      tracks.appendChild(card);
+    this.fillSpecs(specs, selectedCar);
+    const selectors = buildGarageSelectors(this.garageModel(), this.garageHandlers());
+    this.garageCarGrid = selectors.carGrid;
+    this.garageTrackGrid = selectors.trackGrid;
+    this.garageCarCount = selectors.carCount;
+    this.garageTrackCount = selectors.trackCount;
+    this.garageCarHeading = selectors.carHeading;
+    this.garageTrackHeading = selectors.trackHeading;
+    this.refreshGarageLists();
+    const trackMeta = el("div", "track-meta");
+    trackMeta.dataset.role = "track-meta";
+    if (selectedTrack) {
+      trackMeta.append(
+        el("strong", "", selectedTrack.name),
+        el("p", "", `${selectedTrack.country} · ${selectedTrack.seriesLabel} · ${selectedTrack.layoutLabel}`),
+        el("p", "", `${formatTrackLength(selectedTrack.lengthM)} · ${selectedTrack.surfaceLabel}`),
+        el("p", "note", selectedTrack.attribution),
+        el("p", "note", `${selectedTrack.accuracyNote} · not labeled accurate`),
+      );
     }
     const mini = el("canvas", "garage-minimap");
     mini.width = 360;
@@ -252,7 +324,13 @@ export class UiShell {
     } catch {
       void preloadPackTrack(this.selection.trackId).then(() => this.render());
     }
-    panel.append(head, filters, grid, previewWrap, specs, tracks, mini, button("ไปตั้งค่าการแข่ง", "dm-btn primary", this.handlers.onOpenSetup));
+    const layout = el("div", "garage-layout");
+    const pick = el("div", "garage-pick");
+    pick.append(selectors.carsSection, selectors.tracksSection);
+    const detail = el("aside", "garage-detail");
+    detail.append(previewWrap, specs, trackMeta, mini, button("ไปตั้งค่าการแข่ง", "dm-btn primary", this.handlers.onOpenSetup));
+    layout.append(pick, detail);
+    panel.append(head, summary, layout);
     queueMicrotask(() => {
       this.preview = new CarPreview(canvas);
       this.preview.setCar(this.selection.carId);
@@ -266,12 +344,57 @@ export class UiShell {
     const panel = el("section", "screen setup-screen");
     panel.dataset.screen = "setup";
     panel.append(el("h1", "", "ตั้งค่าการแข่ง · RACE SETUP"));
+    const setupTracks = filterTracks(
+      listGarageTracks(),
+      { ...DEFAULT_TRACK_FILTER, query: this.trackFilter.query, sort: this.trackFilter.sort },
+      new Set(this.favorites.tracks),
+    );
+    const setupCars = filterCars(
+      listGarageCars(),
+      { ...DEFAULT_CAR_FILTER, query: this.carFilter.query, sort: this.carFilter.sort },
+      new Set(this.favorites.cars),
+    );
+    const selectedTrack = listGarageTracks().find((track) => track.id === this.selection.trackId);
+    const selectedCar = listGarageCars().find((car) => car.id === this.selection.carId);
+    const trackOptions = selectedTrack && !setupTracks.some((track) => track.id === selectedTrack.id)
+      ? [...setupTracks, selectedTrack]
+      : setupTracks;
+    const carOptions = selectedCar && !setupCars.some((car) => car.id === selectedCar.id)
+      ? [...setupCars, selectedCar]
+      : setupCars;
     panel.append(
-      this.selectField("Track", listTracks().map((t) => [t.id, t.name]), this.selection.trackId, (value) => {
+      this.searchField("Find track", this.trackFilter.query, "setup-track-search", (query) => {
+        this.trackFilter = { ...this.trackFilter, query };
+        const matches = filterTracks(
+          listGarageTracks(),
+          { ...DEFAULT_TRACK_FILTER, query: this.trackFilter.query, sort: this.trackFilter.sort },
+          new Set(this.favorites.tracks),
+        );
+        if (matches.length > 0 && !matches.some((track) => track.id === this.selection.trackId)) {
+          this.selection.trackId = matches[0].id;
+          void preloadPackTrack(this.selection.trackId);
+        }
+        this.setupFocusRole = "setup-track-search";
+        this.render();
+      }),
+      this.selectField("Track", trackOptions.map((t) => [t.id, `${t.name} · ${t.country}`]), this.selection.trackId, (value) => {
         this.selection.trackId = value as TrackId;
         void preloadPackTrack(this.selection.trackId);
       }),
-      this.selectField("Car", listVehiclePresets().map((c) => [c.id, c.displayName]), this.selection.carId, (value) => {
+      this.searchField("Find car", this.carFilter.query, "setup-car-search", (query) => {
+        this.carFilter = { ...this.carFilter, query };
+        const matches = filterCars(
+          listGarageCars(),
+          { ...DEFAULT_CAR_FILTER, query: this.carFilter.query, sort: this.carFilter.sort },
+          new Set(this.favorites.cars),
+        );
+        if (matches.length > 0 && !matches.some((car) => car.id === this.selection.carId)) {
+          this.selection.carId = matches[0].id;
+        }
+        this.setupFocusRole = "setup-car-search";
+        this.render();
+      }),
+      this.selectField("Car", carOptions.map((c) => [c.id, `${c.displayName} · ${c.carClass}`]), this.selection.carId, (value) => {
         this.selection.carId = value as SelectableCarId;
       }),
       this.selectField("Session", [["practice", "Practice"], ["qualifying", "Qualifying"], ["race", "Race"]], this.selection.sessionMode, (value) => {
@@ -533,6 +656,26 @@ export class UiShell {
     return panel;
   }
 
+  private searchField(label: string, value: string, role: string, onInput: (value: string) => void): HTMLElement {
+    const wrap = el("label", "field");
+    wrap.append(document.createTextNode(label));
+    const input = el("input");
+    input.type = "search";
+    input.value = value;
+    input.dataset.role = role;
+    input.addEventListener("input", () => onInput(input.value));
+    wrap.appendChild(input);
+    if (this.setupFocusRole === role) {
+      queueMicrotask(() => {
+        input.focus();
+        const end = input.value.length;
+        input.setSelectionRange(end, end);
+        this.setupFocusRole = null;
+      });
+    }
+    return wrap;
+  }
+
   private selectField(label: string, options: string[][], value: string, onChange: (value: string) => void): HTMLElement {
     const wrap = el("label", "field");
     wrap.append(document.createTextNode(label));
@@ -591,8 +734,8 @@ export class UiShell {
       ["Class", car.carClass],
       ["Drive", car.drivingSystemLabel],
       ["Layout", `${car.drivetrain.toUpperCase()} · ${car.engineLayout}`],
-      ["Mass", `${car.massKg} kg`],
-      ["Power", `${car.powerKw} kW`],
+      ["Mass", `${Math.round(car.massKg)} kg`],
+      ["Power", `${Math.round(car.powerKw)} kW`],
       ["Hybrid", car.hybridEnabled ? "ERS estimated" : "none"],
       ["0–100", `${perf.accelTo100S.toFixed(2)} s`],
       ["Provenance", car.parameterStatus],

@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { getGlbCar } from "../data/cars/catalog";
 import { disposeObject3D } from "./dispose";
+import { rigPaintedCarWheels } from "./glbWheelRig";
 import type { VehicleRigHandles } from "./rig";
 
 const loader = new GLTFLoader();
@@ -34,6 +35,54 @@ function cloneScene(source: THREE.Object3D): THREE.Group {
     mesh.receiveShadow = true;
   });
   return clone;
+}
+
+function bodyBounds(model: THREE.Object3D): THREE.Box3 {
+  const box = new THREE.Box3();
+  model.updateMatrixWorld(true);
+  model.traverse((node) => {
+    const mesh = node as THREE.Mesh;
+    if (!mesh.isMesh || /Wheel_/i.test(mesh.name)) return;
+    box.expandByObject(mesh);
+  });
+  return box;
+}
+
+function localBodyTopNear(model: THREE.Object3D, z: number, halfWidth = 0.45, halfDepth = 0.4): number {
+  let top = Number.NEGATIVE_INFINITY;
+  const point = new THREE.Vector3();
+  model.updateMatrixWorld(true);
+  model.traverse((node) => {
+    const mesh = node as THREE.Mesh;
+    if (!mesh.isMesh || /Wheel_/i.test(mesh.name)) return;
+    const position = mesh.geometry.getAttribute("position");
+    if (!position) return;
+    for (let i = 0; i < position.count; i += 1) {
+      point.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
+      model.worldToLocal(point);
+      if (Math.abs(point.x) <= halfWidth && Math.abs(point.z - z) <= halfDepth) {
+        top = Math.max(top, point.y);
+      }
+    }
+  });
+  return top;
+}
+
+function clearForwardCameras(model: THREE.Object3D): void {
+  const box = bodyBounds(model);
+  if (box.isEmpty()) return;
+  const bumper = model.getObjectByName("Camera_Bumper");
+  if (bumper) {
+    bumper.position.z = Math.min(bumper.position.z, box.min.z - 0.08);
+    bumper.position.y = Math.max(0.28, bumper.position.y);
+  }
+  const hood = model.getObjectByName("Camera_Hood");
+  if (hood) {
+    const top = localBodyTopNear(model, hood.position.z);
+    if (Number.isFinite(top) && hood.position.y < top + 0.04) {
+      hood.position.y = top + 0.06;
+    }
+  }
 }
 
 function ensureMount(root: THREE.Object3D, name: string, position: THREE.Vector3): THREE.Object3D {
@@ -101,12 +150,18 @@ export async function attachGlbCar(view: GlbCarView, carId: string): Promise<voi
   const template = await loadCarTemplate(carId);
   const model = cloneScene(template);
   model.name = "glb_car";
+  rigPaintedCarWheels(model);
+  clearForwardCameras(model);
   const axis = new THREE.Group();
   axis.name = "glb_axis";
   axis.rotation.y = -Math.PI / 2;
   axis.add(model);
+  const preserved = view.root.children.filter(
+    (child) => /headlamp/i.test(child.name) || (child as THREE.Light).isLight,
+  );
   view.root.clear();
   view.root.add(axis);
+  for (const child of preserved) view.root.add(child);
   ensureMount(model, "Camera_Hood", new THREE.Vector3(0, 0.95, -1.3));
   ensureMount(model, "Camera_Bumper", new THREE.Vector3(0, 0.38, -2.1));
   ensureMount(model, "Camera_Broadcast", new THREE.Vector3(0, 1.5, 0.2));
@@ -149,10 +204,12 @@ export async function attachGlbCar(view: GlbCarView, carId: string): Promise<voi
 
   view.setBrakeIntensity = (value) => {
     model.traverse((node) => {
-      if (!/Brake|Tail_Lamp|Tail/i.test(node.name)) return;
       const mesh = node as THREE.Mesh;
       if (!mesh.isMesh) return;
       const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      const named = /Brake|Tail_Lamp|Tail|Caliper/i.test(node.name);
+      const caliper = mats.some((mat) => /Caliper|Brake/i.test(mat?.name ?? ""));
+      if (!named && !caliper) return;
       for (const mat of mats) {
         const std = mat as THREE.MeshStandardMaterial;
         if (std.emissive) std.emissive.setRGB(value * 0.9, value * 0.05, value * 0.04);

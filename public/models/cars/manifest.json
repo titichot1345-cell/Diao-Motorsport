@@ -38,13 +38,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Formula/F01_Rivaryn_S26.glb",
-      "unique_mesh_triangles": 8956,
-      "nodes": 45,
-      "size_bytes": 787968,
-      "sha256": "0dd3b5d78e7ac0ced78b34eabd102d2dab97b77c7188f2ac6674f87545c4afa6"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 585380,
+      "sha256": "eeb33108b7417bd6e25b00007f1ba96ea8076f611e00337b3c8af73279fd53d8"
     },
     {
       "asset_id": "F02",
@@ -82,13 +82,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Formula/F02_Selyrix_A26.glb",
-      "unique_mesh_triangles": 8988,
-      "nodes": 45,
-      "size_bytes": 792244,
-      "sha256": "6bd99fb354697cc18c9a725bc52d9935525379d9bf38d0fd59e3073f1f877b05"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 594688,
+      "sha256": "9f16cbc4034bc44386efb3307d4f8d721c8da7cc9781a056f48eb84a80247abc"
     },
     {
       "asset_id": "F03",
@@ -126,13 +126,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Formula/F03_Dravex_R26.glb",
-      "unique_mesh_triangles": 9020,
-      "nodes": 45,
-      "size_bytes": 794948,
-      "sha256": "319abdfea59ac8eeed3cb8b09d94d10dd924cb2b1732f8d46a2a00d1f2c65131"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 593260,
+      "sha256": "605055b892b55c4ed91f06c379866151329b2aa8b3377baabc2b687b816adc07"
     },
     {
       "asset_id": "F04",
@@ -170,13 +170,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Formula/F04_Veyrano_F26.glb",
-      "unique_mesh_triangles": 9052,
-      "nodes": 45,
-      "size_bytes": 795544,
-      "sha256": "6e845b6eeabd3bac83d0c575e911df4d3b9a7943327e36ac9a113af0fc5a567f"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 600848,
+      "sha256": "61edfc6348afa391c6cf17bcd7d86d4570d743afbc11536e3a83b16d52a77f56"
     },
     {
       "asset_id": "F05",
@@ -214,13 +214,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Formula/F05_Orvellan_W26.glb",
-      "unique_mesh_triangles": 9084,
-      "nodes": 45,
-      "size_bytes": 799632,
-      "sha256": "cda5686495159aacdf145da4ae3aa2a934c2003e3d1b48c97be560347c95a0ef"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 588492,
+      "sha256": "7a1b05daf984d3258411a15cf216bbea2f84b0adffcc92ed3a3dbb1b35d547c8"
     },
     {
       "asset_id": "F06",
@@ -258,13 +258,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Formula/F06_Tessaryn_C26.glb",
-      "unique_mesh_triangles": 8956,
-      "nodes": 45,
-      "size_bytes": 789880,
-      "sha256": "01f77355716a6dd6d0683ce529dbaf506d2e9a58765de7bed6b638e00ff4e7cc"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 577720,
+      "sha256": "789f3d9f193dcf9bbe546a21e20a721d77ae14752b7bf2728b1f3df37b530b12"
     },
     {
       "asset_id": "F07",
@@ -302,13 +302,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Formula/F07_Verdrix_M26.glb",
-      "unique_mesh_triangles": 8988,
-      "nodes": 45,
-      "size_bytes": 791672,
-      "sha256": "f57402d435dc34ff0cbf913901f01937ffbc17a57ce1c3f7a738b2b45292fcaa"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 575500,
+      "sha256": "deb9ad4c0eae197191ce4e35f66e04e94d00e762ac393c180158ebc5a4dee7b0"
     },
     {
       "asset_id": "F08",
@@ -346,13 +346,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Formula/F08_Korravin_V26.glb",
-      "unique_mesh_triangles": 9020,
-      "nodes": 45,
-      "size_bytes": 795828,
-      "sha256": "2084f974a46e62a4cae2b813de9a9faf843833cbfe2971a2d13c8248de02241e"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 578596,
+      "sha256": "0e07f7aee648ae09948b8b8769923bf2ee7d4db5409c1053486cc890d6d6b001"
     },
     {
       "asset_id": "F09",
@@ -390,13 +390,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Formula/F09_Auvren_Q26.glb",
-      "unique_mesh_triangles": 9052,
-      "nodes": 45,
-      "size_bytes": 796912,
-      "sha256": "18a405ad7825c513e3a7f2b579b73cf493c77bf6a4a6ed6b408c4fa08ddc6061"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 577988,
+      "sha256": "93f08cf8dbc3116387ca3b470fe967493d9fe542dcb01ef7cb0b0da1f2681619"
     },
     {
       "asset_id": "F10",
@@ -434,13 +434,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Formula/F10_Ceryvane_A526.glb",
-      "unique_mesh_triangles": 9084,
-      "nodes": 45,
-      "size_bytes": 798644,
-      "sha256": "6820f2c9c68ef690be9e65c424382c70ac6e92723532dec1be0ef04108fa7270"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 584572,
+      "sha256": "57f01eeddc3e02b17cb0f06693f3b0a7fac0809b07b6cf1cd82750af6dfc55b9"
     },
     {
       "asset_id": "F11",
@@ -478,13 +478,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Formula/F11_Mavryx_C26.glb",
-      "unique_mesh_triangles": 8956,
-      "nodes": 45,
-      "size_bytes": 785840,
-      "sha256": "d31c9a73eee90cf21623661d0239287b84b74380ebfe418779198b5bf72386da"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 583488,
+      "sha256": "ee81c4d2b25458190e0e53a88953955d49859d284e0c796359c13252bbd5938e"
     },
     {
       "asset_id": "H01",
@@ -522,13 +522,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "WEC/H01_Azeryn_H424.glb",
-      "unique_mesh_triangles": 6072,
-      "nodes": 48,
-      "size_bytes": 547852,
-      "sha256": "fac5d9119ac9b6323f9e45fedf71c29acb2c22a6c3316cc5ef7485c2787a7feb"
+      "unique_mesh_triangles": 13998,
+      "nodes": 6,
+      "size_bytes": 635524,
+      "sha256": "04d7f4bf9ae4a9c616c9a1e4b572e76bca67b3321da51b66045263cfa32e596e"
     },
     {
       "asset_id": "H02",
@@ -566,13 +566,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "WEC/H02_Verdaryn_H12.glb",
-      "unique_mesh_triangles": 6016,
-      "nodes": 48,
-      "size_bytes": 545852,
-      "sha256": "33db936cbb778a7ac216b7bfc1e1cca0db07252d54ed08ab253e9372563aa005"
+      "unique_mesh_triangles": 13998,
+      "nodes": 6,
+      "size_bytes": 642748,
+      "sha256": "ef9096b97e77c5dc35f531ac162c7d72da2394a6c2b02bc7ea04b843874e90ff"
     },
     {
       "asset_id": "H03",
@@ -610,13 +610,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "WEC/H03_Brevaryn_H8.glb",
-      "unique_mesh_triangles": 6072,
-      "nodes": 48,
-      "size_bytes": 550252,
-      "sha256": "3638ed5f8e1919e0580082378da615f139bbc9984df8bcc1f2da3802f35dd05f"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 632196,
+      "sha256": "827433c9a4fd603d4e046d1855f907a91e0a61cdd85a2f08c4b2553419652b51"
     },
     {
       "asset_id": "H04",
@@ -654,13 +654,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "WEC/H04_Korvex_HV8.glb",
-      "unique_mesh_triangles": 6168,
-      "nodes": 48,
-      "size_bytes": 555500,
-      "sha256": "3d3b85711707cee9e1d8be51e150951e9b662b90b7b74167e6d530ebcdbb2345"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 627608,
+      "sha256": "4043cced85dc22c7f6b265bf3740a30cb3f72529db13468bddfe28f20cccbd3a"
     },
     {
       "asset_id": "H05",
@@ -698,13 +698,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "WEC/H05_Scalvyr_H499.glb",
-      "unique_mesh_triangles": 6112,
-      "nodes": 48,
-      "size_bytes": 553124,
-      "sha256": "ca7847410ff9fc415311dbb70ab2ba3833a49f17ee3cf00c29ebef582b075d47"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 645804,
+      "sha256": "0c1b16f3866647cfc2fc3170f9b82adaa4a0a7b4e04f26015ef141ba822c6b70"
     },
     {
       "asset_id": "H06",
@@ -742,13 +742,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "WEC/H06_Genvaryn_H01.glb",
-      "unique_mesh_triangles": 6008,
-      "nodes": 48,
-      "size_bytes": 545052,
-      "sha256": "edafb846532111bfc1f585947483aefc173f76e0151459d33100b4c82badcb5c"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 640432,
+      "sha256": "a31094867deaeca82609529686e1af07b26fa09d4c38f864a8be09decffed07d"
     },
     {
       "asset_id": "H07",
@@ -786,13 +786,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "WEC/H07_Pryvellan_H98.glb",
-      "unique_mesh_triangles": 6104,
-      "nodes": 48,
-      "size_bytes": 551588,
-      "sha256": "3587219add9a2d3677ed598933cd3ac19f86e241d6cd6478bf967ba010bab20d"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 631960,
+      "sha256": "da00b7abcf2b05fea0b04321cd226c76fd5ee2b3c552906f62ef1e8328e10eee"
     },
     {
       "asset_id": "H08",
@@ -830,13 +830,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "WEC/H08_Torvayn_HT10.glb",
-      "unique_mesh_triangles": 6048,
-      "nodes": 48,
-      "size_bytes": 549292,
-      "sha256": "9ea9fc27a9389b1c84fc68b29cbb3ccc6072a872784b5e44dc98e069e18e85e3"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 622868,
+      "sha256": "b933ba5798a00ee6e38d798505da0cd3d23c4b87b63b745cd1c9a2a9f326d85c"
     },
     {
       "asset_id": "E01",
@@ -874,13 +874,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "WEC/E01_Verdaryn_G12.glb",
-      "unique_mesh_triangles": 5984,
-      "nodes": 46,
-      "size_bytes": 540156,
-      "sha256": "6dbcb81c425bf139e7ae5b967f54ec5566a0efc314037a090e8384297e5c5153"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 640368,
+      "sha256": "8a309a0e55d211b8c9d2a18f181f1aa3047db6507ef65fd282b123107d956603"
     },
     {
       "asset_id": "E02",
@@ -918,13 +918,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "WEC/E02_Brevaryn_G4E.glb",
-      "unique_mesh_triangles": 5996,
-      "nodes": 46,
-      "size_bytes": 543108,
-      "sha256": "17b06ff921e18d66ce2ab65d182be5abbd32d0c33282053f2c9cf70b515c0b52"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 622612,
+      "sha256": "cb8c359f8e2917aff79ef0bdde8eae3c0d8205b05231d846104c47224462e161"
     },
     {
       "asset_id": "E03",
@@ -962,13 +962,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "WEC/E03_Korvex_G06.glb",
-      "unique_mesh_triangles": 5960,
-      "nodes": 46,
-      "size_bytes": 540716,
-      "sha256": "06302f15201195e5f9c0e0b9132fe1b6a05649e93c1acf34878599e051169550"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 627448,
+      "sha256": "b90df3ee62ec75ecabe3574e7f05f318bb50da494ddd25435ed4d9bd682facad"
     },
     {
       "asset_id": "E04",
@@ -1006,13 +1006,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "WEC/E04_Scalvyr_G296.glb",
-      "unique_mesh_triangles": 6016,
-      "nodes": 46,
-      "size_bytes": 544636,
-      "sha256": "71de1185e5df5316ac8cdebfc746dfe2d057508fb82018a106b0f530af2940bf"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 638304,
+      "sha256": "cf56441eae474e21b16fe030c81e635a4a7a9785d6a9621e7b42f09c895f924c"
     },
     {
       "asset_id": "E05",
@@ -1050,13 +1050,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "WEC/E05_Rovaryn_GT8.glb",
-      "unique_mesh_triangles": 6036,
-      "nodes": 46,
-      "size_bytes": 545416,
-      "sha256": "6e877365837a84ca6282960c8b49538a777f6ef003eebc11d79ac3522126f834"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 615824,
+      "sha256": "b322e9370d54b6f8d32b34f7c082f9493686d6fdeaeeb6799ba5bb6c584cab4b"
     },
     {
       "asset_id": "E06",
@@ -1094,13 +1094,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "WEC/E06_Luravex_GCF.glb",
-      "unique_mesh_triangles": 6080,
-      "nodes": 46,
-      "size_bytes": 549128,
-      "sha256": "71e524fbe6d08dccdd824296f005a2d80d6df505bd0ed08750e19f74c22be733"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 618436,
+      "sha256": "ef1002a9bdcf51df481ca860029d09fabf1b3abfc1f3ad38facd157d0de8f54e"
     },
     {
       "asset_id": "E07",
@@ -1138,13 +1138,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "WEC/E07_Rivaryn_G720.glb",
-      "unique_mesh_triangles": 6072,
-      "nodes": 46,
-      "size_bytes": 548284,
-      "sha256": "37e4b2aa12fba33bd8db053872204ea0d7cd8ba92d028d06d9e614c746218b74"
+      "unique_mesh_triangles": 13998,
+      "nodes": 6,
+      "size_bytes": 640204,
+      "sha256": "a1909195d72e24c6a8e3f674c4d9535cf41accedc56fcedd5ede3d7de4566295"
     },
     {
       "asset_id": "E08",
@@ -1182,13 +1182,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "WEC/E08_Selyrix_G63.glb",
-      "unique_mesh_triangles": 6092,
-      "nodes": 46,
-      "size_bytes": 551308,
-      "sha256": "a142f7292bb901c1578573db83a75ab892d5e9846755893ef3d9065a868e8815"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 644736,
+      "sha256": "02cb6cc667a3295e0323ae80b003f35179d3f69d83fbaba04fecb56d426bc8f6"
     },
     {
       "asset_id": "E09",
@@ -1226,13 +1226,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "WEC/E09_Eldrynn_G92.glb",
-      "unique_mesh_triangles": 6072,
-      "nodes": 46,
-      "size_bytes": 549016,
-      "sha256": "00a74a3526a8b7ecdc50ded27e514c5b4da6dcb2d7fec752f052b277a2595697"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 630780,
+      "sha256": "b19313ec7903b4ec4219e5981cec587a0eba02fc1275eeffe65d1482eb625032"
     },
     {
       "asset_id": "E10",
@@ -1270,13 +1270,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "WEC/E10_Oryvex_P07.glb",
-      "unique_mesh_triangles": 6072,
-      "nodes": 48,
-      "size_bytes": 547760,
-      "sha256": "f08d1e89f2cae3e28452af77800c553ed29dbea457b09a6e54c2d5d71f13bad3"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 641872,
+      "sha256": "6e21a4f3f2893f705ffd04a489a48da6079fb650512bb720f2c0eb29bd7a355a"
     },
     {
       "asset_id": "R01",
@@ -1314,13 +1314,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Rally/R01_Torvayn_RY1.glb",
-      "unique_mesh_triangles": 6600,
-      "nodes": 51,
-      "size_bytes": 586228,
-      "sha256": "08c2fc0f5fc6c6da2f9ecf014dcd3949c499aeef2843ecaa0c63cb42851b1044"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 613488,
+      "sha256": "f863bb5c12762cae296f713d53cb752acfb8aa7ec736e538951e67bb1f2499c0"
     },
     {
       "asset_id": "R02",
@@ -1358,13 +1358,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Rally/R02_Hyvoryn_RI1.glb",
-      "unique_mesh_triangles": 6656,
-      "nodes": 51,
-      "size_bytes": 592112,
-      "sha256": "f1032f656cbefcccf336724a5fc888a3285601b0004b0478e0bbfa48720cb4d1"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 629320,
+      "sha256": "fd84009467377df7e033dc9af5ba9843457b11c1248603be462d07a7f118b9c6"
     },
     {
       "asset_id": "R03",
@@ -1402,13 +1402,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Rally/R03_Rovaryn_RP1.glb",
-      "unique_mesh_triangles": 6712,
-      "nodes": 51,
-      "size_bytes": 596336,
-      "sha256": "a8127738da05f5e66b2e8616a58e19eba93806357c417fad2cf345954192723b"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 616196,
+      "sha256": "559feb694f94461dff6b543e3b8475b6f8da76e65256ff225c573733637d57a8"
     },
     {
       "asset_id": "R04",
@@ -1446,13 +1446,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Rally/R04_Torvayn_RY2.glb",
-      "unique_mesh_triangles": 6600,
-      "nodes": 51,
-      "size_bytes": 586632,
-      "sha256": "30cca632d6515a022714ad7af2457ec531c4ef97ecd63a05d55f2c30c7f9a61f"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 602160,
+      "sha256": "f1035df87cf05bb4607db38a6309f37803e5cf988d8955b5372013da9f2a80c7"
     },
     {
       "asset_id": "R05",
@@ -1490,13 +1490,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Rally/R05_Hyvoryn_RI2.glb",
-      "unique_mesh_triangles": 6656,
-      "nodes": 51,
-      "size_bytes": 592120,
-      "sha256": "60a6cc4ec32a5041dd52074c1ef5fcb02536b3d4706e98fec8c8ff8a8fd1575f"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 603888,
+      "sha256": "61249a53a3da8b6e513973692f53b765f34fa5d30b9ba2a5ef4c693155c4d18b"
     },
     {
       "asset_id": "R06",
@@ -1534,13 +1534,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Rally/R06_Zevrune_RF2.glb",
-      "unique_mesh_triangles": 6712,
-      "nodes": 51,
-      "size_bytes": 596228,
-      "sha256": "951718bcbc34eceeeba1e45ce1d5f7476530ae97d0cb4363db0bc83d6dccc7c1"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 598664,
+      "sha256": "e35bff4adf4edda17f50f9a7e2b67a29b2a8c8c29943bbeb19d703e5ad09baa7"
     },
     {
       "asset_id": "R07",
@@ -1578,13 +1578,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Rally/R07_Cyrellix_RC2.glb",
-      "unique_mesh_triangles": 6696,
-      "nodes": 51,
-      "size_bytes": 593992,
-      "sha256": "09cb24d160a55fee9933c8123510bdcf62a34c3f10e497dbc69033089043a44f"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 618408,
+      "sha256": "648c846b026fd1b90b988bcc73ae87b5bd9f38293633e0fa716dd35262efc280"
     },
     {
       "asset_id": "R08",
@@ -1622,13 +1622,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Rally/R08_Rovaryn_RFi2.glb",
-      "unique_mesh_triangles": 6752,
-      "nodes": 51,
-      "size_bytes": 600036,
-      "sha256": "151e1f01c68b51f769b12810d911d6fcd8722599f0ef81bb9aaa11c4d1f14c7b"
+      "unique_mesh_triangles": 13998,
+      "nodes": 6,
+      "size_bytes": 633212,
+      "sha256": "4d750e687c2cd4c7a918ce76473494ea8b1ba322eea0d645d17da3ba6702e1de"
     },
     {
       "asset_id": "R09",
@@ -1666,13 +1666,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Rally/R09_Vellorin_RP2.glb",
-      "unique_mesh_triangles": 6648,
-      "nodes": 51,
-      "size_bytes": 591328,
-      "sha256": "616f8c56131adafdceea2e481c9be4e0b2dc05cdb528c4c47d6e5fc66c0142fc"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 623948,
+      "sha256": "58f21978ed28a467bffdbfa74ef19f9472634f5b27b5873209ec5b6634046b6a"
     },
     {
       "asset_id": "R10",
@@ -1710,13 +1710,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Rally/R10_Nivaroq_RY2.glb",
-      "unique_mesh_triangles": 6632,
-      "nodes": 51,
-      "size_bytes": 589388,
-      "sha256": "7f1c782d5f0d3e350f4d2b97069ae9a36f107f8207f86b0ab332da4b13877d30"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 612012,
+      "sha256": "658bfc9b4eb105ae9720463b93f3614df8126573bc4cf45d46b4d5f0bc74dec6"
     },
     {
       "asset_id": "R11",
@@ -1754,13 +1754,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Rally/R11_Rovaryn_RFi3.glb",
-      "unique_mesh_triangles": 6600,
-      "nodes": 51,
-      "size_bytes": 584096,
-      "sha256": "e995ace9087217e1e83e5b498846ae1748ac721869becb7a36912148598c2d29"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 605668,
+      "sha256": "6a9669aa90af306bc17481ab8d23b34f6eb66e56f267bf098de1b0422702d086"
     },
     {
       "asset_id": "R12",
@@ -1798,13 +1798,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Rally/R12_Runeyr_RC3.glb",
-      "unique_mesh_triangles": 6656,
-      "nodes": 51,
-      "size_bytes": 590536,
-      "sha256": "0ab576c164ed969d3ceebaff02316fbc09947577ce5174d07bc98785bf72915c"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 599328,
+      "sha256": "1c5cc0eab05d73a5f672596215a4e72a5c03a0b1369c9b9f3470048cce6e394d"
     },
     {
       "asset_id": "R13",
@@ -1842,13 +1842,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Rally/R13_Rovaryn_RFi4.glb",
-      "unique_mesh_triangles": 6600,
-      "nodes": 51,
-      "size_bytes": 585812,
-      "sha256": "2139e85f33a4bb1f37687d4927f5fca69e35806e187235ecfb6ac71f92ff7098"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 613800,
+      "sha256": "3c539c86045a37b32fe2ec8d507e8c700f1870665ee5b3d68c0431afd5b6b9cb"
     },
     {
       "asset_id": "R14",
@@ -1886,13 +1886,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Rally/R14_Nivaroq_RY4.glb",
-      "unique_mesh_triangles": 6656,
-      "nodes": 51,
-      "size_bytes": 589768,
-      "sha256": "7033214e044e8b7216bfee8cdbe60c9ebdecd5d6d6397c4d20a5085424ada046"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 635492,
+      "sha256": "d6f539d2c9fd422e45c9cb76c34e34292e144634c4de94f1b41643d5824d6402"
     },
     {
       "asset_id": "R15",
@@ -1930,13 +1930,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Rally/R15_Ophelrix_RC4.glb",
-      "unique_mesh_triangles": 6712,
-      "nodes": 51,
-      "size_bytes": 593784,
-      "sha256": "1362810823efbfa0bea50cf78a212c4ab23eae90e91afb942f57ac42dc7b9a48"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 623400,
+      "sha256": "8d0207f814b092fad8b481fe34886e81d9f1fa06178031b641c30f14c146bfcb"
     },
     {
       "asset_id": "R16",
@@ -1974,13 +1974,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Rally/R16_Pryvellan_R208.glb",
-      "unique_mesh_triangles": 6696,
-      "nodes": 51,
-      "size_bytes": 593168,
-      "sha256": "07c14d0c1339219216af3161edf502c3bb75996775d86e0dd6d650c7997fa110"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 612048,
+      "sha256": "af6a013e867f777c1b7c01a3d58374ffae4df70f642352da2503446e0d23c74c"
     },
     {
       "asset_id": "R17",
@@ -2018,13 +2018,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Rally/R17_Runeyr_RC4.glb",
-      "unique_mesh_triangles": 6752,
-      "nodes": 51,
-      "size_bytes": 597540,
-      "sha256": "9e6b2beb7749ba8f56135c912879e37a6a665b0ec28f4a8d49714185fb5dd73c"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 604728,
+      "sha256": "27392deb743c2407429b6c8c5402ed97fb23eba212ea835c8c2dab905bad0d70"
     },
     {
       "asset_id": "R18",
@@ -2062,13 +2062,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Rally/R18_Runeyr_RC5.glb",
-      "unique_mesh_triangles": 6600,
-      "nodes": 51,
-      "size_bytes": 586456,
-      "sha256": "e659367f4bafe50e15745794d9c18dd47139fa9d5f13a1cc1dbdce1329c06061"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 601448,
+      "sha256": "703ca20aa9b7649b5b8bf727b8b473ff1a11022e021c9d3d0fd33c5438a00658"
     },
     {
       "asset_id": "R19",
@@ -2106,13 +2106,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Rally/R19_Rovaryn_RFi5.glb",
-      "unique_mesh_triangles": 6656,
-      "nodes": 51,
-      "size_bytes": 591168,
-      "sha256": "bdc4c27fe267e7c97b6d8ddc983788ba5e8457d9418fbff239b02a724f66ee66"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 615808,
+      "sha256": "813d6aebe3a620bc926f2723414e10c974777b527722afc513adca497132da7c"
     },
     {
       "asset_id": "N01",
@@ -2150,13 +2150,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Stock/N01_Korvex_O-Z1.glb",
-      "unique_mesh_triangles": 5708,
-      "nodes": 45,
-      "size_bytes": 519064,
-      "sha256": "97144c1832818b39749579a0c03fe7606c5923a45bc6cddba667d9c645cde011"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 615616,
+      "sha256": "d03ed759416efd0e2dd5bad72efac0456b62453c75d3af5ff20ca65426e76ebc"
     },
     {
       "asset_id": "N02",
@@ -2194,13 +2194,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Stock/N02_Rovaryn_O-D8.glb",
-      "unique_mesh_triangles": 5740,
-      "nodes": 45,
-      "size_bytes": 523328,
-      "sha256": "0637f033d2478d6524553755bbef4997bbf9ce2429a63e52093502349133c8a9"
+      "unique_mesh_triangles": 13998,
+      "nodes": 6,
+      "size_bytes": 593972,
+      "sha256": "6a573b842a7288cfdf9cbd6d1af4c121c684d54469c70c3edde660e83f659fa8"
     },
     {
       "asset_id": "N03",
@@ -2238,13 +2238,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Stock/N03_Torvayn_O-CX.glb",
-      "unique_mesh_triangles": 5772,
-      "nodes": 45,
-      "size_bytes": 525612,
-      "sha256": "ed21ef753d3c680ec2d4af91f593ab629825817f5530004e040bdf1ebe0363a9"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 585904,
+      "sha256": "918360501850391f5bae43f545e47dd958a08e19a70c2cc489e186c6b2e26cbd"
     },
     {
       "asset_id": "N04",
@@ -2282,13 +2282,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Stock/N04_Korvex_O-S2.glb",
-      "unique_mesh_triangles": 5708,
-      "nodes": 45,
-      "size_bytes": 519560,
-      "sha256": "9a8fca54ec81a35935776aff25344bcfd41ac700cebb94e7f8201e36519fa8eb"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 593228,
+      "sha256": "1ef643f1cc0e864f01301927407e2d9cab8584963a1880e9791bfb42004ee025"
     },
     {
       "asset_id": "N05",
@@ -2326,13 +2326,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Stock/N05_Rovaryn_O-M2.glb",
-      "unique_mesh_triangles": 5740,
-      "nodes": 45,
-      "size_bytes": 523280,
-      "sha256": "d8d09f4d44c86fbdca78507e47adbe91ee8970a850c9e006cddce3c60f523096"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 589840,
+      "sha256": "7aa57dd4c7f5d48b5a48c975240601d9a9f80df5bc86fe33407a9f2880ab04d1"
     },
     {
       "asset_id": "N06",
@@ -2370,13 +2370,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Stock/N06_Torvayn_O-SP.glb",
-      "unique_mesh_triangles": 5772,
-      "nodes": 45,
-      "size_bytes": 526164,
-      "sha256": "9e312f6666e25eba82415fc09fef19266ac82c90de6f5d20eb4920eb8d6e8c1d"
+      "unique_mesh_triangles": 13998,
+      "nodes": 6,
+      "size_bytes": 600960,
+      "sha256": "8155f6a7ab6107fa442fceca85de603c6ffc8f8fe50cd425b6c96aa438c70fdf"
     },
     {
       "asset_id": "N07",
@@ -2414,13 +2414,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Stock/N07_Korvex_T-S7.glb",
-      "unique_mesh_triangles": 5756,
-      "nodes": 46,
-      "size_bytes": 524496,
-      "sha256": "61fdfc3f6e4c37bc16d59311e754cee2337168b45484423df09b3599b329a678"
+      "unique_mesh_triangles": 13997,
+      "nodes": 6,
+      "size_bytes": 618316,
+      "sha256": "45b858d535bcf15c59c15f2c6b50e72f8488b65bfde6f8f6fd3090c197fc4107"
     },
     {
       "asset_id": "N08",
@@ -2458,13 +2458,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Stock/N08_Rovaryn_T-F8.glb",
-      "unique_mesh_triangles": 5788,
-      "nodes": 46,
-      "size_bytes": 529044,
-      "sha256": "2f16bfb3731184a8c76242a7c9244bc6f4cfcc4f7f392acbf12f06011c7905ba"
+      "unique_mesh_triangles": 13998,
+      "nodes": 6,
+      "size_bytes": 599764,
+      "sha256": "2e75fdb6d5f66366dbd8f40507b39d21012288725990d1a5f6d44ef1f1a125ab"
     },
     {
       "asset_id": "N09",
@@ -2502,13 +2502,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Stock/N09_Torvayn_T-N9.glb",
-      "unique_mesh_triangles": 5820,
-      "nodes": 46,
-      "size_bytes": 530944,
-      "sha256": "7d5fcc23c0d9eb62c7bca4f2454d1d7521620315f90a31034f0e9ea77b471cea"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 591876,
+      "sha256": "fd8de7e8373040da288059f4ca90dff8f5ccd08783e8e80495c8234578405ab0"
     },
     {
       "asset_id": "N10",
@@ -2546,13 +2546,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "Stock/N10_Dunvex_T-X0.glb",
-      "unique_mesh_triangles": 5852,
-      "nodes": 46,
-      "size_bytes": 531072,
-      "sha256": "8a01af024a8391f8b4a977f3c7556dca45eee48ec44b010b7ebde8ec167f7681"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 592752,
+      "sha256": "80807284da6eb76e5fff5466a17c15d3cbe691376eaf7f4912948b8702d64929"
     },
     {
       "asset_id": "S01",
@@ -2590,13 +2590,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "SuperGT/S01_Torvayn_J500S.glb",
-      "unique_mesh_triangles": 5960,
-      "nodes": 46,
-      "size_bytes": 541232,
-      "sha256": "26216530695c8d8715d1ee73a411a689b23698e3f442285ffe907ad1a942fbc9"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 645888,
+      "sha256": "2e3df3d58856a7829a2455ef2131bb295db88beaaa1d3881f3835157b6f6d931"
     },
     {
       "asset_id": "S02",
@@ -2634,13 +2634,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "SuperGT/S02_Ishvane_J500P.glb",
-      "unique_mesh_triangles": 6016,
-      "nodes": 46,
-      "size_bytes": 547280,
-      "sha256": "648a91d8f4349a976749d95566bdc9af03ee988dbbec73d49693a6fe061e894e"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 640160,
+      "sha256": "a58dafc779fdf0663f74e022bcd8dd0450d86623e7080dd509049c5ca0922e33"
     },
     {
       "asset_id": "S03",
@@ -2678,13 +2678,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "SuperGT/S03_Neryvex_J500Z.glb",
-      "unique_mesh_triangles": 6072,
-      "nodes": 46,
-      "size_bytes": 551136,
-      "sha256": "a3def210f18a1a954242c653ecc7739af7b967f83c096012a7a80bb0c01c0598"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 639684,
+      "sha256": "8ca48a517e8c58391a275dd0b27a0721df0979d854c8ec1bdac570ab14f95961"
     },
     {
       "asset_id": "S04",
@@ -2722,13 +2722,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "SuperGT/S04_Verdaryn_J300V.glb",
-      "unique_mesh_triangles": 5984,
-      "nodes": 46,
-      "size_bytes": 542496,
-      "sha256": "b7f104b9f5bef831419c5fbb4ffbe3ad7e8b0a6054a1c05c8d977b1f0f7defbd"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 625520,
+      "sha256": "de4a7440dcaa1ec49f4bcc9f181c34eace59b2e2ca444542aa5fca989c39fbba"
     },
     {
       "asset_id": "S05",
@@ -2766,13 +2766,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "SuperGT/S05_Brevaryn_J300M.glb",
-      "unique_mesh_triangles": 5996,
-      "nodes": 46,
-      "size_bytes": 544756,
-      "sha256": "bd9dbc01f5d00b54e71b6f7ecd81853cb4c8071a0bc73f9f40e8b6387f7741b1"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 641308,
+      "sha256": "53ad7efd9f52bd7dc32800931980f7fb276e719f363d4468020c7c0c8702fb1a"
     },
     {
       "asset_id": "S06",
@@ -2810,13 +2810,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "SuperGT/S06_Scalvyr_J300F.glb",
-      "unique_mesh_triangles": 6016,
-      "nodes": 46,
-      "size_bytes": 547732,
-      "sha256": "58a736512c5330c4f36bacc82af8225748324d73cef498223ffd83686c564e4c"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 628436,
+      "sha256": "26a6c1cba1368c9ab12e4ed567942e3547d371d657931d5704439c7d14b8f202"
     },
     {
       "asset_id": "S07",
@@ -2854,13 +2854,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "SuperGT/S07_Scalvyr_J300E.glb",
-      "unique_mesh_triangles": 6056,
-      "nodes": 46,
-      "size_bytes": 549024,
-      "sha256": "fbced3c4a20b42508f449f8c23ae49bb33c99d9a7af03adfd4c0d65bb062e64a"
+      "unique_mesh_triangles": 13998,
+      "nodes": 6,
+      "size_bytes": 638384,
+      "sha256": "ec3813d6db116a803a4f1a32be9e1353e6cf232c641e7b7ae4501e75318fac2f"
     },
     {
       "asset_id": "S08",
@@ -2898,13 +2898,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "SuperGT/S08_Velkaryn_J300H.glb",
-      "unique_mesh_triangles": 6112,
-      "nodes": 46,
-      "size_bytes": 555152,
-      "sha256": "dad780ea0e118ed2831fe7a970b00b2c0aed93926dd330149ea27d9e1a1a6ad4"
+      "unique_mesh_triangles": 13998,
+      "nodes": 6,
+      "size_bytes": 636516,
+      "sha256": "d8fb15eb622cf785d6ef18eae3e2fd4116941860ace7126017e8255b4182a528"
     },
     {
       "asset_id": "S09",
@@ -2942,13 +2942,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "SuperGT/S09_Luravex_J300R.glb",
-      "unique_mesh_triangles": 6080,
-      "nodes": 46,
-      "size_bytes": 551060,
-      "sha256": "0291aa831de5a65f6a7e6fa55f40fd8d2e2aa73420598453895be5f388ba699a"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 630236,
+      "sha256": "2e8abc8ee4f2437a3d2f9ee8d0c8be42c6a51d64d0409a9a97e79b10474800e7"
     },
     {
       "asset_id": "S10",
@@ -2986,13 +2986,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "SuperGT/S10_Luravex_J300LH.glb",
-      "unique_mesh_triangles": 6032,
-      "nodes": 46,
-      "size_bytes": 545556,
-      "sha256": "1073ce8df54562cb738ef0fa96cbb99d1f1e34882a4241c676e8488ca1a0a2cd"
+      "unique_mesh_triangles": 13998,
+      "nodes": 6,
+      "size_bytes": 632100,
+      "sha256": "f2c316b5e555ebaffa0376b639ace9b069be3e57929a34e843220fa78f369138"
     },
     {
       "asset_id": "S11",
@@ -3030,13 +3030,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "SuperGT/S11_Luravex_J300L.glb",
-      "unique_mesh_triangles": 6016,
-      "nodes": 46,
-      "size_bytes": 543240,
-      "sha256": "0f4c64c973068e63cb2df3a8a5777d4648622ee6b58760630d73030ad9cbebc7"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 632380,
+      "sha256": "3393053ff069c37104fdc574f57634b698733361b18afad46e56f84e0c4a0e59"
     },
     {
       "asset_id": "S12",
@@ -3074,13 +3074,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "SuperGT/S12_Selyrix_J300A.glb",
-      "unique_mesh_triangles": 6092,
-      "nodes": 46,
-      "size_bytes": 550656,
-      "sha256": "b63d9817117023b9174ef2e1e1e0f04c0282495d8cdb159838dc91d9a57ce129"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 634812,
+      "sha256": "ad216f4b7940bce65d0dfe55d114fd844ea6c136f1eb6e46bfeb0e49ac764642"
     },
     {
       "asset_id": "S13",
@@ -3118,13 +3118,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "SuperGT/S13_Neryvex_J300Z.glb",
-      "unique_mesh_triangles": 5960,
-      "nodes": 46,
-      "size_bytes": 540928,
-      "sha256": "0ed190625feac654542962f7713197df452aaf9376f7e0c1dffbb13c74e2bfa1"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 650920,
+      "sha256": "f05fdf0399612b3c291a86aa4aa791da51812e6b1a57da3fa18ee436271d91f7"
     },
     {
       "asset_id": "S14",
@@ -3162,13 +3162,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "SuperGT/S14_Neryvex_J300R.glb",
-      "unique_mesh_triangles": 6028,
-      "nodes": 46,
-      "size_bytes": 544516,
-      "sha256": "58874da9072b54d3839a138b133fdd7167fc45cd19ce0baa3e3f6377afa7bd47"
+      "unique_mesh_triangles": 13998,
+      "nodes": 6,
+      "size_bytes": 643692,
+      "sha256": "1601c05d35c568c1190828a403c5616b633db4a06d0a1b2fd87c21f3bf445b3e"
     },
     {
       "asset_id": "S15",
@@ -3206,13 +3206,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "SuperGT/S15_Eldrynn_J300P.glb",
-      "unique_mesh_triangles": 6072,
-      "nodes": 46,
-      "size_bytes": 548572,
-      "sha256": "942950a46b46434ba62fdd44c1c1f10cf8ce381aa07a31396bceca12852a30cd"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 643572,
+      "sha256": "c5b01a4a3b83269b1856a8de2c8976ec5f76a87a104b3ca1597853b98a07eab0"
     },
     {
       "asset_id": "S16",
@@ -3250,13 +3250,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "SuperGT/S16_Kairune_J300B.glb",
-      "unique_mesh_triangles": 6016,
-      "nodes": 46,
-      "size_bytes": 546240,
-      "sha256": "e8c3881eadea47d38a74b688186a28dcb07f5e39d5c5657d31fbfedb437c0c4e"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 631584,
+      "sha256": "4d3cf477efd85294c98f210482faa4e4c522dd847a077148aeb3a3aa4ecc18ed"
     },
     {
       "asset_id": "S17",
@@ -3294,13 +3294,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "SuperGT/S17_Torvayn_J300S.glb",
-      "unique_mesh_triangles": 6072,
-      "nodes": 46,
-      "size_bytes": 549104,
-      "sha256": "652f2e0ee1dce58aa121bf365df828de73c9afee9c82fc033523f7fe50cc3d07"
+      "unique_mesh_triangles": 14000,
+      "nodes": 6,
+      "size_bytes": 652268,
+      "sha256": "f8e56585f441cdbb93e8cb9222d402f38b707580dc5fdeadde5a278eda6e6f75"
     },
     {
       "asset_id": "S18",
@@ -3338,13 +3338,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "SuperGT/S18_Torvayn_J300MC.glb",
-      "unique_mesh_triangles": 6056,
-      "nodes": 46,
-      "size_bytes": 548684,
-      "sha256": "454b89c52747359aa9abf65bfc2a68050ddaad83959eb778d510641bf10cf7bf"
+      "unique_mesh_triangles": 13999,
+      "nodes": 6,
+      "size_bytes": 632296,
+      "sha256": "fd9e1a9aff79de94f64652b6cf8b2ccf03e45031c24c9cc6fc82629bdef27719"
     },
     {
       "asset_id": "S19",
@@ -3382,13 +3382,13 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Original procedural Diao graphic",
-      "status": "prototype game asset; no physics or homologation claim",
+      "livery": "Painted PBR racing livery; no brand logos",
+      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
       "file": "SuperGT/S19_Torvayn_J30086.glb",
-      "unique_mesh_triangles": 6112,
-      "nodes": 46,
-      "size_bytes": 553472,
-      "sha256": "9857c179ddb86051f365b1a2df2f926b1b018d5a69f614a553a869edbd0756b2"
+      "unique_mesh_triangles": 13998,
+      "nodes": 6,
+      "size_bytes": 643780,
+      "sha256": "04f5e2554dfd85eac8fa56f11adfbb6fbe21e614d337d3bd5328c05caa9444e6"
     }
   ]
 }

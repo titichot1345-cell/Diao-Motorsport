@@ -8,7 +8,7 @@
  * at the boundary and normalize to the canonical presets.
  */
 
-import { clamp, lerp } from "../core/units";
+import { clamp, lerp } from "../core/units.ts";
 
 export const ENVIRONMENT_PROVENANCE = {
   kind: "estimated" as const,

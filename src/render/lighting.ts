@@ -3,8 +3,8 @@
  * Colour temperatures and intensities are estimated claymation values.
  */
 
-import { clamp, lerp, wrapAngle } from "../core/units";
-import { wrapHour } from "../physics/environment";
+import { clamp, lerp, wrapAngle } from "../core/units.ts";
+import { wrapHour } from "../physics/environment.ts";
 
 export interface DayNightLighting {
   hour: number;

@@ -5,7 +5,7 @@
  * CdA, ClA, and aero balance on each car are **estimated**.
  */
 
-import { AIR_DENSITY_KG_M3, clamp } from "../core/units";
+import { AIR_DENSITY_KG_M3, clamp } from "../core/units.ts";
 
 export const AERO_PROVENANCE = {
   kind: "estimated" as const,

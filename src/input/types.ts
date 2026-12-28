@@ -17,7 +17,6 @@ export interface FrameActions {
   cycleMfd: boolean;
   pause: boolean;
   mfdAdjust: -1 | 0 | 1;
-  togglePitLimiter: boolean;
   toggleRacingLine: boolean;
   toggleAbs: boolean;
   toggleTc: boolean;
@@ -41,7 +40,6 @@ export function emptyFrameActions(): FrameActions {
     cycleMfd: false,
     pause: false,
     mfdAdjust: 0,
-    togglePitLimiter: false,
     toggleRacingLine: false,
     toggleAbs: false,
     toggleTc: false,

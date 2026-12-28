@@ -1,9 +1,0 @@
-{
-  "tracks": 27,
-  "glb_count": 54,
-  "all_lengths_within_0_02_m": true,
-  "max_absolute_length_error_m": 0.0001,
-  "total_reference_length_m": 156429,
-  "checks": "headers/chunks, accessor bounds, finite coordinates, unit normals, index references, exact waypoint-derived 3D length, width bounds, road edge vertices, collision road identity, checksums",
-  "note": "Numerically normalized 3D length is not a survey accuracy claim. Geometry is approximated from GIS outlines."
-}

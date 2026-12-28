@@ -3,7 +3,7 @@
  * Thresholds and intervention scales are estimated playable values.
  */
 
-import { clamp } from "../core/units";
+import { clamp } from "../core/units.ts";
 
 export type AbsMode = "off" | "low" | "high";
 export type GearboxMode = "auto" | "manual";

@@ -6,8 +6,8 @@
  * grid solver is used.
  */
 
-import { clamp, lerp } from "../core/units";
-import { startingWaterMm, type EnvironmentState, type WeatherPreset } from "./environment";
+import { clamp, lerp } from "../core/units.ts";
+import { startingWaterMm, type EnvironmentState, type WeatherPreset } from "./environment.ts";
 
 export const REALROAD_PROVENANCE = {
   kind: "estimated" as const,

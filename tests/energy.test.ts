@@ -1,10 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
 import {
   createEnergyState,
   nextErsMode,
   stepEnergy,
   type EnergySpec,
-} from "../src/physics/energy";
+} from "../src/physics/energy.ts";
 
 const hybrid: EnergySpec = {
   fuelCapacityL: 72,
@@ -41,9 +42,9 @@ describe("phase 3 fuel, virtual energy, and ERS", () => {
         dtS: 1 / 120,
       });
     }
-    expect(state.fuelKg).toBeLessThan(startFuel);
-    expect(state.virtualEnergyJ ?? 0).toBeLessThan(startVe);
-    expect(state.fuelKg).toBeGreaterThanOrEqual(0);
+    assert.ok((state.fuelKg) < (startFuel));
+    assert.ok((state.virtualEnergyJ ?? 0) < (startVe));
+    assert.ok((state.fuelKg) >= (0));
   });
 
   it("enters limp mode when fuel or Virtual Energy is exhausted", () => {
@@ -58,8 +59,8 @@ describe("phase 3 fuel, virtual energy, and ERS", () => {
       massKg: 900,
       dtS: 0.2,
     });
-    expect(fuel.limp).toBe(true);
-    expect(fuel.icePowerScale).toBeLessThan(0.2);
+    assert.equal(fuel.limp, true);
+    assert.ok((fuel.icePowerScale) < (0.2));
 
     let ve = createEnergyState(hybrid);
     ve = { ...ve, virtualEnergyJ: 10 };
@@ -72,8 +73,8 @@ describe("phase 3 fuel, virtual energy, and ERS", () => {
       massKg: 1080,
       dtS: 0.25,
     });
-    expect(ve.virtualEnergyJ).toBe(0);
-    expect(ve.limp).toBe(true);
+    assert.equal(ve.virtualEnergyJ, 0);
+    assert.equal(ve.limp, true);
   });
 
   it("conserves ERS deploy and regen within battery bounds", () => {
@@ -93,11 +94,11 @@ describe("phase 3 fuel, virtual energy, and ERS", () => {
         dtS: 1 / 120,
       });
       deployedJ += Math.max(0, before - state.ersSoc01) * capacity;
-      expect(state.ersSoc01).toBeGreaterThanOrEqual(0);
-      expect(state.ersSoc01).toBeLessThanOrEqual(1);
+      assert.ok((state.ersSoc01) >= (0));
+      assert.ok((state.ersSoc01) <= (1));
     }
-    expect(deployedJ).toBeGreaterThan(0);
-    expect(state.ersDeployW).toBeGreaterThan(0);
+    assert.ok((deployedJ) > (0));
+    assert.ok((state.ersDeployW) > (0));
 
     const afterDeploy = state.ersSoc01;
     let regenJ = 0;
@@ -113,18 +114,18 @@ describe("phase 3 fuel, virtual energy, and ERS", () => {
         dtS: 1 / 120,
       });
       regenJ += Math.max(0, state.ersSoc01 - before) * capacity;
-      expect(state.ersSoc01).toBeGreaterThanOrEqual(0);
-      expect(state.ersSoc01).toBeLessThanOrEqual(1);
+      assert.ok((state.ersSoc01) >= (0));
+      assert.ok((state.ersSoc01) <= (1));
     }
-    expect(regenJ).toBeGreaterThan(0);
-    expect(state.ersSoc01).toBeGreaterThan(afterDeploy);
-    expect(state.ersRegenW).toBeGreaterThan(0);
+    assert.ok((regenJ) > (0));
+    assert.ok((state.ersSoc01) > (afterDeploy));
+    assert.ok((state.ersRegenW) > (0));
   });
 
   it("cycles ERS maps in the requested order", () => {
-    expect(nextErsMode("off")).toBe("build");
-    expect(nextErsMode("build")).toBe("balanced");
-    expect(nextErsMode("balanced")).toBe("attack");
-    expect(nextErsMode("attack")).toBe("off");
+    assert.equal(nextErsMode("off"), "build");
+    assert.equal(nextErsMode("build"), "balanced");
+    assert.equal(nextErsMode("balanced"), "attack");
+    assert.equal(nextErsMode("attack"), "off");
   });
 });

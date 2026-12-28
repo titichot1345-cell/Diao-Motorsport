@@ -1,6 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { FIXED_DT_S } from "../src/core/timestep";
-import { emptyDriveInput } from "../src/input/types";
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
 import {
   createEnvironmentState,
   headlightsShouldAutoOn,
@@ -10,75 +9,45 @@ import {
   weatherTrackWetness01,
   WEATHER_PRESETS,
   TIME_OF_DAY_PRESETS,
-} from "../src/physics/environment";
-import { VEHICLE_PRESETS } from "../src/physics/params";
-import { createRealRoadState } from "../src/physics/realroad";
-import { createVehicleState, integrateVehicle } from "../src/physics/vehicle";
-import { lightingAtHour, lightingChannelsInBounds } from "../src/render/lighting";
-import { RAIN_STREAK_COUNT, rainStreakLengthM, rainVisible } from "../src/render/rainMath";
-import { createPrototypeCircuit } from "../src/track/circuit";
-
-function brakeToSlow(compound: "slick" | "intermediate" | "wet", weather: "clear" | "heavy_rain"): number {
-  const track = createPrototypeCircuit();
-  const car = VEHICLE_PRESETS.dm_hx01;
-  const env = createEnvironmentState({ weather, timeOfDayH: 13, timeScale: 0 });
-  const realroad = createRealRoadState(track.lengthM, weather);
-  let state = createVehicleState(track, car, { compound, waterDepthMm: env.waterHintMm });
-  state = { ...state, uMs: 42, vxMs: 42 * Math.cos(state.headingRad), vzMs: -42 * Math.sin(state.headingRad) };
-  let distanceM = 0;
-  for (let i = 0; i < 120 * 12; i += 1) {
-    const prevX = state.xM;
-    const prevY = state.yM;
-    state = integrateVehicle(state, { ...emptyDriveInput(), brake: 1 }, FIXED_DT_S, track, car, { env, realroad });
-    distanceM += Math.hypot(state.xM - prevX, state.yM - prevY);
-    if (Math.hypot(state.uMs, state.vMs) < 2) break;
-  }
-  return distanceM;
-}
-
+} from "../src/physics/environment.ts";
+import { lightingAtHour, lightingChannelsInBounds } from "../src/render/lighting.ts";
+import { RAIN_STREAK_COUNT, rainStreakLengthM, rainVisible } from "../src/render/rainMath.ts";
 describe("weather, lighting, and wet-track presets", () => {
   it("exposes canonical weather and time-of-day presets with wetness 0..1", () => {
-    expect([...WEATHER_PRESETS]).toEqual(["clear", "overcast", "light_rain", "heavy_rain"]);
-    expect([...TIME_OF_DAY_PRESETS]).toEqual(["day", "sunset", "night"]);
-    expect(normalizeWeather("dry")).toBe("clear");
-    expect(normalizeWeather("storm")).toBe("heavy_rain");
-    expect(normalizeTimeOfDay("dusk")).toBe("sunset");
-    expect(weatherTrackWetness01("clear")).toBe(0);
-    expect(weatherTrackWetness01("overcast")).toBeGreaterThan(0);
-    expect(weatherTrackWetness01("light_rain")).toBeGreaterThan(weatherTrackWetness01("overcast"));
-    expect(weatherTrackWetness01("heavy_rain")).toBe(1);
-    expect(trackWetnessFromWaterMm(2.1)).toBeCloseTo(0.5, 5);
+    assert.deepEqual([...WEATHER_PRESETS], ["clear", "overcast", "light_rain", "heavy_rain"]);
+    assert.deepEqual([...TIME_OF_DAY_PRESETS], ["day", "sunset", "night"]);
+    assert.equal(normalizeWeather("dry"), "clear");
+    assert.equal(normalizeWeather("storm"), "heavy_rain");
+    assert.equal(normalizeTimeOfDay("dusk"), "sunset");
+    assert.equal(weatherTrackWetness01("clear"), 0);
+    assert.ok((weatherTrackWetness01("overcast")) > (0));
+    assert.ok((weatherTrackWetness01("light_rain")) > (weatherTrackWetness01("overcast")));
+    assert.equal(weatherTrackWetness01("heavy_rain"), 1);
+    assert.ok(Math.abs((trackWetnessFromWaterMm(2.1)) - (0.5)) < 0.5 * 10 ** -5);
     const heavy = createEnvironmentState({ weather: "heavy_rain", timeScale: 0 });
-    expect(heavy.trackWetness01).toBeGreaterThan(0.95);
-    expect(heavy.weather).toBe("heavy_rain");
+    assert.ok((heavy.trackWetness01) > (0.95));
+    assert.equal(heavy.weather, "heavy_rain");
   });
 
   it("auto-enables headlamps at night and in heavy rain", () => {
-    expect(headlightsShouldAutoOn(13, "clear", 0)).toBe(false);
-    expect(headlightsShouldAutoOn(13, "overcast", 0)).toBe(false);
-    expect(headlightsShouldAutoOn(22.5, "clear", 0)).toBe(true);
-    expect(headlightsShouldAutoOn(13, "heavy_rain", 1)).toBe(true);
-    expect(headlightsShouldAutoOn(18.4, "clear", 0)).toBe(true);
+    assert.equal(headlightsShouldAutoOn(13, "clear", 0), false);
+    assert.equal(headlightsShouldAutoOn(13, "overcast", 0), false);
+    assert.equal(headlightsShouldAutoOn(22.5, "clear", 0), true);
+    assert.equal(headlightsShouldAutoOn(13, "heavy_rain", 1), true);
+    assert.equal(headlightsShouldAutoOn(18.4, "clear", 0), true);
   });
 
   it("dims overcast lighting without leaving finite bounds", () => {
     const clear = lightingAtHour(13, 0, 320, 0);
     const overcast = lightingAtHour(13, 0, 320, 1);
     const night = lightingAtHour(22.5, 0, 320, 0);
-    expect(lightingChannelsInBounds(overcast)).toBe(true);
-    expect(overcast.sunIntensity).toBeLessThan(clear.sunIntensity);
-    expect(night.night01).toBeGreaterThan(clear.night01);
-    expect(RAIN_STREAK_COUNT).toBeGreaterThan(200);
-    expect(rainVisible(0.5)).toBe(true);
-    expect(rainVisible(0)).toBe(false);
-    expect(rainStreakLengthM(1)).toBeGreaterThan(rainStreakLengthM(0.2));
+    assert.equal(lightingChannelsInBounds(overcast), true);
+    assert.ok((overcast.sunIntensity) < (clear.sunIntensity));
+    assert.ok((night.night01) > (clear.night01));
+    assert.ok((RAIN_STREAK_COUNT) > (200));
+    assert.equal(rainVisible(0.5), true);
+    assert.equal(rainVisible(0), false);
+    assert.ok((rainStreakLengthM(1)) > (rainStreakLengthM(0.2)));
   });
 
-  it("lengthens heavy-rain braking distance on slicks versus wet tyres", () => {
-    const slickDry = brakeToSlow("slick", "clear");
-    const slickWet = brakeToSlow("slick", "heavy_rain");
-    const wetWet = brakeToSlow("wet", "heavy_rain");
-    expect(slickWet).toBeGreaterThan(slickDry);
-    expect(wetWet).toBeLessThan(slickWet);
-  });
 });

@@ -6,7 +6,7 @@
  * descriptions; it is not a copy of any proprietary energy solver.
  */
 
-import { clamp } from "../core/units";
+import { clamp } from "../core/units.ts";
 
 export const ENERGY_PROVENANCE = {
   kind: "estimated" as const,

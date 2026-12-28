@@ -6,7 +6,7 @@
  * any commercial simulator.
  */
 
-import { clamp, lerp } from "../core/units";
+import { clamp, lerp } from "../core/units.ts";
 
 export const TIRE_PROVENANCE = {
   kind: "estimated" as const,

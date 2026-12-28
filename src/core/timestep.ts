@@ -1,8 +1,6 @@
 /** Candidate fixed physics rate. Rendering stays independent of this clock. */
 export const PHYSICS_HZ = 120;
 export const FIXED_DT_S = 1 / PHYSICS_HZ;
-/** Replay metadata tag. Bump when the 120 Hz solver or setup mapping changes. */
-export const PHYSICS_VERSION = "diao-6dof-120hz-v1";
 /** Bound so a hitch cannot spiral the integrator. 16 ticks = 133 ms of sim. */
 export const MAX_SUBSTEPS = 16;
 

@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
 import {
   compoundBrakeDistanceMul,
   compoundRollingMul,
@@ -8,7 +9,7 @@ import {
   stepTireCorner,
   stepTireSet,
   tireGripMultiplier,
-} from "../src/physics/tires";
+} from "../src/physics/tires.ts";
 
 describe("phase 3 tires", () => {
   it("heats under slip energy and cools toward ambient when unloaded", () => {
@@ -20,7 +21,7 @@ describe("phase 3 tires", () => {
       waterDepthMm: 0,
       dtS: 0.5,
     });
-    expect(heated.tempC).toBeGreaterThan(start.tempC);
+    assert.ok((heated.tempC) > (start.tempC));
 
     const cooled = stepTireCorner({ ...heated, tempC: 110 }, {
       slipEnergyJ: 0,
@@ -29,8 +30,8 @@ describe("phase 3 tires", () => {
       waterDepthMm: 0,
       dtS: 1.2,
     });
-    expect(cooled.tempC).toBeLessThan(110);
-    expect(cooled.tempC).toBeGreaterThan(27);
+    assert.ok((cooled.tempC) < (110));
+    assert.ok((cooled.tempC) > (27));
   });
 
   it("wears monotonically and never repairs during a stint", () => {
@@ -44,10 +45,10 @@ describe("phase 3 tires", () => {
         waterDepthMm: 0,
         dtS: 1 / 120,
       });
-      expect(tire.wearPct).toBeGreaterThanOrEqual(previous);
+      assert.ok((tire.wearPct) >= (previous));
       previous = tire.wearPct;
     }
-    expect(tire.wearPct).toBeGreaterThan(0);
+    assert.ok((tire.wearPct) > (0));
   });
 
   it("crosses dry vs wet grip between slicks and wet compound", () => {
@@ -55,8 +56,8 @@ describe("phase 3 tires", () => {
     const dryWet = compoundSurfaceMu("wet", 0);
     const soakedSlick = compoundSurfaceMu("medium", 3.6);
     const soakedWet = compoundSurfaceMu("wet", 3.6);
-    expect(drySlick).toBeGreaterThan(dryWet);
-    expect(soakedWet).toBeGreaterThan(soakedSlick);
+    assert.ok((drySlick) > (dryWet));
+    assert.ok((soakedWet) > (soakedSlick));
   });
 
   it("makes slicks lose heavy-rain grip while wets and intermediates keep more", () => {
@@ -65,11 +66,11 @@ describe("phase 3 tires", () => {
     const rainInter = compoundSurfaceMu("intermediate", 1.8);
     const rainWet = compoundSurfaceMu("wet", 4.2);
     const slickInter = compoundSurfaceMu("slick", 1.8);
-    expect(rainSlick).toBeLessThan(drySlick * 0.62);
-    expect(rainWet).toBeGreaterThan(rainSlick);
-    expect(rainInter).toBeGreaterThan(slickInter);
-    expect(compoundRollingMul("slick", 4.2)).toBeGreaterThan(compoundRollingMul("slick", 0));
-    expect(compoundBrakeDistanceMul("slick", 4.2)).toBeGreaterThan(compoundBrakeDistanceMul("wet", 4.2));
+    assert.ok((rainSlick) < (drySlick * 0.62));
+    assert.ok((rainWet) > (rainSlick));
+    assert.ok((rainInter) > (slickInter));
+    assert.ok((compoundRollingMul("slick", 4.2)) > (compoundRollingMul("slick", 0)));
+    assert.ok((compoundBrakeDistanceMul("slick", 4.2)) > (compoundBrakeDistanceMul("wet", 4.2)));
   });
 
   it("overheats wet tyres faster on a dry track than on standing water", () => {
@@ -87,7 +88,7 @@ describe("phase 3 tires", () => {
       waterDepthMm: 3.5,
       dtS: 0.8,
     });
-    expect(dry.tempC).toBeGreaterThan(wet.tempC);
+    assert.ok((dry.tempC) > (wet.tempC));
   });
 
   it("wears wet tyres faster on a dry track than in standing water", () => {
@@ -109,8 +110,8 @@ describe("phase 3 tires", () => {
         dtS: 1 / 120,
       });
     }
-    expect(dry.wearPct).toBeGreaterThan(soaked.wearPct);
-    expect(dry.tempC).toBeGreaterThan(soaked.tempC);
+    assert.ok((dry.wearPct) > (soaked.wearPct));
+    assert.ok((dry.tempC) > (soaked.tempC));
   });
 
   it("updates all four corners independently", () => {
@@ -125,7 +126,7 @@ describe("phase 3 tires", () => {
       },
       { ambientTempC: 25, waterDepthMm: 0, dtS: 0.25 },
     );
-    expect(next.fl.tempC).toBeGreaterThan(next.fr.tempC);
-    expect(tireGripMultiplier(next.fl, 0)).toBeGreaterThan(0.4);
+    assert.ok((next.fl.tempC) > (next.fr.tempC));
+    assert.ok((tireGripMultiplier(next.fl, 0)) > (0.4));
   });
 });

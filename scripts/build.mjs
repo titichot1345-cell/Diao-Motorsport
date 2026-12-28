@@ -18,6 +18,6 @@ for (const dest of outputs) {
 }
 const { copyFile } = await import('node:fs/promises');
 await mkdir('dist/assets',{recursive:true});
-for (const name of ['index.html','assets/DIAO-GT3.glb','assets/GT3.jpg']) {
+for (const name of ['index.html','assets/S15.glb','assets/S15.jpg']) {
   await copyFile(name,'dist/'+name);
 }

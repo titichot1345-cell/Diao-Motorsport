@@ -1,11 +1,11 @@
 <!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DIAO • GT3 / 01</title>
+<title>DIAO • GT3 / S15</title>
 <style>
 body{margin:0;background:radial-gradient(ellipse,#fff,#d3dbe3);font:600 14px system-ui;color:#19222e}
 canvas{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}
-header,footer{position:fixed;left:5%;pointer-events:none}header{top:6%;font:italic 900 clamp(24px,5vw,58px) Arial;letter-spacing:-.05em}span{color:#eb371e}footer{bottom:6%}button{pointer-events:auto;border:0;padding:10px 15px;background:#19222e;color:white;margin-right:5px;border-radius:6px}
+header,footer{position:fixed;left:5%;pointer-events:none}header{top:6%;font:italic 900 clamp(24px,5vw,58px) Arial;letter-spacing:-.05em}span{color:#008b91}footer{bottom:6%}button{pointer-events:auto;border:0;padding:10px 15px;background:#19222e;color:white;margin-right:5px;border-radius:6px}
 </style>
-<canvas id="view"></canvas><header>DIAO <span>GT3</span> / 01</header>
+<canvas id="view"></canvas><header>DIAO <span>GT3</span> / S15</header>
 <footer><p>ลากเพื่อหมุนดูรถรอบคัน</p><button>หน้า</button><button>ข้าง</button><button>ท้าย</button><button>มุมเฉียง</button></footer>
 <script>
 const canvas=document.querySelector('canvas'),gl=canvas.getContext('webgl2');
@@ -18,22 +18,82 @@ function shader(type,code){
 }
 shader(gl.VERTEX_SHADER,`
 layout(location=0) in vec3 point;
-layout(location=1) in vec3 color;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec2 uv;
 uniform vec4 angles;
 uniform vec2 scale;
-out vec3 tint;
+uniform vec3 offset;
+out vec2 texCoord;
+out float light;
 void main(){
- vec3 v=point-vec3(0.,0.,.54);
+ vec3 p=point+offset;
+ vec3 v=vec3(p.x,-p.z,p.y-.68);
  float z=dot(v.xy,angles.xy);
  gl_Position=vec4(vec2(dot(v.xy,vec2(-angles.y,angles.x)),v.z*angles.z-z*angles.w)*scale,-(z*angles.z+v.z*angles.w)*.25,1.);
- tint=color;
+ texCoord=uv;
+ light=.5+.6*max(0.,dot(normal,normalize(vec3(.45,1.,.35))))+.15*normal.y;
 }`);
-shader(gl.FRAGMENT_SHADER,`precision mediump float;
-in vec3 tint;out vec4 pixel;void main(){pixel=vec4(tint,1.);}`);
+shader(gl.FRAGMENT_SHADER,`precision highp float;
+in float light;
+in vec2 texCoord;
+uniform sampler2D paint;
+uniform bool painted;
+uniform vec3 base;
+out vec4 pixel;
+void main(){
+ vec3 c=pow(base,vec3(1./2.2));
+ if(painted)c*=texture(paint,texCoord).rgb;
+ pixel=vec4(c*sqrt(light),1.);
+}`);
 gl.linkProgram(program);gl.useProgram(program);
-const data=new Float32Array(MODEL_DATA);
-gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
-for(let i=0;i<2;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,i*12)}
+// This viewer reads the bundled S15's float attributes and uint32 indices.
+const bytes=Uint8Array.from(atob('MODEL_DATA'),v=>v.charCodeAt(0));
+const end=20+new DataView(bytes.buffer).getUint32(12,true);
+const model=JSON.parse(new TextDecoder().decode(bytes.subarray(20,end)));
+const bin=bytes.subarray(end+8);
+const buffer=gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+gl.bufferData(gl.ARRAY_BUFFER,bin,gl.STATIC_DRAW);
+const indexBuffer=gl.createBuffer();
+gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indexBuffer);
+gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,bin,gl.STATIC_DRAW);
+function bind(id,slot,size){
+ const a=model.accessors[id],v=model.bufferViews[a.bufferView];
+ const offset=(v.byteOffset||0)+(a.byteOffset||0);
+ if(slot!==undefined){
+  gl.enableVertexAttribArray(slot);
+  gl.vertexAttribPointer(slot,size,gl.FLOAT,false,v.byteStride||0,offset);
+ }
+ return offset;
+}
+const img=model.bufferViews[model.images[0].bufferView];
+const start=img.byteOffset||0;
+const image=new Image();
+image.onload=()=>{
+ URL.revokeObjectURL(image.src);
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+ for(const side of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,side,gl.CLAMP_TO_EDGE);
+ gl.generateMipmap(gl.TEXTURE_2D);
+ draw();
+};
+image.src=URL.createObjectURL(new Blob([bin.subarray(start,start+img.byteLength)],{type:'image/jpeg'}));
+function car(){
+ for(const node of model.nodes){
+  if(node.mesh===undefined)continue;
+  gl.uniform3fv(gl.getUniformLocation(program,'offset'),node.translation);
+  for(const p of model.meshes[node.mesh].primitives){
+   const m=model.materials[p.material].pbrMetallicRoughness;
+   const a=p.attributes;
+   bind(a.POSITION,0,3);bind(a.NORMAL,1,3);
+   if(a.TEXCOORD_0!==undefined)bind(a.TEXCOORD_0,2,2);
+   else gl.disableVertexAttribArray(2);
+   gl.uniform1i(gl.getUniformLocation(program,'painted'),m.baseColorTexture?1:0);
+   gl.uniform3fv(gl.getUniformLocation(program,'base'),m.baseColorFactor.slice(0,3));
+   gl.drawElements(gl.TRIANGLES,model.accessors[p.indices].count,gl.UNSIGNED_INT,bind(p.indices));
+  }
+ }
+}
 gl.enable(gl.DEPTH_TEST);
 let az=-.88,el=.34;
 function draw(){
@@ -42,7 +102,7 @@ function draw(){
  let k=Math.min(w/2.94,h/(2.04+1.6*Math.sin(el)));
  gl.uniform2f(gl.getUniformLocation(program,'scale'),k/w,k/h);
  gl.uniform4f(gl.getUniformLocation(program,'angles'),Math.cos(az),Math.sin(az),Math.cos(el),Math.sin(el));
- gl.drawArrays(gl.TRIANGLES,0,data.length/6);
+ if(image.naturalWidth)car();
 }
 let x,y;
 canvas.onpointerdown=e=>{x=e.clientX;y=e.clientY;canvas.setPointerCapture(e.pointerId)};

@@ -16,6 +16,10 @@ import { classWinners, type StandingRow } from "../race/standings";
 import type { PitRequest } from "../race/pit";
 import { AI_DIFFICULTIES, type AiDifficulty } from "../ai/difficulty";
 import type { SessionMode, StartType } from "../race/sessionControl";
+import type { ChampionshipPresetId, ChampionshipState } from "../race/championship";
+import { listChampionshipPresets } from "../race/championship";
+import type { LeaderboardEntry } from "../race/records";
+import { formatDeltaS } from "../race/records";
 import { CarPreview } from "./carPreview";
 import { drawTrackMinimap } from "./minimap";
 import { button, el } from "./dom";
@@ -47,6 +51,21 @@ export interface ResultsPayload {
   carName: string;
   rows: StandingRow[];
   playerBestLapS: number | null;
+  recordNotification?: string | null;
+  deltaToPbS?: number | null;
+  personalBestS?: number | null;
+  leaderboard?: LeaderboardEntry[];
+  championship?: {
+    name: string;
+    complete: boolean;
+    standings: ChampionshipState["standings"];
+  } | null;
+}
+
+export interface ChampionshipUiState {
+  saved: ChampionshipState | null;
+  customTrackIds: TrackId[];
+  preset: ChampionshipPresetId;
 }
 
 export interface ReplayUiState {
@@ -64,6 +83,13 @@ export interface ShellHandlers {
   onOpenGarage: () => void;
   onOpenSetup: () => void;
   onOpenSettings: () => void;
+  onOpenTimeTrial: () => void;
+  onOpenChampionship: () => void;
+  onStartChampionship: (preset: ChampionshipPresetId, customTrackIds: TrackId[]) => void;
+  onResumeChampionship: () => void;
+  onContinueChampionship: () => void;
+  onResetChampionship: () => void;
+  onResetRecords: () => void;
   onStartRace: (selection: SessionSelection) => void;
   onResume: () => void;
   onRestart: () => void;
@@ -93,6 +119,7 @@ export class UiShell {
   pitRequest: PitRequest | null = null;
   results: ResultsPayload | null = null;
   replay: ReplayUiState | null = null;
+  championship: ChampionshipUiState = { saved: null, customTrackIds: [], preset: "gt-wec" };
   private classFilter: "all" | UiClassGroup = "all";
   private preview: CarPreview | null = null;
   private readonly handlers: ShellHandlers;
@@ -171,6 +198,14 @@ export class UiShell {
     if (this.screen === "pit") this.root.appendChild(this.pitScreen());
     if (this.screen === "results") this.root.appendChild(this.resultsScreen());
     if (this.screen === "replay") this.root.appendChild(this.replayScreen());
+    if (this.screen === "championship") this.root.appendChild(this.championshipScreen());
+  }
+
+  showChampionship(saved: ChampionshipState | null): void {
+    this.championship = { ...this.championship, saved };
+    this.screen = "championship";
+    this.root.dataset.screen = "championship";
+    this.render();
   }
 
   private menuScreen(): HTMLElement {
@@ -180,6 +215,8 @@ export class UiShell {
     const list = el("div", "menu-list");
     list.append(
       button("แข่งด่วน  QUICK RACE", "dm-btn primary", this.handlers.onQuickRace),
+      button("จับเวลา  TIME TRIAL", "dm-btn", this.handlers.onOpenTimeTrial),
+      button("ชิงแชมป์  CHAMPIONSHIP", "dm-btn", this.handlers.onOpenChampionship),
       button("โรงรถ  GARAGE", "dm-btn", this.handlers.onOpenGarage),
       button("ตั้งค่าการแข่ง  RACE SETUP", "dm-btn", this.handlers.onOpenSetup),
       button("ตั้งค่า  SETTINGS", "dm-btn", this.handlers.onOpenSettings),
@@ -274,8 +311,9 @@ export class UiShell {
       this.selectField("Car", listVehiclePresets().map((c) => [c.id, c.displayName]), this.selection.carId, (value) => {
         this.selection.carId = value as SelectableCarId;
       }),
-      this.selectField("Session", [["practice", "Practice"], ["qualifying", "Qualifying"], ["race", "Race"]], this.selection.sessionMode, (value) => {
+      this.selectField("Session", [["practice", "Practice"], ["qualifying", "Qualifying"], ["race", "Race"], ["time_trial", "Time Trial"]], this.selection.sessionMode, (value) => {
         this.selection.sessionMode = value as SessionMode;
+        this.render();
       }),
       this.selectField("Start", [["standing", "Standing"], ["rolling", "Rolling"]], this.selection.startType, (value) => {
         this.selection.startType = value as StartType;
@@ -283,7 +321,7 @@ export class UiShell {
       this.selectField("Race laps", ["1", "2", "3", "5", "8"].map((v) => [v, v]), String(this.selection.raceLaps), (value) => {
         this.selection.raceLaps = Number(value) || 3;
       }),
-      this.selectField("AI cars", Array.from({ length: 16 }, (_, i) => [String(i), String(i)]), String(this.selection.aiCount), (value) => {
+      this.selectField("AI cars", Array.from({ length: 16 }, (_, i) => [String(i), String(i)]), String(this.selection.sessionMode === "time_trial" ? 0 : this.selection.aiCount), (value) => {
         this.selection.aiCount = Math.max(0, Math.min(15, Number(value) || 0));
       }),
       this.selectField("AI difficulty", AI_DIFFICULTIES.map((d) => [d, d]), this.selection.aiDifficulty, (value) => {
@@ -487,6 +525,29 @@ export class UiShell {
         );
       }
       panel.append(table);
+      if (payload.recordNotification) {
+        const note = el("p", "pb-note", payload.recordNotification);
+        note.dataset.role = "pb-notification";
+        panel.append(note);
+      }
+      if (payload.personalBestS != null) {
+        panel.append(el("p", "note", `Personal best ${formatLapTime(payload.personalBestS)} · Δ ${formatDeltaS(payload.deltaToPbS ?? null)}`));
+      }
+      if (payload.leaderboard && payload.leaderboard.length > 0) {
+        panel.append(el("h2", "", "Local leaderboard"));
+        for (const row of payload.leaderboard.slice(0, 5)) {
+          panel.append(el("p", "", `${row.rank}. ${row.driverName} · ${formatLapTime(row.timeS)}`));
+        }
+      }
+      if (payload.championship) {
+        panel.append(el("h2", "", payload.championship.name));
+        for (const row of payload.championship.standings) {
+          panel.append(el("p", row.isPlayer ? "player" : "", `P${row.position} ${row.name} · ${row.points} pts`));
+        }
+      }
+    }
+    if (payload?.championship && !payload.championship.complete) {
+      panel.append(button("Continue championship", "dm-btn primary", this.handlers.onContinueChampionship));
     }
     panel.append(
       button("Watch replay", "dm-btn", this.handlers.onOpenReplay),
@@ -494,6 +555,60 @@ export class UiShell {
       button("Race again", "dm-btn primary", this.handlers.onRaceAgain),
       button("Garage", "dm-btn", this.handlers.onBackGarage),
       button("Main menu", "dm-btn ghost", this.handlers.onQuitMenu),
+    );
+    return panel;
+  }
+
+  private championshipScreen(): HTMLElement {
+    const panel = el("section", "screen championship-screen");
+    panel.dataset.screen = "championship";
+    panel.append(el("h1", "", "ชิงแชมป์ · CHAMPIONSHIP"));
+    panel.append(el("p", "note", "Points, calendars, and AI names are estimated original rules."));
+    const saved = this.championship.saved;
+    if (saved) {
+      const current = saved.rounds[saved.currentRoundIndex];
+      const displayIndex =
+        current?.status === "complete" && saved.status !== "complete"
+          ? saved.currentRoundIndex + 1
+          : saved.currentRoundIndex;
+      panel.append(el("p", "", `${saved.name} · ${saved.status} · round ${Math.min(displayIndex + 1, saved.rounds.length)} / ${saved.rounds.length}`));
+      panel.append(el("p", "note", `Next track: ${saved.rounds[displayIndex]?.trackId ?? "complete"}`));
+      for (const row of saved.standings) {
+        panel.append(el("p", row.isPlayer ? "player" : "", `P${row.position} ${row.name} · ${row.points} pts · wins ${row.wins}`));
+      }
+      if (saved.status !== "complete") {
+        panel.append(button("แข่งรอบนี้  START ROUND", "dm-btn primary", this.handlers.onResumeChampionship));
+      }
+      panel.append(button("ล้างแชมเปียนชิพ  RESET", "dm-btn", this.handlers.onResetChampionship));
+    }
+    panel.append(
+      this.selectField(
+        "Preset",
+        listChampionshipPresets().map((entry) => [entry.id, entry.name]),
+        this.championship.preset,
+        (value) => {
+          this.championship.preset = value as ChampionshipPresetId;
+        },
+      ),
+    );
+    panel.append(el("p", "note", `Car ${this.selection.carId} · AI ${this.selection.aiCount > 0 ? this.selection.aiCount : 5} · custom uses the garage/setup track list below.`));
+    panel.append(
+      button("เพิ่มสนามที่เลือก  ADD CURRENT TRACK", "dm-btn", () => {
+        if (!this.championship.customTrackIds.includes(this.selection.trackId)) {
+          this.championship.customTrackIds = [...this.championship.customTrackIds, this.selection.trackId];
+        }
+        this.render();
+      }),
+    );
+    if (this.championship.customTrackIds.length > 0) {
+      panel.append(el("p", "", `Custom rounds: ${this.championship.customTrackIds.join(" → ")}`));
+    }
+    panel.append(
+      button("เริ่มแชมเปียนชิพใหม่  START NEW", "dm-btn primary", () => {
+        this.handlers.onStartChampionship(this.championship.preset, this.championship.customTrackIds);
+      }),
+      button("ล้างสถิติสนาม  RESET RECORDS", "dm-btn", this.handlers.onResetRecords),
+      button("เมนูหลัก", "dm-btn ghost", this.handlers.onQuitMenu),
     );
     return panel;
   }

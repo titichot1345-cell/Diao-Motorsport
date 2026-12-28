@@ -2,7 +2,7 @@
  * Practice / Qualifying / Race session controller, including estimated start lights.
  */
 
-export type SessionMode = "practice" | "qualifying" | "race";
+export type SessionMode = "practice" | "qualifying" | "race" | "time_trial";
 export type StartType = "standing" | "rolling";
 export type SessionPhase = "grid" | "lights" | "racing" | "finished";
 
@@ -70,6 +70,9 @@ export function stepSessionControl(state: SessionControlState, dtS: number, play
   if (next.mode === "practice" && next.sessionTimeS >= next.qualifyingTimeS) {
     next.phase = "finished";
     next.holdCars = true;
+    return next;
+  }
+  if (next.mode === "time_trial") {
     return next;
   }
   if (next.mode === "race" && playerFinishedLaps >= next.raceLaps) {

@@ -41,6 +41,7 @@ export interface HudModel {
   session: SessionControlState;
   aiCount: number;
   playerPosition: number;
+  timeTrialNote?: string;
 }
 
 const CAMERA_LABEL: Record<CameraMode, string> = {
@@ -247,6 +248,7 @@ export class Hud {
     setText(this.currentEl, formatLapTime(model.race.currentLapTimeS));
     setText(this.lastEl, formatLapTime(model.race.lastLapTimeS));
     setText(this.bestEl, formatLapTime(model.race.bestLapTimeS));
+    if (model.timeTrialNote) this.bestEl.dataset.pb = model.timeTrialNote;
     setText(this.surfaceEl, surfaceLabel(model.readout.surface));
     this.surfaceEl.dataset.surface = model.readout.surface;
     setText(this.cameraEl, `${CAMERA_LABEL[model.camera]} cam`);
@@ -257,7 +259,7 @@ export class Hud {
     this.renderMfd(model);
     setText(
       this.statusEl,
-      `${model.assists.gearbox.toUpperCase()} · ABS ${model.assists.abs}${model.readout.absActive ? " ON" : ""} · TC ${model.assists.tc}${model.readout.tcActive ? " ON" : ""} · ${model.gamepadConnected ? "PAD ON" : "PAD OFF"} · ${formatHour(model.timeOfDayH)}`,
+      `${model.assists.gearbox.toUpperCase()} · ABS ${model.assists.abs}${model.readout.absActive ? " ON" : ""} · TC ${model.assists.tc}${model.readout.tcActive ? " ON" : ""} · ${model.gamepadConnected ? "PAD ON" : "PAD OFF"} · ${formatHour(model.timeOfDayH)}${model.timeTrialNote ? ` · ${model.timeTrialNote}` : ""}`,
     );
     setText(this.flagEl, flagLabel(model.flag));
     this.flagEl.dataset.flag = model.flag;

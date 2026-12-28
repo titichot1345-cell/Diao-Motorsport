@@ -149,7 +149,8 @@ select, input[type="range"] { min-height: 40px; background: var(--dm-bg-2); colo
 .hud-lights i { width: 14px; height: 14px; border-radius: 50%; background: #2a3140; }
 .hud-lights i.on { background: #FF3B3B; }
 .hud-pit { font-family: var(--dm-font-num); font-size: 12px; }
-.replay-screen, .results-screen, .pit-screen { max-width: 720px; }
+.replay-screen, .results-screen, .pit-screen, .championship-screen { max-width: 720px; }
+.pb-note { color: var(--dm-brand); font-weight: 700; }
 .hud-mfd { z-index: var(--dm-z-mfd); max-width: 320px; }
 .mfd-body p { margin: 4px 0; font-family: var(--dm-font-num); font-size: 13px; }
 .warn { color: #FFD23F; }

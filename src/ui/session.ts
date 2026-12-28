@@ -7,7 +7,7 @@ import { assistsForDifficulty, type PlayerDifficultyLevel } from "../physics/pla
 import type { AiDifficulty } from "../ai/difficulty";
 import type { SessionMode, StartType } from "../race/sessionControl";
 
-export type ScreenId = "menu" | "garage" | "setup" | "race" | "pit" | "settings" | "results" | "replay";
+export type ScreenId = "menu" | "garage" | "setup" | "race" | "pit" | "settings" | "results" | "replay" | "championship";
 
 export interface SessionSelection {
   trackId: TrackId;

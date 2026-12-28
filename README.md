@@ -40,7 +40,7 @@ Desktop: WASD or arrows, Space handbrake, Q/Z or `[`/`]` shift, R reset, C camer
 - `src/data/cars` — 77 GLB roster across Formula, WEC, SuperGT, Rally, and Stock
 - `src/track` — metric centreline loader, surfaces, barriers, checkpoints, racing line
 - `src/physics` — 6DOF rigid-body solver, class presets, auto/manual gearbox, assists
-- `src/race` — laps, sessions, flags, pit service, track limits, penalties, standings
+- `src/race` — laps, sessions, flags, pit service, track limits, penalties, standings, Time Trial records, Championship
 - `src/ai` — estimated multi-class opponents with 60–120% skill
 - `src/replay` — 24 Hz ring-buffer replay and CSV telemetry
 - `src/audio` — procedural Web Audio engine

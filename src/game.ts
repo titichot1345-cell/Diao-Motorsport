@@ -56,7 +56,8 @@ import { peakDriveSlip } from "./audio/math";
 import { ReplayRecorder, createPlaybackState, frameAtTime, replayDurationS, stepPlayback, type ReplayPlaybackState } from "./replay/recorder";
 import { downloadCsv, formatTelemetryCsv, type TelemetrySample } from "./replay/csv";
 import { RaceRenderer, type OpponentDraw } from "./render/scene";
-import { DEFAULT_TRACK_ID, loadTrack, preloadPackTrack, type TrackId } from "./track/catalog";
+import { DEFAULT_TRACK_ID, isTrackId, loadTrack, preloadPackTrack, type TrackId } from "./track/catalog";
+import { steepestStationIndex } from "./render/roadProfile";
 import { queryPitLane, synthesizePitLane, PIT_SPEED_LIMIT_M_S, type PitLaneSpec } from "./track/pitLane";
 import { queryTrack } from "./track/query";
 import type { TrackLayout } from "./track/types";
@@ -265,6 +266,46 @@ export class Game {
     this.input.setTouchVisible(false);
     this.setScreen("menu");
     this.bindAudioUnlock();
+    void this.maybeShotPreview();
+  }
+
+  /** `?shot=<trackId>` frames the steepest stored grade/banking for a still view. */
+  private async maybeShotPreview(): Promise<void> {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const shot = params.get("shot");
+    if (!shot || !isTrackId(shot)) return;
+    try {
+      await preloadPackTrack(shot);
+      this.selection = {
+        ...this.selection,
+        trackId: shot,
+        sessionMode: "time_trial",
+        aiCount: 0,
+        racingLine: false,
+        weather: "clear",
+      };
+      this.applySelection(this.selection);
+      const sample = this.track.samples[steepestStationIndex(this.track)];
+      this.vehicle = createVehicleState(this.track, this.params, {
+        compound: this.selection.compound,
+        pose: {
+          xM: sample.position.x,
+          yM: sample.position.y,
+          headingRad: Math.atan2(sample.tangent.y, sample.tangent.x),
+        },
+      });
+      this.previous = { ...this.vehicle, tires: { ...this.vehicle.tires } };
+      this.renderer.holdSurveyView();
+      this.paused = true;
+      this.setScreen("race");
+      this.hud.setVisible(false);
+      this.input.setDrivingEnabled(false);
+      this.input.setTouchVisible(false);
+      this.renderer.resize();
+    } catch (error) {
+      console.error(error);
+    }
   }
 
   start(): void {

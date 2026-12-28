@@ -19,7 +19,9 @@ function disposeMaterial(material: THREE.Material): void {
   for (const key of Object.keys(record)) {
     const value = record[key];
     if (value && typeof value === "object" && (value as THREE.Texture).isTexture) {
-      (value as THREE.Texture).dispose();
+      const texture = value as THREE.Texture;
+      if (texture.userData.shared) continue;
+      texture.dispose();
     }
   }
   material.dispose();

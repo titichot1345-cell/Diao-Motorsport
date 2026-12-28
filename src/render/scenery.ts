@@ -4,6 +4,8 @@ import { layoutBrakeBoards } from "../track/brakeBoardLayout";
 import { GANTRY_CLEARANCE_M } from "../track/environmentSpec";
 import { pbr, palette } from "./materials";
 import { toWorld } from "./coords";
+import { crossSectionHeightM, sampleHalfWidthM } from "./roadProfile";
+import { buildTerrainMesh, createContourSampler, type ContourScratch } from "./terrainField";
 
 function makeTreeTexture(): THREE.CanvasTexture | THREE.DataTexture {
   if (typeof document === "undefined") {
@@ -45,7 +47,7 @@ function makeTreeTexture(): THREE.CanvasTexture | THREE.DataTexture {
   return tex;
 }
 
-function instancedTrees(track: TrackLayout): THREE.InstancedMesh {
+function instancedTrees(track: TrackLayout, sampleAt: (x: number, y: number, out: ContourScratch) => void): THREE.InstancedMesh {
   const texture = makeTreeTexture();
   const material = new THREE.MeshStandardMaterial({
     map: texture,
@@ -61,6 +63,7 @@ function instancedTrees(track: TrackLayout): THREE.InstancedMesh {
   mesh.name = "treeline";
   mesh.castShadow = false;
   const dummy = new THREE.Object3D();
+  const scratch: ContourScratch = { heightM: 0, distM: 0, lateralM: 0 };
   const n = track.samples.length;
   const step = Math.max(2, Math.round(n / Math.min(maxCount / 2, 700)));
   let count = 0;
@@ -69,13 +72,10 @@ function instancedTrees(track: TrackLayout): THREE.InstancedMesh {
     for (const side of [1, -1] as const) {
       if (count >= maxCount) break;
       const lat = track.barrierOffsetM + 7 + ((i + side + 3) % 5);
-      dummy.position.copy(
-        toWorld(
-          sample.position.x + sample.normal.x * side * lat,
-          sample.position.y + sample.normal.y * side * lat,
-          sample.elevationM + 3.6,
-        ),
-      );
+      const x = sample.position.x + sample.normal.x * side * lat;
+      const y = sample.position.y + sample.normal.y * side * lat;
+      sampleAt(x, y, scratch);
+      dummy.position.copy(toWorld(x, y, scratch.heightM + 3.7));
       dummy.rotation.set(0, Math.atan2(sample.tangent.x, sample.tangent.y) + (side > 0 ? 0.2 : -0.2), 0);
       dummy.scale.setScalar(0.85 + ((i + side) % 5) * 0.06);
       dummy.updateMatrix();
@@ -111,21 +111,32 @@ function startGantry(track: TrackLayout): THREE.Group {
   const group = new THREE.Group();
   group.name = "start_gantry";
   const start = track.samples[0];
-  const half = track.roadHalfWidthM + 1.4;
-  const left = toWorld(start.position.x + start.normal.x * half, start.position.y + start.normal.y * half, start.elevationM);
-  const right = toWorld(start.position.x - start.normal.x * half, start.position.y - start.normal.y * half, start.elevationM);
+  const half = sampleHalfWidthM(track, start) + 1.4;
+  const leftH = crossSectionHeightM(start, half);
+  const rightH = crossSectionHeightM(start, -half);
+  const beamY = Math.max(leftH, rightH) + GANTRY_CLEARANCE_M;
   const postMat = pbr(0x6a7076, 0.4, 0.55);
-  for (const pos of [left, right]) {
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.28, GANTRY_CLEARANCE_M + 0.6, 0.28), postMat);
-    post.position.copy(pos);
-    post.position.y += (GANTRY_CLEARANCE_M + 0.6) / 2;
+  const feet = [
+    { lat: half, ground: leftH },
+    { lat: -half, ground: rightH },
+  ];
+  const worlds: THREE.Vector3[] = [];
+  for (const foot of feet) {
+    const world = toWorld(
+      start.position.x + start.normal.x * foot.lat,
+      start.position.y + start.normal.y * foot.lat,
+      0,
+    );
+    const height = Math.max(0.4, beamY - foot.ground);
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.28, height, 0.28), postMat);
+    post.position.set(world.x, (foot.ground + beamY) * 0.5, world.z);
     post.castShadow = true;
     group.add(post);
+    worlds.push(world);
   }
   const beam = new THREE.Mesh(new THREE.BoxGeometry(half * 2 + 0.4, 0.35, 0.7), postMat);
-  const mid = left.clone().add(right).multiplyScalar(0.5);
-  beam.position.copy(mid);
-  beam.position.y = start.elevationM + GANTRY_CLEARANCE_M + 0.2;
+  const mid = worlds[0].clone().add(worlds[1]).multiplyScalar(0.5);
+  beam.position.set(mid.x, beamY, mid.z);
   beam.rotation.y = Math.atan2(start.tangent.x, start.tangent.y);
   beam.castShadow = true;
   group.add(beam);
@@ -134,41 +145,34 @@ function startGantry(track: TrackLayout): THREE.Group {
       new THREE.BoxGeometry(0.28, 0.28, 0.12),
       new THREE.MeshStandardMaterial({ color: 0x220808, emissive: 0xff2020, emissiveIntensity: 0.15, roughness: 0.35 }),
     );
-    lamp.position.copy(mid);
-    lamp.position.y = start.elevationM + GANTRY_CLEARANCE_M - 0.15;
-    lamp.position.x += (i - 2) * 0.55;
+    lamp.position.set(mid.x + (i - 2) * 0.55, beamY - 0.15, mid.z);
     group.add(lamp);
   }
   group.userData.clearanceM = GANTRY_CLEARANCE_M;
   return group;
 }
 
-function pitComplex(track: TrackLayout): THREE.Group {
+function pitComplex(track: TrackLayout, sampleAt: (x: number, y: number, out: ContourScratch) => void): THREE.Group {
   const group = new THREE.Group();
   group.name = "pit_complex";
   const start = track.samples[0];
   const side = -1;
   const lat = track.roadHalfWidthM + 18;
+  const x = start.position.x + start.normal.x * side * lat;
+  const y = start.position.y + start.normal.y * side * lat;
+  const scratch: ContourScratch = { heightM: 0, distM: 0, lateralM: 0 };
+  sampleAt(x, y, scratch);
   const pit = new THREE.Mesh(new THREE.BoxGeometry(8, 0.04, 90), pbr(palette.pit, 0.86, 0.04));
-  pit.position.copy(
-    toWorld(
-      start.position.x + start.normal.x * side * lat,
-      start.position.y + start.normal.y * side * lat,
-      start.elevationM + 0.02,
-    ),
-  );
+  pit.position.copy(toWorld(x, y, scratch.heightM + 0.02));
   pit.rotation.y = Math.atan2(start.tangent.x, start.tangent.y);
   pit.receiveShadow = true;
   group.add(pit);
 
+  const bx = start.position.x + start.normal.x * side * (lat + 12);
+  const by = start.position.y + start.normal.y * side * (lat + 12);
+  sampleAt(bx, by, scratch);
   const building = new THREE.Mesh(new THREE.BoxGeometry(10, 4.2, 36), pbr(palette.building, 0.62, 0.08));
-  building.position.copy(
-    toWorld(
-      start.position.x + start.normal.x * side * (lat + 12),
-      start.position.y + start.normal.y * side * (lat + 12),
-      start.elevationM + 2.1,
-    ),
-  );
+  building.position.copy(toWorld(bx, by, scratch.heightM + 2.1));
   building.rotation.y = pit.rotation.y;
   building.castShadow = true;
   building.receiveShadow = true;
@@ -183,11 +187,12 @@ function brakeBoards(track: TrackLayout): THREE.Group {
   const postMat = pbr(0x4a4e52, 0.5, 0.3);
   for (const board of boards) {
     const side = board.side === "left" ? 1 : -1;
-    const lat = track.roadHalfWidthM + track.kerbWidthM + 1.6;
+    const lat = sampleHalfWidthM(track, board.sample) + track.kerbWidthM + 1.6;
+    const ground = crossSectionHeightM(board.sample, side * lat);
     const pos = toWorld(
       board.sample.position.x + board.sample.normal.x * side * lat,
       board.sample.position.y + board.sample.normal.y * side * lat,
-      board.sample.elevationM,
+      ground,
     );
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.1, 6), postMat);
     post.position.copy(pos);
@@ -206,34 +211,30 @@ function brakeBoards(track: TrackLayout): THREE.Group {
 export function buildScenery(track: TrackLayout): THREE.Group {
   const group = new THREE.Group();
   group.name = `scenery_${track.id}`;
-  const trees = instancedTrees(track);
+  const sampleAt = createContourSampler(track);
+  const terrain = buildTerrainMesh(track, sampleAt);
+  group.add(terrain);
+  const trees = instancedTrees(track, sampleAt);
   group.add(trees);
   group.userData.treeInstances = trees.userData.instanceCount ?? trees.count;
 
   const start = track.samples[Math.min(8, track.samples.length - 1)];
+  const standX = start.position.x - start.normal.x * (track.barrierOffsetM + 12);
+  const standY = start.position.y - start.normal.y * (track.barrierOffsetM + 12);
+  const scratch: ContourScratch = { heightM: start.elevationM, distM: 0, lateralM: 0 };
+  sampleAt(standX, standY, scratch);
   group.add(
     grandstand(
-      start.position.x - start.normal.x * (track.barrierOffsetM + 12),
-      start.position.y - start.normal.y * (track.barrierOffsetM + 12),
-      start.elevationM,
+      standX,
+      standY,
+      scratch.heightM,
       Math.atan2(start.tangent.y, start.tangent.x) + Math.PI,
     ),
   );
   group.add(startGantry(track));
-  group.add(pitComplex(track));
+  group.add(pitComplex(track, sampleAt));
   const boards = brakeBoards(track);
   group.add(boards);
   group.userData.brakeBoards = boards.userData.boardCount ?? 0;
-
-  const spanX = track.bounds.maxX - track.bounds.minX;
-  const spanY = track.bounds.maxY - track.bounds.minY;
-  const radius = Math.max(620, Math.hypot(spanX, spanY) * 0.75 + track.barrierOffsetM + 80);
-  const cx = (track.bounds.minX + track.bounds.maxX) / 2;
-  const cy = (track.bounds.minY + track.bounds.maxY) / 2;
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(radius, 64), pbr(palette.grassDark, 0.96, 0.02));
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.copy(toWorld(cx, cy, track.bounds.minElevationM - 0.08));
-  ground.receiveShadow = true;
-  group.add(ground);
   return group;
 }

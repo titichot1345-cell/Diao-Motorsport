@@ -2,7 +2,6 @@ import * as THREE from "three";
 import type { TrackLayout } from "../track/types";
 import type { VehicleState } from "../physics/types";
 import { createCarView, disposeCarView, setCockpitBodyVisible, syncCarView, type CarView } from "./car";
-import { disposeTrackGlb, loadTrackGlb } from "./glbTrack";
 import { buildRacingLineMesh } from "./racingLineMesh";
 import { CameraRig, type CameraMode } from "./cameras";
 import { lightingAtHour } from "./lighting";
@@ -12,6 +11,9 @@ import { buildScenery } from "./scenery";
 import { buildTrackMeshes } from "./trackMesh";
 import { disposeObject3D } from "./dispose";
 import { elevationAt } from "../track/query";
+import { applyRoadWetness } from "./roadMaterial";
+import { crossSectionHeightM, sampleHalfWidthM, steepestStationIndex } from "./roadProfile";
+import { toWorld } from "./coords";
 import { SurfaceVfx } from "./vfx";
 
 export interface SceneDrawOptions {
@@ -46,7 +48,7 @@ export class RaceRenderer {
   private sceneryRoot: THREE.Group | null = null;
   private racingLineRoot: THREE.Group | null = null;
   racingLineVisible = false;
-  private packTrackToken = 0;
+  private surveyIndex = -1;
   private readonly canvas: HTMLCanvasElement;
   private readonly sun: THREE.DirectionalLight;
   private readonly hemi: THREE.HemisphereLight;
@@ -199,8 +201,13 @@ export class RaceRenderer {
       });
     }
     setCockpitBodyVisible(this.car, this.cameras.mode !== "cockpit");
-    const camElev = elevationAt(this.track, { x: cameraState.xM, y: cameraState.yM });
-    this.cameras.update(cameraState, dtS, camElev);
+    if (this.surveyIndex >= 0) this.placeSurveyCamera();
+    else {
+      const camElev = elevationAt(this.track, { x: cameraState.xM, y: cameraState.yM });
+      this.cameras.update(cameraState, dtS, camElev);
+    }
+    const wet01 = lights.wet ? Math.max(0.55, lights.rainIntensity01) : lights.rainIntensity01;
+    applyRoadWetness(this.trackRoot, wet01);
     this.applyLighting(state, elevationM, lights);
     this.rain.update(dtS, state.xM, elevationM, -state.yM, lights.rainIntensity01);
     this.vfx.update(state, dtS, {
@@ -257,7 +264,35 @@ export class RaceRenderer {
     this.sun.target.updateMatrixWorld();
   }
 
+  holdSurveyView(): void {
+    this.surveyIndex = steepestStationIndex(this.track);
+  }
+
+  private placeSurveyCamera(): void {
+    const samples = this.track.samples;
+    if (this.surveyIndex < 0 || samples.length === 0) return;
+    const index = Math.min(this.surveyIndex, samples.length - 1);
+    const sample = samples[index];
+    const half = sampleHalfWidthM(this.track, sample);
+    const bank = sample.bankSlope ?? 0;
+    const side = bank >= 0 ? -1 : 1;
+    const lat = side * (half + 5.5);
+    const back = 13;
+    const camX = sample.position.x - sample.tangent.x * back + sample.normal.x * lat;
+    const camY = sample.position.y - sample.tangent.y * back + sample.normal.y * lat;
+    const camH = crossSectionHeightM(sample, lat) + 6.2;
+    const ahead = samples[this.track.closed === false ? Math.min(samples.length - 1, index + 10) : (index + 10) % samples.length];
+    const camera = this.cameras.camera;
+    camera.fov = 62;
+    camera.updateProjectionMatrix();
+    camera.position.copy(toWorld(camX, camY, camH));
+    camera.up.set(0, 1, 0);
+    camera.lookAt(toWorld(ahead.position.x, ahead.position.y, crossSectionHeightM(ahead, 0) + 0.9));
+    this.canvas.dataset.shot = "ready";
+  }
+
   private mountTrack(track: TrackLayout): void {
+    this.surveyIndex = -1;
     if (this.trackRoot) {
       this.scene.remove(this.trackRoot);
       disposeObject3D(this.trackRoot);
@@ -271,26 +306,6 @@ export class RaceRenderer {
     this.scene.add(this.trackRoot, this.sceneryRoot);
     this.setRacingLineVisible(this.racingLineVisible);
     this.cameras.bindTrack(track);
-    if (track.visualGlbUrl) {
-      const token = ++this.packTrackToken;
-      void loadTrackGlb(track.visualGlbUrl).then((root) => {
-        if (token !== this.packTrackToken) return;
-        if (this.trackRoot) {
-          this.scene.remove(this.trackRoot);
-          disposeObject3D(this.trackRoot);
-          this.trackRoot = null;
-        }
-        if (this.sceneryRoot) {
-          this.scene.remove(this.sceneryRoot);
-          disposeObject3D(this.sceneryRoot);
-          this.sceneryRoot = null;
-        }
-        this.trackRoot = root;
-        this.scene.add(root);
-      });
-    } else {
-      disposeTrackGlb();
-    }
 
     const span = Math.hypot(track.bounds.maxX - track.bounds.minX, track.bounds.maxY - track.bounds.minY);
     this.fogSpanM = Math.max(320, span * 1.15);

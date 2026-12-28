@@ -44,6 +44,9 @@ export interface HudModel {
   aiCount: number;
   playerPosition: number;
   timeTrialNote?: string;
+  ghostEnabled?: boolean;
+  ghostDeltaLabel?: string;
+  ghostAvailable?: boolean;
   qualityLabel?: string;
 }
 
@@ -53,6 +56,7 @@ const CAMERA_LABEL: Record<CameraMode, string> = {
   bumper: "Bumper",
   chase: "Chase",
   tv: "Broadcast",
+  orbit: "Orbit",
 };
 
 function surfaceLabel(surface: SurfaceKind): string {
@@ -99,6 +103,7 @@ export class Hud {
   private readonly bestEl: HTMLElement;
   private readonly lastEl: HTMLElement;
   private readonly deltaEl: HTMLElement;
+  private readonly ghostEl: HTMLElement;
   private readonly splitEl: HTMLElement;
   private readonly surfaceEl: HTMLElement;
   private readonly cameraEl: HTMLElement;
@@ -137,6 +142,7 @@ export class Hud {
       onToggleBrakeAssist: () => void;
       onToggleGearbox: () => void;
       onToggleRacingLine: () => void;
+      onToggleGhost: () => void;
     },
   ) {
     this.root = el("div", "hud dm-hud-root");
@@ -168,6 +174,7 @@ export class Hud {
     mk("BrkA", "brake-assist", handlers.onToggleBrakeAssist);
     mk("Gear", "gearbox", handlers.onToggleGearbox);
     mk("Line", "racing-line", handlers.onToggleRacingLine);
+    mk("Ghost", "ghost", handlers.onToggleGhost);
     mk("Reset", "reset", handlers.onReset);
     top.append(titles, actions);
 
@@ -205,6 +212,8 @@ export class Hud {
     this.bestEl = el("strong", "", "--:--.---");
     this.deltaEl = el("strong", "hud-delta", "--.---");
     this.deltaEl.dataset.role = "hud-delta";
+    this.ghostEl = el("strong", "hud-delta", "GHOST —");
+    this.ghostEl.dataset.role = "hud-ghost-delta";
     this.splitEl = el("strong", "", "Split S1");
     this.surfaceEl = el("div", "surface", "ASPHALT");
     const lapBox = el("div");
@@ -213,13 +222,16 @@ export class Hud {
     curBox.append(el("span", "label", "Current"), this.currentEl);
     const deltaBox = el("div");
     deltaBox.append(el("span", "label", "Delta best"), this.deltaEl);
+    const ghostBox = el("div");
+    ghostBox.dataset.role = "hud-ghost";
+    ghostBox.append(el("span", "label", "Ghost Δ"), this.ghostEl);
     const lastBox = el("div");
     lastBox.append(el("span", "label", "Last"), this.lastEl);
     const bestBox = el("div");
     bestBox.append(el("span", "label", "Best"), this.bestEl);
     const splitBox = el("div");
     splitBox.append(el("span", "label", "Split"), this.splitEl);
-    race.append(lapBox, curBox, deltaBox, lastBox, bestBox, splitBox, this.surfaceEl);
+    race.append(lapBox, curBox, deltaBox, ghostBox, lastBox, bestBox, splitBox, this.surfaceEl);
 
     const mfd = el("section", "hud-mfd");
     mfd.dataset.role = "mfd";
@@ -303,6 +315,15 @@ export class Hud {
     if (model.timeTrialNote) this.bestEl.dataset.pb = model.timeTrialNote;
     setText(this.deltaEl, timing.deltaLabel);
     this.deltaEl.dataset.tone = timing.deltaTone;
+    const ghostOn = model.ghostEnabled !== false;
+    const ghostLabel = !model.ghostAvailable
+      ? "GHOST —"
+      : ghostOn
+        ? `GHOST ${model.ghostDeltaLabel ?? "—"}`
+        : "GHOST OFF";
+    setText(this.ghostEl, ghostLabel);
+    this.ghostEl.dataset.tone = !ghostOn || !model.ghostAvailable ? "none" : (model.ghostDeltaLabel ?? "").startsWith("−") || (model.ghostDeltaLabel ?? "").startsWith("-") ? "fast" : (model.ghostDeltaLabel ?? "").startsWith("+") ? "slow" : "even";
+    this.root.dataset.ghost = ghostOn ? "on" : "off";
     setText(this.splitEl, progress.splitLabel);
     setText(this.surfaceEl, surfaceLabel(model.readout.surface));
     this.surfaceEl.dataset.surface = model.readout.surface;

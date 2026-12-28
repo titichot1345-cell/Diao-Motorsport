@@ -12,3 +12,5 @@ export * from "./gearbox";
 export * from "./playerDifficulty";
 export * from "./quat";
 export * from "./classProfiles";
+export * from "./setup";
+export * from "./setupStorage";

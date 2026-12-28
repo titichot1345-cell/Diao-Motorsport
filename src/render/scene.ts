@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { TrackLayout } from "../track/types";
 import type { VehicleState } from "../physics/types";
-import { createCarView, disposeCarView, setCockpitBodyVisible, syncCarView, type CarView } from "./car";
+import { createCarView, disposeCarView, setCarGhostOpacity, setCockpitBodyVisible, syncCarView, type CarView } from "./car";
 import { buildRacingLineMesh } from "./racingLineMesh";
 import { CameraRig, type CameraMode } from "./cameras";
 import { lightingAtHour } from "./lighting";
@@ -36,6 +36,7 @@ export interface SceneDrawOptions {
   overcast01?: number;
   uiClass?: string;
   bottoming01?: number;
+  ghost?: { visualId: string; state: VehicleState } | null;
 }
 
 export interface OpponentDraw {
@@ -52,6 +53,7 @@ export class RaceRenderer {
   readonly cameras: CameraRig;
   private readonly scene = new THREE.Scene();
   private car: CarView;
+  private ghost: CarView | null = null;
   private opponents: CarView[] = [];
   private track: TrackLayout;
   private trackRoot: THREE.Group | null = null;
@@ -230,6 +232,7 @@ export class RaceRenderer {
         wet: lights.wet,
       });
     }
+    this.syncGhost(lights.ghost ?? null, dtS, lights.wet);
     setCockpitBodyVisible(this.car, this.cameras.mode !== "cockpit");
     if (this.surveyIndex >= 0) this.placeSurveyCamera();
     else {
@@ -280,6 +283,30 @@ export class RaceRenderer {
     this.canvas.dataset.shadows = this.renderer.shadowMap.enabled ? "1" : "0";
   }
 
+  private syncGhost(ghost: { visualId: string; state: VehicleState } | null, dtS: number, wet: boolean): void {
+    if (!ghost) {
+      if (this.ghost) this.ghost.rig.root.visible = false;
+      return;
+    }
+    if (!this.ghost || this.ghost.visualId !== ghost.visualId) {
+      if (this.ghost) {
+        this.scene.remove(this.ghost.rig.root);
+        disposeCarView(this.ghost);
+      }
+      this.ghost = createCarView(ghost.visualId, 1);
+      this.scene.add(this.ghost.rig.root);
+      setCarGhostOpacity(this.ghost, 0.38);
+    }
+    this.ghost.rig.root.visible = true;
+    const elev = elevationAt(this.track, { x: ghost.state.xM, y: ghost.state.yM });
+    syncCarView(this.ghost, ghost.state, dtS, elev, false, {
+      headlightsOn: false,
+      rainLightOn: false,
+      wet,
+    });
+    setCarGhostOpacity(this.ghost, 0.38);
+  }
+
   drawShowcase(yaw: number, dtS: number): void {
     const start = this.track.startPose;
     this.car.rig.applyPhysicsPose({
@@ -289,6 +316,7 @@ export class RaceRenderer {
     });
     this.car.rig.root.position.y = start.elevationM;
     this.car.rig.updateWheels({ speed_mps: 0, dt_s: dtS, steer_rad: 0 });
+    if (this.ghost) this.ghost.rig.root.visible = false;
     setCockpitBodyVisible(this.car, true);
     this.cameras.setMode("chase");
     const focus = this.car.rig.root.position;

@@ -44,7 +44,7 @@ Desktop: WASD or arrows, Space handbrake, Q/Z or `[`/`]` shift, R reset, C camer
 - `src/physics` — 6DOF rigid-body solver, class presets, auto/manual gearbox, assists
 - `src/race` — laps, sessions, flags, pit service, track limits, penalties, standings, Time Trial records, Championship
 - `src/ai` — estimated multi-class opponents with 60–120% skill
-- `src/replay` — 24 Hz ring-buffer replay and CSV telemetry
+- `src/replay` — 24 Hz pose capture, 120 Hz input replay, Time Trial ghosts, and CSV telemetry
 - `src/audio` — class-distinct procedural Web Audio engine and surface tire scrub
 - `src/render` — Three.js WebGL2 view, lazy GLB cars/tracks, racing-line ribbon, pooled surface VFX
 - `src/ui` — HUD, MFD, pit overlay, replay, results, and settings

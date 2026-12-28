@@ -1,5 +1,5 @@
 import { loadTrack, preloadPackTrack, type TrackId } from "../track/catalog";
-import { listVehiclePresets, type SelectableCarId, type VehicleParams } from "../physics/params";
+import { getVehiclePreset, listVehiclePresets, type SelectableCarId, type VehicleParams } from "../physics/params";
 import { samplePerformance } from "../physics/performance";
 import {
   TIME_OF_DAY_HOURS,
@@ -27,7 +27,16 @@ import { drawTrackMinimap } from "./minimap";
 import { button, el } from "./dom";
 import { DEFAULT_SETTINGS, type ScreenId, type SessionSelection, type SettingsState } from "./session";
 import type { CameraMode } from "../render/cameras";
-import { CAMERA_MODES } from "../render/cameras";
+import { buildSetupPanel } from "./setupPanel";
+import { defaultCarSetup, type CarSetup } from "../physics/setup";
+import {
+  REPLAY_SPEEDS,
+  REPLAY_VIEW_CAMERAS,
+  replayCameraLabel,
+  type ReplaySpeed,
+  type ReplayTelemetryReadout,
+  type ReplayViewCamera,
+} from "../replay/viewer";
 import {
   DEFAULT_CAR_FILTER,
   DEFAULT_TRACK_FILTER,
@@ -86,10 +95,13 @@ export interface ReplayUiState {
   playing: boolean;
   timeS: number;
   durationS: number;
-  speed: 0.5 | 1 | 2;
-  camera: CameraMode;
+  speed: ReplaySpeed;
+  camera: ReplayViewCamera | CameraMode;
   focusCarId: string;
   cars: Array<{ id: string; name: string }>;
+  telemetry?: ReplayTelemetryReadout | null;
+  checksum?: string | null;
+  verified?: boolean | null;
 }
 
 export interface ShellHandlers {
@@ -119,8 +131,10 @@ export interface ShellHandlers {
   onEndSession: () => void;
   onReplayPlayPause: () => void;
   onReplayScrub: (timeS: number) => void;
-  onReplaySpeed: (speed: 0.5 | 1 | 2) => void;
-  onReplayCamera: (mode: CameraMode) => void;
+  onReplaySpeed: (speed: ReplaySpeed) => void;
+  onReplayCamera: (mode: ReplayViewCamera | CameraMode) => void;
+  onSetupChange: (setup: CarSetup) => void;
+  onToggleGhost: () => void;
   onReplayFocus: (carId: string) => void;
   onExitReplay: () => void;
 }
@@ -409,7 +423,17 @@ export class UiShell {
     const pick = el("div", "garage-pick");
     pick.append(selectors.carsSection, selectors.tracksSection);
     const detail = el("aside", "garage-detail");
-    detail.append(previewWrap, specs, trackMeta, mini, button("ไปตั้งค่าการแข่ง", "dm-btn primary", this.handlers.onOpenSetup));
+    const setup = this.selection.carSetup ?? defaultCarSetup(getVehiclePreset(this.selection.carId), this.selection.compound);
+    detail.append(
+      previewWrap,
+      specs,
+      trackMeta,
+      mini,
+      buildSetupPanel(this.selection.carId, setup, {
+        onChange: (next) => this.handlers.onSetupChange(next),
+      }),
+      button("ไปตั้งค่าการแข่ง", "dm-btn primary", this.handlers.onOpenSetup),
+    );
     layout.append(pick, detail);
     panel.append(head, summary, layout);
     queueMicrotask(() => {
@@ -573,6 +597,7 @@ export class UiShell {
       }),
       this.selectField("Tyres", PLAYER_TIRE_COMPOUNDS.map((c) => [c, TIRE_COMPOUND_LABELS[c]]), this.selection.compound, (value) => {
         this.selection.compound = value as TireCompound;
+        if (this.selection.carSetup) this.selection.carSetup = { ...this.selection.carSetup, compound: this.selection.compound, presetId: "custom" };
         this.handlers.onSelectionChange(this.selection);
       }),
       this.selectField("ABS", ABS_MODES.map((v) => [v, v]), this.selection.assists.abs, (value) => {
@@ -614,7 +639,16 @@ export class UiShell {
     assistBtn("Racing line", this.selection.racingLine, () => {
       this.selection.racingLine = !this.selection.racingLine;
     });
+    assistBtn("Ghost", this.selection.ghostEnabled, () => {
+      this.selection.ghostEnabled = !this.selection.ghostEnabled;
+      this.handlers.onToggleGhost();
+    });
     panel.append(assistRow);
+    panel.append(
+      buildSetupPanel(this.selection.carId, this.selection.carSetup ?? defaultCarSetup(getVehiclePreset(this.selection.carId), this.selection.compound), {
+        onChange: (next) => this.handlers.onSetupChange(next),
+      }),
+    );
     panel.append(
       this.checkField("Dynamic weather", this.selection.dynamicWeather, (checked) => {
         this.selection.dynamicWeather = checked;
@@ -853,28 +887,58 @@ export class UiShell {
     const panel = el("section", "screen replay-screen");
     panel.dataset.screen = "replay";
     const replay = this.replay;
-    panel.append(el("h1", "", "INSTANT REPLAY"));
+    panel.append(el("h1", "", "WATCH REPLAY"));
     if (!replay) {
       panel.append(el("p", "", "No replay frames recorded."));
     } else {
-      panel.append(el("p", "note", `t ${replay.timeS.toFixed(1)} / ${replay.durationS.toFixed(1)} s · estimated 24 Hz capture`));
+      const timeNote = el("p", "note", `t ${replay.timeS.toFixed(2)} / ${replay.durationS.toFixed(2)} s · ${replay.telemetry ? "120 Hz input replay" : "pose capture"}`);
+      timeNote.dataset.role = "replay-time";
+      panel.append(timeNote);
+      if (replay.checksum) {
+        panel.append(el("p", "note", `Checksum ${replay.checksum}${replay.verified == null ? "" : replay.verified ? " · parity OK" : " · parity mismatch"}`));
+      }
       const scrub = el("input");
       scrub.type = "range";
       scrub.min = "0";
       scrub.max = String(Math.max(0.1, replay.durationS));
-      scrub.step = "0.05";
+      scrub.step = "0.01";
       scrub.value = String(replay.timeS);
       scrub.dataset.role = "replay-scrub";
       scrub.addEventListener("input", () => this.handlers.onReplayScrub(Number(scrub.value)));
+      const telemetry = replay.telemetry;
+      if (telemetry) {
+        const readout = el("div", "replay-telemetry");
+        readout.dataset.role = "replay-telemetry";
+        const line = el("p", "", `Speed ${telemetry.speedKmh.toFixed(1)} km/h · RPM ${Math.round(telemetry.rpm)} · Gear ${telemetry.gear}`);
+        line.dataset.role = "replay-telemetry-line";
+        readout.append(line);
+        const throttle = el("div", "replay-bar");
+        throttle.append(el("span", "", "Throttle"), el("i"));
+        const throttleFill = throttle.querySelector("i") as HTMLElement;
+        throttleFill.dataset.role = "replay-throttle";
+        throttleFill.style.transform = `scaleX(${Math.max(0, Math.min(1, telemetry.throttle))})`;
+        const brake = el("div", "replay-bar brake");
+        brake.append(el("span", "", "Brake"), el("i"));
+        const brakeFill = brake.querySelector("i") as HTMLElement;
+        brakeFill.dataset.role = "replay-brake";
+        brakeFill.style.transform = `scaleX(${Math.max(0, Math.min(1, telemetry.brake))})`;
+        readout.append(throttle, brake);
+        panel.append(readout);
+      }
       panel.append(
         button(replay.playing ? "Pause" : "Play", "dm-btn primary", this.handlers.onReplayPlayPause),
         scrub,
-        this.selectField("Speed", [["0.5", "0.5x"], ["1", "1x"], ["2", "2x"]], String(replay.speed), (value) => {
-          this.handlers.onReplaySpeed(Number(value) as 0.5 | 1 | 2);
+        this.selectField("Speed", REPLAY_SPEEDS.map((speed) => [String(speed), `${speed}x`]), String(replay.speed), (value) => {
+          this.handlers.onReplaySpeed(Number(value) as ReplaySpeed);
         }),
-        this.selectField("Camera", CAMERA_MODES.map((mode) => [mode, mode]), replay.camera, (value) => {
-          this.handlers.onReplayCamera(value as CameraMode);
-        }),
+        this.selectField(
+          "Camera",
+          REPLAY_VIEW_CAMERAS.map((mode) => [mode, replayCameraLabel(mode)]),
+          REPLAY_VIEW_CAMERAS.includes(replay.camera as ReplayViewCamera) ? replay.camera : "chase",
+          (value) => {
+            this.handlers.onReplayCamera(value as ReplayViewCamera);
+          },
+        ),
         this.selectField("Focus car", replay.cars.map((car) => [car.id, car.name]), replay.focusCarId, (value) => {
           this.handlers.onReplayFocus(value);
         }),

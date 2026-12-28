@@ -4,14 +4,15 @@ import { loadTrack } from "../src/track/catalog";
 import { createVehicleState } from "../src/physics/vehicle";
 import { VEHICLE_PRESETS } from "../src/physics/params";
 
-describe("five-camera suite", () => {
-  it("cycles cockpit → hood → bumper → chase → tv", () => {
-    expect(CAMERA_MODES).toEqual(["cockpit", "hood", "bumper", "chase", "tv"]);
+describe("camera suite", () => {
+  it("cycles cockpit → hood → bumper → chase → tv → orbit", () => {
+    expect(CAMERA_MODES).toEqual(["cockpit", "hood", "bumper", "chase", "tv", "orbit"]);
     expect(nextCameraMode("cockpit")).toBe("hood");
     expect(nextCameraMode("hood")).toBe("bumper");
     expect(nextCameraMode("bumper")).toBe("chase");
     expect(nextCameraMode("chase")).toBe("tv");
-    expect(nextCameraMode("tv")).toBe("cockpit");
+    expect(nextCameraMode("tv")).toBe("orbit");
+    expect(nextCameraMode("orbit")).toBe("cockpit");
   });
 
   it("updates chase and TV cameras without NaN poses", () => {

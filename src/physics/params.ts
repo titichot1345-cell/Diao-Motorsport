@@ -69,6 +69,8 @@ export interface VehicleParams {
   damperReboundNsM: number;
   arbFrontNpm: number;
   arbRearNpm: number;
+  /** Cold tire pressure, kPa. Estimated default; garage setup may override. */
+  tirePressureKpa: number;
   suspensionTravelM: number;
   unsprungMassKg: number;
   shiftDelayS: number;
@@ -172,6 +174,7 @@ function buildPreset(car: GlbCarRecord): VehicleParams {
     damperReboundNsM: profile.damperReboundNsM,
     arbFrontNpm: profile.arbFrontNpm,
     arbRearNpm: profile.arbRearNpm,
+    tirePressureKpa: 180,
     suspensionTravelM: profile.suspensionTravelM,
     unsprungMassKg: car.uiClass === "formula" ? 12 : 18,
     shiftDelayS: car.uiClass === "formula" ? 0.03 : 0.08,

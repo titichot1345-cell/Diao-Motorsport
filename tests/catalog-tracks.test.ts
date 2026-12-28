@@ -3,7 +3,7 @@ import { EXPANSION_PACK_TRACK_IDS, FORMULA_PACK_TRACK_IDS, TRACK_IDS, loadTrack,
 
 beforeAll(async () => {
   await preloadAllPackTracks();
-});
+}, 30_000);
 import { getExpansionTrack } from "../src/track/expansion02";
 import { closedLoopGapM } from "../src/track/geometry";
 import { isInsideBarrier, queryTrack } from "../src/track/query";

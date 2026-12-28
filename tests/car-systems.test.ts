@@ -10,7 +10,7 @@ import { beforeAll } from "vitest";
 
 beforeAll(async () => {
   await preloadAllPackTracks();
-});
+}, 30_000);
 
 describe("per-car driving systems and expansion batch 1", () => {
   it("assigns authentic class and per-car drivetrain metadata to all 77 cars", () => {

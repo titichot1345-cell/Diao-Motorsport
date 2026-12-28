@@ -45,7 +45,7 @@ export function stepTrackLimits(
   state: TrackLimitsState,
   surface: SurfaceKind,
   dtS: number,
-  sessionMode: "practice" | "qualifying" | "race",
+  sessionMode: "practice" | "qualifying" | "race" | "time_trial",
 ): TrackLimitsStep {
   const next: TrackLimitsState = { ...state, lastPenalty: "none" };
   const off = isOffTrackSurface(surface);

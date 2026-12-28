@@ -42,6 +42,7 @@ export interface HudModel {
   session: SessionControlState;
   aiCount: number;
   playerPosition: number;
+  timeTrialNote?: string;
 }
 
 const CAMERA_LABEL: Record<CameraMode, string> = {
@@ -281,6 +282,7 @@ export class Hud {
     setText(this.currentEl, formatLapTime(model.race.currentLapTimeS));
     setText(this.lastEl, formatLapTime(model.race.lastLapTimeS));
     setText(this.bestEl, formatLapTime(model.race.bestLapTimeS));
+    if (model.timeTrialNote) this.bestEl.dataset.pb = model.timeTrialNote;
     setText(this.deltaEl, timing.deltaLabel);
     this.deltaEl.dataset.tone = timing.deltaTone;
     setText(this.splitEl, progress.splitLabel);
@@ -298,7 +300,7 @@ export class Hud {
     this.renderMfd(model);
     setText(
       this.statusEl,
-      `${model.assists.gearbox.toUpperCase()} · ABS ${model.assists.abs}${model.readout.absActive ? " ON" : ""} · TC ${model.assists.tc}${model.readout.tcActive ? " ON" : ""} · ${model.gamepadConnected ? "PAD ON" : "PAD OFF"} · ${formatHour(model.timeOfDayH)}`,
+      `${model.assists.gearbox.toUpperCase()} · ABS ${model.assists.abs}${model.readout.absActive ? " ON" : ""} · TC ${model.assists.tc}${model.readout.tcActive ? " ON" : ""} · ${model.gamepadConnected ? "PAD ON" : "PAD OFF"} · ${formatHour(model.timeOfDayH)}${model.timeTrialNote ? ` · ${model.timeTrialNote}` : ""}`,
     );
     setText(
       this.assistsEl,

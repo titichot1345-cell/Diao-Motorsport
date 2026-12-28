@@ -22,7 +22,17 @@ import {
   setVehicleErsMode,
 } from "./physics/vehicle";
 import type { VehicleState } from "./physics/types";
-import { createRaceState, updateRace, type RaceState } from "./race/session";
+import { createRaceState, formatLapTime, updateRace, type RaceState } from "./race/session";
+import { createBrowserStore } from "./race/storage";
+import { RecordBook, formatDeltaS, liveDeltaS, type RecordSubmitResult } from "./race/records";
+import {
+  ChampionshipStore,
+  applyRoundResults,
+  createChampionship,
+  nextRound,
+  type ChampionshipPresetId,
+  type ChampionshipState,
+} from "./race/championship";
 import { createSessionControl, stepSessionControl, type SessionControlState } from "./race/sessionControl";
 import { evaluatePlayerFlag, type FlagKind } from "./race/flags";
 import { computeStandings, type StandingRow } from "./race/standings";
@@ -44,7 +54,7 @@ import { AudioController } from "./audio/controller";
 import { ReplayRecorder, createPlaybackState, frameAtTime, replayDurationS, stepPlayback, type ReplayPlaybackState } from "./replay/recorder";
 import { downloadCsv, formatTelemetryCsv, type TelemetrySample } from "./replay/csv";
 import { RaceRenderer, type OpponentDraw } from "./render/scene";
-import { DEFAULT_TRACK_ID, loadTrack, preloadPackTrack } from "./track/catalog";
+import { DEFAULT_TRACK_ID, loadTrack, preloadPackTrack, type TrackId } from "./track/catalog";
 import { queryPitLane, synthesizePitLane, PIT_SPEED_LIMIT_M_S, type PitLaneSpec } from "./track/pitLane";
 import { queryTrack } from "./track/query";
 import type { TrackLayout } from "./track/types";
@@ -122,6 +132,13 @@ export class Game {
   private replayReturn: ScreenId = "results";
   private penaltySeq = 0;
   private wetSample = 0;
+  private readonly records = new RecordBook(createBrowserStore());
+  private readonly championshipStore = new ChampionshipStore(createBrowserStore());
+  private activeChampionship: ChampionshipState | null = this.championshipStore.load();
+  private championshipRoundApplied = false;
+  private championshipSession = false;
+  private lastRecordResult: RecordSubmitResult | null = null;
+  private lastSubmittedLapTimeS: number | null = null;
 
   constructor(canvas: HTMLCanvasElement, hudHost: HTMLElement, touchHost: HTMLElement, uiHost: HTMLElement) {
     this.input = new InputManager(touchHost);
@@ -154,6 +171,35 @@ export class Game {
       onOpenGarage: () => this.setScreen("garage"),
       onOpenSetup: () => this.setScreen("setup"),
       onOpenSettings: () => this.setScreen("settings"),
+      onOpenTimeTrial: () => {
+        this.selection = { ...this.selection, sessionMode: "time_trial" };
+        this.shell.selection = { ...this.selection, assists: { ...this.selection.assists } };
+        this.setScreen("setup");
+      },
+      onOpenChampionship: () => {
+        this.activeChampionship = this.championshipStore.load();
+        this.shell.showChampionship(this.activeChampionship);
+        this.screen = "championship";
+        this.hud.setVisible(false);
+      },
+      onStartChampionship: (preset, customTrackIds) => {
+        void this.startChampionship(preset, customTrackIds);
+      },
+      onResumeChampionship: () => {
+        void this.resumeChampionship();
+      },
+      onContinueChampionship: () => {
+        void this.resumeChampionship();
+      },
+      onResetChampionship: () => {
+        this.championshipStore.clear();
+        this.activeChampionship = null;
+        this.shell.showChampionship(null);
+      },
+      onResetRecords: () => {
+        this.records.resetAll();
+        this.shell.showChampionship(this.championshipStore.load());
+      },
       onStartRace: (selection) => {
         void this.startRace(selection);
       },
@@ -259,7 +305,7 @@ export class Game {
     this.selection = {
       ...selection,
       assists: { ...selection.assists },
-      aiCount: Math.max(0, Math.min(15, Math.round(selection.aiCount))),
+      aiCount: selection.sessionMode === "time_trial" ? 0 : Math.max(0, Math.min(15, Math.round(selection.aiCount))),
     };
     this.track = loadTrack(this.selection.trackId);
     this.params = getVehiclePreset(this.selection.carId);
@@ -359,10 +405,71 @@ export class Game {
   private async startRace(selection: SessionSelection): Promise<void> {
     await preloadPackTrack(selection.trackId);
     this.applySelection(selection);
+    this.lastRecordResult = null;
+    this.lastSubmittedLapTimeS = null;
+    this.championshipRoundApplied = false;
+    this.championshipSession = false;
     this.setScreen("race");
     this.paused = false;
     this.input.setDrivingEnabled(true);
     void this.audio.unlock();
+  }
+
+  private async startChampionship(preset: ChampionshipPresetId, customTrackIds: TrackId[]): Promise<void> {
+    try {
+      const created = createChampionship({
+        preset,
+        carId: this.selection.carId,
+        classId: getVehiclePreset(this.selection.carId).uiClass,
+        aiCount: this.selection.aiCount > 0 ? this.selection.aiCount : 5,
+        aiDifficulty: this.selection.aiDifficulty,
+        customTrackIds,
+      });
+      this.championshipStore.save(created);
+      this.activeChampionship = created;
+      await this.startChampionshipRound(created);
+    } catch (error) {
+      this.shell.showChampionship(this.championshipStore.load());
+      this.screen = "championship";
+      console.error(error);
+    }
+  }
+
+  private async resumeChampionship(): Promise<void> {
+    let state = this.championshipStore.load();
+    if (!state) {
+      this.shell.showChampionship(null);
+      this.screen = "championship";
+      return;
+    }
+    const current = state.rounds[state.currentRoundIndex];
+    if (current?.status === "complete" && state.status !== "complete") {
+      state = nextRound(state);
+      this.championshipStore.save(state);
+    }
+    this.activeChampionship = state;
+    if (state.status === "complete") {
+      this.shell.showChampionship(state);
+      this.screen = "championship";
+      return;
+    }
+    await this.startChampionshipRound(state);
+  }
+
+  private async startChampionshipRound(state: ChampionshipState): Promise<void> {
+    const round = state.rounds[state.currentRoundIndex];
+    if (!round) return;
+    await this.startRace({
+      ...this.selection,
+      trackId: round.trackId as TrackId,
+      carId: state.carId,
+      sessionMode: "race",
+      raceLaps: round.laps,
+      aiCount: state.aiCount,
+      aiDifficulty: state.aiDifficulty as SessionSelection["aiDifficulty"],
+      aiClassMix: false,
+    });
+    this.championshipSession = true;
   }
 
   private resumeRace(): void {
@@ -482,15 +589,78 @@ export class Game {
     });
   }
 
+  private submitTimeTrialRecord(): RecordSubmitResult | null {
+    if (this.selection.sessionMode !== "time_trial") return this.lastRecordResult;
+    const openStage = this.track.closed === false;
+    if (this.lastRecordResult && this.session.phase === "finished") return this.lastRecordResult;
+    const timeS = openStage ? this.race.lastLapTimeS ?? this.race.bestLapTimeS : this.race.lastLapTimeS ?? this.race.bestLapTimeS;
+    if (timeS == null || timeS === this.lastSubmittedLapTimeS) return this.lastRecordResult;
+    const sectors = {
+      sector1S: this.race.lastSectorTimesS[0] ?? this.race.bestSectorTimesS[0],
+      sector2S: this.race.lastSectorTimesS[1] ?? this.race.bestSectorTimesS[1],
+      sector3S: this.race.lastSectorTimesS[2] ?? this.race.bestSectorTimesS[2],
+    };
+    this.lastRecordResult = this.records.submitAttempt({
+      trackId: this.track.id,
+      carId: this.params.id,
+      classId: this.params.uiClass,
+      kind: openStage ? "rally" : "circuit",
+      timeS,
+      sectors,
+      valid: true,
+      recordedAtMs: Date.now(),
+    });
+    this.lastSubmittedLapTimeS = timeS;
+    return this.lastRecordResult;
+  }
+
+  private timeTrialNote(): string | undefined {
+    if (this.selection.sessionMode !== "time_trial") return undefined;
+    const pb = this.records.getPersonalBest(this.track.id, this.params.id);
+    const pbText = pb ? `PB ${formatLapTime(pb.bestTimeS)}` : "PB --:--.---";
+    if (this.lastRecordResult?.notification) return `${this.lastRecordResult.notification} · ${pbText}`;
+    const lastDelta = liveDeltaS(this.race.lastLapTimeS ?? Number.NaN, pb?.bestTimeS ?? null);
+    if (lastDelta === null) return pbText;
+    return `${pbText} · Δ ${formatDeltaS(lastDelta)}`;
+  }
+
+  private applyChampionshipIfNeeded(): ChampionshipState | null {
+    if (!this.activeChampionship || this.championshipRoundApplied) return this.activeChampionship;
+    if (!this.championshipSession || this.selection.sessionMode !== "race") return this.activeChampionship;
+    const round = this.activeChampionship.rounds[this.activeChampionship.currentRoundIndex];
+    if (!round || round.trackId !== this.track.id || round.status === "complete") return this.activeChampionship;
+    const requiredLaps = this.track.closed === false ? 1 : round.laps;
+    if (this.race.finishedLaps < requiredLaps) return this.activeChampionship;
+    const results = this.standings.map((row) => ({
+      entrantId: row.isPlayer ? "player" : row.id,
+      position: row.position,
+    }));
+    const scored = applyRoundResults(this.activeChampionship, results);
+    this.championshipStore.save(scored);
+    this.activeChampionship = scored;
+    this.championshipRoundApplied = true;
+    return scored;
+  }
+
   private finishSession(): void {
     this.session = { ...this.session, phase: "finished", holdCars: true };
     this.flag = "checkered";
     this.refreshStandings();
+    const record = this.submitTimeTrialRecord();
+    const scoredChampionship = this.selection.sessionMode === "race" ? this.applyChampionshipIfNeeded() : this.activeChampionship;
+    const showChampionship = Boolean(this.championshipRoundApplied && scoredChampionship);
     this.shell.showResults({
       trackName: this.track.name,
       carName: this.params.displayName,
       rows: this.standings,
       playerBestLapS: this.race.bestLapTimeS,
+      recordNotification: record?.notification ?? null,
+      deltaToPbS: record?.deltaToPbS ?? null,
+      personalBestS: record?.personalBest?.bestTimeS ?? this.records.getPersonalBest(this.track.id, this.params.id)?.bestTimeS ?? null,
+      leaderboard: record?.leaderboard ?? this.records.getLeaderboard(this.track.id, { carId: this.params.id }),
+      championship: showChampionship && scoredChampionship
+        ? { name: scoredChampionship.name, complete: scoredChampionship.status === "complete", standings: scoredChampionship.standings }
+        : null,
     });
     this.screen = "results";
     this.hud.setVisible(false);
@@ -755,6 +925,9 @@ export class Game {
       const lapBefore = this.race.finishedLaps;
       this.race = updateRace(this.race, this.track, before, { x: this.vehicle.xM, y: this.vehicle.yM }, dtS);
       if (this.race.finishedLaps > lapBefore) this.limits = resetLapTrackLimits(this.limits);
+      if (this.selection.sessionMode === "time_trial" && this.race.finishedLaps > lapBefore) {
+        this.submitTimeTrialRecord();
+      }
       if (this.track.closed === false && this.race.finishedLaps >= 1) {
         this.session = { ...this.session, phase: "finished", holdCars: true };
       }
@@ -903,6 +1076,7 @@ export class Game {
         session: this.session,
         aiCount: this.field.length,
         playerPosition: playerRow?.position ?? 1,
+        timeTrialNote: this.timeTrialNote(),
       });
       this.hud.root.dataset.camera = this.renderer.cameraMode;
       this.hud.root.dataset.mfd = String(this.mfd.page);

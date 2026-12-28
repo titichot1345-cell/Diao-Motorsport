@@ -5,3 +5,6 @@ export * from "./standings";
 export * from "./pit";
 export * from "./penalties";
 export * from "./trackLimits";
+export * from "./storage";
+export * from "./records";
+export * from "./championship";

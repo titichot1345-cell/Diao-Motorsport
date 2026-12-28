@@ -20,7 +20,7 @@ export interface FlagEvalInput {
   trackLengthM: number;
   sessionFinished: boolean;
   raceLaps: number;
-  sessionMode: "practice" | "qualifying" | "race";
+  sessionMode: "practice" | "qualifying" | "race" | "time_trial";
 }
 
 function aheadDistanceM(fromSM: number, toSM: number, lengthM: number): number {

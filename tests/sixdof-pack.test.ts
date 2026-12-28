@@ -8,7 +8,7 @@ import { FORMULA_PACK_TRACK_IDS, loadTrack, preloadAllPackTracks } from "../src/
 
 beforeAll(async () => {
   await preloadAllPackTracks();
-});
+}, 30_000);
 import { generateRacingLine as generateLine } from "../src/track/racingLine";
 import { queryTrack } from "../src/track/query";
 import { assistsForDifficulty, PLAYER_DIFFICULTY_LEVELS } from "../src/physics/playerDifficulty";

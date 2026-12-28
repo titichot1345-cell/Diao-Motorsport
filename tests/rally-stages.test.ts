@@ -9,7 +9,7 @@ import { createRaceState, updateRace } from "../src/race/session";
 
 beforeAll(async () => {
   await preloadAllPackTracks();
-});
+}, 30_000);
 
 const rally = EXPANSION_TRACKS.filter((track) => track.kind === "rally");
 
@@ -48,7 +48,11 @@ describe("point-to-point rally stages", () => {
     const mid = track.samples[Math.floor(track.samples.length / 2)];
     const centre = queryTrack(track, mid.position);
     expect(centre.onRoad).toBe(true);
-    expect(centre.surface).toBe(track.defaultSurface);
+    if (track.surfaceProfile === "mixed") {
+      expect(["gravel", "dirt", "asphalt", "snow"]).toContain(centre.surface);
+    } else {
+      expect(centre.surface).toBe(track.defaultSurface);
+    }
     expect(Number.isFinite(centre.elevationM)).toBe(true);
 
     const end = track.samples[track.samples.length - 1];

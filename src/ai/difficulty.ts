@@ -22,11 +22,11 @@ export interface DifficultyProfile {
 }
 
 export const DIFFICULTY_PROFILES: Record<AiDifficulty, DifficultyProfile> = {
-  easy: { id: "easy", skillPct: 60, paceScale: 0.72, brakeLookaheadM: 86, mistake01: 0.14 },
-  club: { id: "club", skillPct: 75, paceScale: 0.82, brakeLookaheadM: 76, mistake01: 0.09 },
-  medium: { id: "medium", skillPct: 90, paceScale: 0.92, brakeLookaheadM: 66, mistake01: 0.05 },
-  hard: { id: "hard", skillPct: 105, paceScale: 1.02, brakeLookaheadM: 58, mistake01: 0.025 },
-  pro: { id: "pro", skillPct: 120, paceScale: 1.12, brakeLookaheadM: 50, mistake01: 0.01 },
+  easy: { id: "easy", skillPct: 60, paceScale: 0.6, brakeLookaheadM: 92, mistake01: 0.14 },
+  club: { id: "club", skillPct: 75, paceScale: 0.75, brakeLookaheadM: 82, mistake01: 0.09 },
+  medium: { id: "medium", skillPct: 90, paceScale: 0.9, brakeLookaheadM: 72, mistake01: 0.05 },
+  hard: { id: "hard", skillPct: 105, paceScale: 1.05, brakeLookaheadM: 62, mistake01: 0.025 },
+  pro: { id: "pro", skillPct: 120, paceScale: 1.2, brakeLookaheadM: 54, mistake01: 0.01 },
 };
 
 export const CLASS_RANK: Record<UiClassGroup, number> = {

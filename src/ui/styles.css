@@ -4,8 +4,8 @@
   --dm-bg-1: #0B0E13;
   --dm-bg-2: #121722;
   --dm-bg-3: #1A2130;
-  --dm-bg-hud: rgba(11, 14, 19, 0.78);
-  --dm-bg-hud-strong: rgba(11, 14, 19, 0.92);
+  --dm-bg-hud: rgba(8, 11, 16, 0.88);
+  --dm-bg-hud-strong: rgba(8, 11, 16, 0.96);
   --dm-line-1: rgba(255, 255, 255, 0.10);
   --dm-line-2: rgba(255, 255, 255, 0.18);
   --dm-text-1: #F4F6FA;
@@ -76,7 +76,7 @@ html, body, #app {
 .note, .footer-credit { color: var(--dm-text-3); font-size: 12px; }
 .menu-list { display: grid; gap: 10px; margin: 24px 0; }
 
-.dm-btn, .hud-actions button, .touch-actions button, .pedal, .class-chip, .car-card, .track-chip {
+.dm-btn, .hud-actions button, .touch-actions button, .pedal, .class-chip, .car-card, .track-chip, .fav-btn, .car-card-pick, .track-card-pick {
   min-height: 44px;
   border: 1px solid var(--dm-line-2);
   background: var(--dm-bg-2);
@@ -90,9 +90,53 @@ html, body, #app {
 .dm-btn:focus-visible, button:focus-visible { outline: 2px solid var(--dm-brand); }
 
 .screen-head { display: flex; gap: 12px; align-items: center; }
+.garage-screen { display: grid; grid-template-rows: auto auto 1fr; gap: 10px; }
+.garage-selection { margin: 0; color: var(--dm-text-2); }
+.garage-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr); gap: 16px; min-height: 0; }
+.garage-pick, .garage-detail, .garage-block { min-width: 0; }
+.garage-detail { position: sticky; top: 12px; align-self: start; }
+.garage-block { margin: 0 0 18px; }
+.garage-block h2 { margin: 0 0 8px; font-size: 18px; }
+.garage-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin: 8px 0; }
+.garage-search, .garage-select { display: grid; gap: 4px; min-width: min(240px, 100%); }
+.garage-search input, .garage-select select, .setup-screen input[type="search"] {
+  min-height: 44px;
+  background: var(--dm-bg-2);
+  color: var(--dm-text-1);
+  border: 1px solid var(--dm-line-2);
+  padding: 8px 10px;
+  font: inherit;
+}
+.garage-count { margin: 4px 0 8px; color: var(--dm-text-2); font-variant-numeric: tabular-nums; }
 .class-chips, .track-row, .car-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-.car-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
-.car-card { display: grid; gap: 4px; text-align: left; border-left: 4px solid var(--dm-class-heritage); }
+.car-grid, .track-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+  max-height: min(42vh, 420px);
+  overflow: auto;
+  padding-right: 4px;
+}
+.car-card, .track-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  text-align: left;
+  border: 1px solid var(--dm-line-2);
+  background: var(--dm-bg-2);
+  border-left: 4px solid var(--dm-class-heritage);
+  padding: 6px;
+}
+.car-card-pick, .track-card-pick {
+  display: grid;
+  gap: 3px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 4px;
+  min-height: 44px;
+}
+.fav-btn { width: 44px; padding: 0; font-size: 18px; }
 .car-card.class-hypercar { border-left-color: var(--dm-class-hypercar); }
 .car-card.class-lmp2 { border-left-color: var(--dm-class-lmp2); }
 .car-card.class-lmgt3 { border-left-color: var(--dm-class-lmgt3); }
@@ -100,12 +144,17 @@ html, body, #app {
 .car-card.class-gt500, .car-card.class-gt300 { border-left-color: #ff7a00; }
 .car-card.class-rally1, .car-card.class-rally2, .car-card.class-rally3, .car-card.class-rally4, .car-card.class-rally5 { border-left-color: #18a957; }
 .car-card.class-stockcup, .car-card.class-stock2, .car-card.class-truck { border-left-color: #9aa3b2; }
+.track-card.kind-rally { border-left-color: #18a957; }
+.track-card.kind-circuit { border-left-color: #2F80ED; }
+.car-class { color: var(--dm-text-2); }
 .assist-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-.car-card.selected, .class-chip.selected, .track-chip.selected { border-color: var(--dm-brand); background: rgba(255,90,31,0.16); }
+.car-card.selected, .track-card.selected, .class-chip.selected, .track-chip.selected { border-color: var(--dm-brand); background: rgba(255,90,31,0.16); }
 .garage-car, .garage-minimap { width: min(520px, 100%); height: 220px; display: block; background: #0b1018; }
 .garage-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .garage-specs dt { font-size: 11px; color: var(--dm-text-3); text-transform: uppercase; }
 .garage-specs dd { margin: 2px 0 0; }
+.track-meta { display: grid; gap: 4px; margin: 10px 0; }
+.track-meta p { margin: 0; }
 .field, .settings-screen label, .setup-screen label { display: grid; gap: 4px; margin: 8px 0; max-width: 420px; }
 select, input[type="range"] { min-height: 40px; background: var(--dm-bg-2); color: var(--dm-text-1); border: 1px solid var(--dm-line-2); }
 
@@ -116,44 +165,61 @@ select, input[type="range"] { min-height: 40px; background: var(--dm-bg-2); colo
   pointer-events: none;
   padding: calc(12px + var(--dm-safe-top)) calc(12px + var(--dm-safe-right)) calc(12px + var(--dm-safe-bottom)) calc(12px + var(--dm-safe-left));
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto auto auto 1fr auto;
   gap: 10px;
 }
 .hud[hidden] { display: none; }
-.hud-top, .hud-cluster, .hud-race, .hud-mfd, .hud-foot, .hud-actions button { pointer-events: auto; }
-.hud-top, .hud-foot, .metric, .hud-race > div, .surface, .hud-mfd {
-  background: var(--dm-bg-hud);
-  border: 1px solid var(--dm-line-1);
+.hud-top, .hud-cluster, .hud-race, .hud-mfd, .hud-foot, .hud-ops, .hud-actions button { pointer-events: auto; }
+.hud-top { grid-column: 1 / -1; }
+.hud-cluster { grid-column: 1; }
+.hud-race { grid-column: 1; }
+.hud-ops { grid-column: 2; grid-row: 2 / 5; }
+.hud-mfd { grid-column: 1; }
+.hud-foot { grid-column: 1 / -1; }
+.hud-top, .hud-foot, .metric, .hud-race > div, .surface, .hud-mfd, .hud-ops, .hud-assists, .hud-pit, .hud-position {
+  background: var(--dm-bg-hud-strong);
+  border: 1px solid var(--dm-line-2);
   padding: 8px 12px;
+  color: var(--dm-text-1);
 }
 .hud-top, .hud-actions, .hud-cluster, .hud-race { display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
-.metric strong, .hud-race strong { display: block; font-family: var(--dm-font-num); font-variant-numeric: tabular-nums; font-size: 28px; }
-.speed strong { font-size: 40px; }
-.label { display: block; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dm-text-3); }
-.rpm-bar { height: 8px; background: rgba(255,255,255,0.12); overflow: hidden; }
+.hud-titles h1 { margin: 2px 0; font-size: clamp(18px, 2.4vw, 26px); }
+.metric strong, .hud-race strong, .hud-position { display: block; font-family: var(--dm-font-num); font-variant-numeric: tabular-nums; font-size: 28px; }
+.speed strong { font-size: 44px; letter-spacing: -0.03em; }
+.gear strong { font-size: 40px; }
+.ers strong { font-size: 18px; }
+.label { display: block; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #D5DCEA; }
+.rpm-bar { height: 10px; background: rgba(255,255,255,0.16); overflow: hidden; }
 .rpm-bar i { display: block; height: 100%; width: 100%; transform-origin: left center; transform: scaleX(0); background: linear-gradient(90deg, #35D07F, #FFD23F, #FF3B3B); }
 .shift-leds { display: flex; gap: 4px; margin: 6px 0; }
 .shift-leds i { width: 10px; height: 10px; border-radius: 50%; background: #2a3140; }
 .shift-leds i.on:nth-child(-n+4) { background: #35D07F; }
 .shift-leds i.on:nth-child(n+5):nth-child(-n+8) { background: #FFD23F; }
 .shift-leds i.on:nth-child(n+9) { background: #FF3B3B; }
-.hud-ops { display: grid; gap: 8px; max-width: 360px; }
+.hud-ops { display: grid; gap: 8px; width: min(320px, 34vw); align-content: start; }
 .hud-flag { display: inline-block; padding: 6px 10px; letter-spacing: 0.12em; background: #1f6a38; }
 .hud-flag[data-flag=yellow] { background: #b8860b; color: #0B0E13; }
 .hud-flag[data-flag=blue] { background: #2F80ED; }
 .hud-flag[data-flag=white] { background: #F4F6FA; color: #0B0E13; }
 .hud-flag[data-flag=checkered] { background: repeating-linear-gradient(45deg, #111 0 8px, #eee 8px 16px); color: #0B0E13; }
+.hud-delta[data-tone=fast] { color: #35D07F; }
+.hud-delta[data-tone=slow] { color: #FF8A80; }
+.hud-delta[data-tone=even], .hud-delta[data-tone=none] { color: var(--dm-text-1); }
 .hud-standings p, .results-table p { margin: 2px 0; font-family: var(--dm-font-num); font-size: 12px; }
 .hud-standings p.player, .results-table p.player { color: var(--dm-brand); }
 .hud-lights { display: flex; gap: 6px; }
 .hud-lights i { width: 14px; height: 14px; border-radius: 50%; background: #2a3140; }
 .hud-lights i.on { background: #FF3B3B; }
-.hud-pit { font-family: var(--dm-font-num); font-size: 12px; }
+.hud-pit, .hud-assists { font-family: var(--dm-font-num); font-size: 12px; }
+.hud-pit[data-limiter=on] { color: #FFD23F; }
 .replay-screen, .results-screen, .pit-screen, .championship-screen { max-width: 720px; }
 .pb-note { color: var(--dm-brand); font-weight: 700; }
 .hud-mfd { z-index: var(--dm-z-mfd); max-width: 320px; }
 .mfd-body p { margin: 4px 0; font-family: var(--dm-font-num); font-size: 13px; }
 .warn { color: #FFD23F; }
+.surface[data-surface=gravel], .surface[data-surface=dirt], .surface[data-surface=snow] { color: #FFE08A; }
+.surface[data-surface=grass], .surface[data-surface=barrier] { color: #FF8A80; }
 
 .touch-controls {
   position: absolute;
@@ -187,10 +253,22 @@ select, input[type="range"] { min-height: 40px; background: var(--dm-bg-2); colo
 
 @media (pointer: coarse), (max-width: 900px) {
   .touch-controls { display: flex; }
+  .hud { padding-bottom: calc(132px + var(--dm-safe-bottom)); }
   .hud-actions { display: none; }
   .hud-foot { display: none; }
   .hud-mfd { max-width: 220px; font-size: 12px; }
   .hud-cluster, .hud-race { width: auto; }
+  .hud-ops { width: min(220px, 38vw); }
+  .hud-standings { display: none; }
+  .speed strong { font-size: 34px; }
+  .garage-layout { grid-template-columns: 1fr; }
+  .car-grid, .track-grid { max-height: 36vh; }
+}
+
+@media (max-width: 720px) {
+  .garage-layout { grid-template-columns: 1fr; }
+  .hud { grid-template-columns: 1fr; }
+  .hud-ops { grid-column: 1; grid-row: auto; width: auto; }
 }
 
 @media (max-width: 760px) and (orientation: portrait) {

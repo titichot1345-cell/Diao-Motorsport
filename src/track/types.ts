@@ -85,4 +85,6 @@ export interface TrackLayout {
   closed?: boolean;
   layoutType?: string;
   defaultSurface?: SurfaceKind;
+  /** Mixed rally stages vary gravel/dirt/asphalt/snow along station. Estimated. */
+  surfaceProfile?: "uniform" | "mixed";
 }

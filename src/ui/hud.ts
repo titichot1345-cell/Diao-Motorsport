@@ -12,6 +12,7 @@ import type { StandingRow } from "../race/standings";
 import type { PitStopState } from "../race/pit";
 import { pitProgress01 } from "../race/pit";
 import type { SessionControlState } from "../race/sessionControl";
+import { hudProgressModel, hudTimingModel } from "./hudReadout";
 
 export type { CameraMode };
 
@@ -90,10 +91,13 @@ export class Hud {
   private readonly gearEl: HTMLElement;
   private readonly rpmFill: HTMLElement;
   private readonly rpmText: HTMLElement;
+  private readonly lapLabelEl: HTMLElement;
   private readonly lapEl: HTMLElement;
   private readonly currentEl: HTMLElement;
   private readonly bestEl: HTMLElement;
   private readonly lastEl: HTMLElement;
+  private readonly deltaEl: HTMLElement;
+  private readonly splitEl: HTMLElement;
   private readonly surfaceEl: HTMLElement;
   private readonly cameraEl: HTMLElement;
   private readonly warnEl: HTMLElement;
@@ -104,6 +108,9 @@ export class Hud {
   private readonly standingsEl: HTMLElement;
   private readonly lightsEl: HTMLElement;
   private readonly pitEl: HTMLElement;
+  private readonly ersEl: HTMLElement;
+  private readonly assistsEl: HTMLElement;
+  private readonly positionEl: HTMLElement;
   private readonly leds: HTMLElement[] = [];
 
   constructor(
@@ -129,7 +136,7 @@ export class Hud {
     this.root = el("div", "hud dm-hud-root");
     this.root.dataset.role = "hud";
     const top = el("header", "hud-top");
-    const titles = el("div");
+    const titles = el("div", "hud-titles");
     this.titleEl = el("h1", "", "Clayridge Training Circuit");
     this.carEl = el("p", "note", "Diao F4 Open");
     titles.append(el("p", "eyebrow", "Diao-Motorsport · Phase 5"), this.titleEl, this.carEl);
@@ -159,10 +166,11 @@ export class Hud {
     top.append(titles, actions);
 
     const cluster = el("section", "hud-cluster");
+    cluster.dataset.role = "hud-cluster";
     const speed = el("div", "metric speed");
     this.speedEl = el("strong", "", "0");
     speed.append(el("span", "label", "Speed"), this.speedEl, el("span", "unit", "km/h"));
-    const gear = el("div", "metric");
+    const gear = el("div", "metric gear");
     this.gearEl = el("strong", "", "1");
     gear.append(el("span", "label", "Gear"), this.gearEl);
     const rpm = el("div", "metric rpm");
@@ -177,23 +185,35 @@ export class Hud {
       ledRow.appendChild(led);
     }
     rpm.append(el("span", "label", "RPM"), ledRow, bar, this.rpmText);
-    cluster.append(speed, gear, rpm);
+    const ers = el("div", "metric ers");
+    this.ersEl = el("strong", "", "ERS n/a");
+    ers.append(el("span", "label", "ERS / Hybrid"), this.ersEl);
+    cluster.append(speed, gear, rpm, ers);
 
     const race = el("section", "hud-race");
+    race.dataset.role = "hud-race";
+    this.lapLabelEl = el("span", "label", "Lap");
     this.lapEl = el("strong", "", "1");
     this.currentEl = el("strong", "", "0:00.000");
     this.lastEl = el("strong", "", "--:--.---");
     this.bestEl = el("strong", "", "--:--.---");
+    this.deltaEl = el("strong", "hud-delta", "--.---");
+    this.deltaEl.dataset.role = "hud-delta";
+    this.splitEl = el("strong", "", "Split S1");
     this.surfaceEl = el("div", "surface", "ASPHALT");
     const lapBox = el("div");
-    lapBox.append(el("span", "label", "Lap"), this.lapEl);
+    lapBox.append(this.lapLabelEl, this.lapEl);
     const curBox = el("div");
     curBox.append(el("span", "label", "Current"), this.currentEl);
+    const deltaBox = el("div");
+    deltaBox.append(el("span", "label", "Delta best"), this.deltaEl);
     const lastBox = el("div");
     lastBox.append(el("span", "label", "Last"), this.lastEl);
     const bestBox = el("div");
     bestBox.append(el("span", "label", "Best"), this.bestEl);
-    race.append(lapBox, curBox, lastBox, bestBox, this.surfaceEl);
+    const splitBox = el("div");
+    splitBox.append(el("span", "label", "Split"), this.splitEl);
+    race.append(lapBox, curBox, deltaBox, lastBox, bestBox, splitBox, this.surfaceEl);
 
     const mfd = el("section", "hud-mfd");
     mfd.dataset.role = "mfd";
@@ -217,13 +237,17 @@ export class Hud {
     raceOps.dataset.role = "race-ops";
     this.flagEl = el("strong", "hud-flag", "GREEN");
     this.flagEl.dataset.role = "flag";
+    this.positionEl = el("strong", "hud-position", "P1");
+    this.positionEl.dataset.role = "position";
     this.standingsEl = el("div", "hud-standings");
     this.standingsEl.dataset.role = "standings";
     this.lightsEl = el("div", "hud-lights");
     this.lightsEl.dataset.role = "start-lights";
     this.pitEl = el("div", "hud-pit");
     this.pitEl.dataset.role = "pit-status";
-    raceOps.append(this.flagEl, this.lightsEl, this.standingsEl, this.pitEl);
+    this.assistsEl = el("div", "hud-assists");
+    this.assistsEl.dataset.role = "assists";
+    raceOps.append(this.flagEl, this.positionEl, this.lightsEl, this.assistsEl, this.standingsEl, this.pitEl);
 
     this.root.append(top, cluster, race, raceOps, mfd, foot);
     host.appendChild(this.root);
@@ -244,13 +268,30 @@ export class Hud {
     this.leds.forEach((led, index) => {
       led.classList.toggle("on", rpmRatio > (index + 1) / 13);
     });
-    setText(this.lapEl, `${model.race.lap} / ${model.lapTarget}`);
+    const progress = hudProgressModel({
+      trackName: model.trackName,
+      lap: model.race.lap,
+      lapTarget: model.lapTarget,
+      nextCheckpoint: model.race.nextCheckpoint,
+      finishedLaps: model.race.finishedLaps,
+    });
+    const timing = hudTimingModel(model.race);
+    this.root.dataset.trackKind = progress.kind;
+    setText(this.lapLabelEl, progress.modeLabel);
+    setText(this.lapEl, progress.progressLabel);
     setText(this.currentEl, formatLapTime(model.race.currentLapTimeS));
     setText(this.lastEl, formatLapTime(model.race.lastLapTimeS));
     setText(this.bestEl, formatLapTime(model.race.bestLapTimeS));
     if (model.timeTrialNote) this.bestEl.dataset.pb = model.timeTrialNote;
+    setText(this.deltaEl, timing.deltaLabel);
+    this.deltaEl.dataset.tone = timing.deltaTone;
+    setText(this.splitEl, progress.splitLabel);
     setText(this.surfaceEl, surfaceLabel(model.readout.surface));
     this.surfaceEl.dataset.surface = model.readout.surface;
+    setText(
+      this.ersEl,
+      model.hybridEnabled ? `${model.readout.ersSocPct.toFixed(0)}% ${model.readout.ersMode}` : "n/a",
+    );
     setText(this.cameraEl, `${CAMERA_LABEL[model.camera]} cam`);
     this.warnEl.hidden = !model.budgetExceeded;
     const mfd = this.root.querySelector<HTMLElement>("[data-role=mfd]");
@@ -261,6 +302,11 @@ export class Hud {
       this.statusEl,
       `${model.assists.gearbox.toUpperCase()} · ABS ${model.assists.abs}${model.readout.absActive ? " ON" : ""} · TC ${model.assists.tc}${model.readout.tcActive ? " ON" : ""} · ${model.gamepadConnected ? "PAD ON" : "PAD OFF"} · ${formatHour(model.timeOfDayH)}${model.timeTrialNote ? ` · ${model.timeTrialNote}` : ""}`,
     );
+    setText(
+      this.assistsEl,
+      `ABS ${model.assists.abs}${model.readout.absActive ? " · ON" : ""} · TC ${model.assists.tc}${model.readout.tcActive ? " · ON" : ""} · ESP ${model.assists.esp ? "ON" : "OFF"} · ${model.assists.gearbox}`,
+    );
+    setText(this.positionEl, `P${model.playerPosition}`);
     setText(this.flagEl, flagLabel(model.flag));
     this.flagEl.dataset.flag = model.flag;
     this.root.dataset.flag = model.flag;
@@ -287,11 +333,20 @@ export class Hud {
         ? `PIT SERVICE ${(pitProgress01(model.pit) * 100).toFixed(0)}% · ${model.pit.serviceRemainingS.toFixed(1)} s`
         : `PIT ${model.pit.phase.toUpperCase()} · ${limiter}${model.pit.speeding ? " · SPEEDING" : ""}`;
     setText(this.pitEl, pitLine);
+    this.pitEl.dataset.limiter = model.pit.limiterActive ? "on" : "off";
   }
 
   private renderMfd(model: HudModel): void {
     this.mfdBody.replaceChildren();
     const add = (text: string) => this.mfdBody.appendChild(el("p", "", text));
+    const progress = hudProgressModel({
+      trackName: model.trackName,
+      lap: model.race.lap,
+      lapTarget: model.lapTarget,
+      nextCheckpoint: model.race.nextCheckpoint,
+      finishedLaps: model.race.finishedLaps,
+    });
+    const timing = hudTimingModel(model.race);
     switch (model.mfdPage) {
       case 0:
         for (const id of WHEEL_IDS) {
@@ -321,9 +376,9 @@ export class Hud {
         add(`Lights ${model.headlightsOn ? "on" : "off"}`);
         break;
       default:
-        add(`Lap ${model.race.lap} · last ${formatLapTime(model.race.lastLapTimeS)}`);
-        add(`Best ${formatLapTime(model.race.bestLapTimeS)} · valid ${model.race.lapValid ? "yes" : "no"}`);
-        add(MFD_PAGES[model.mfdPage]);
+        add(`${progress.modeLabel} ${progress.progressLabel} · last ${formatLapTime(model.race.lastLapTimeS)}`);
+        add(`Best ${formatLapTime(model.race.bestLapTimeS)} · Δ ${timing.deltaLabel} · valid ${model.race.lapValid ? "yes" : "no"}`);
+        add(`${progress.splitLabel} · ${MFD_PAGES[model.mfdPage]}`);
         break;
     }
   }

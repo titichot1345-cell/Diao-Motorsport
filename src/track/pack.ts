@@ -175,7 +175,9 @@ export function loadPackTrack(
   };
   if (open) {
     const surface = (meta as { surface?: string }).surface;
-    layout.defaultSurface = surface === "asphalt" ? "asphalt" : surface === "snow" ? "snow" : surface === "dirt" ? "dirt" : "gravel";
+    layout.surfaceProfile = surface === "mixed" ? "mixed" : "uniform";
+    layout.defaultSurface =
+      surface === "asphalt" ? "asphalt" : surface === "snow" ? "snow" : surface === "dirt" ? "dirt" : "gravel";
     layout.provenance = "synthetic-estimated";
     layout.accuracyNote = "Original procedural rally stage based on the published stage length; not actual GPS or a surveyed road.";
     layout.license = "Original procedural geometry; itinerary references";

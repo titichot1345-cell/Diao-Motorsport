@@ -62,6 +62,8 @@ import {
   compoundRollingMul,
   compoundWetSurfaceGripMul,
   createTireSet,
+  DEFAULT_TIRE_PRESSURE_KPA,
+  tirePressureGripMul,
   stepTireSet,
   type TireCompound,
   type WheelId,
@@ -481,7 +483,8 @@ export function integrateVehicle(
   next.wheels.rr.loadN = transferred.rr;
   force.y -= aero.downforceN;
 
-  const muBase = (params.tireGrip / 1.38) * tireGrip * realroadGrip * (1 + forgiveness * 0.25);
+  const pressureMul = tirePressureGripMul(params.tirePressureKpa ?? DEFAULT_TIRE_PRESSURE_KPA);
+  const muBase = (params.tireGrip / 1.38) * tireGrip * realroadGrip * pressureMul * (1 + forgiveness * 0.25);
   const wet = clamp(waterDepthMm / 4.5, 0, 1);
   const hydro = wet > 0.55 && speedNow > 28 ? 1 - (wet - 0.55) * 0.7 : 1;
 
@@ -528,7 +531,7 @@ export function integrateVehicle(
       waterDepthMm,
       compoundWetSurfaceGripMul(next.compound, waterDepthMm),
     );
-    const mu = props.grip * (params.tireGrip / 1.38) * tireGrip * realroadGrip * hydro * (1 + forgiveness * 0.25) * (0.9 + 0.1 * Math.min(1, load / (mass * g * 0.28)));
+    const mu = props.grip * (params.tireGrip / 1.38) * tireGrip * realroadGrip * pressureMul * hydro * (1 + forgiveness * 0.25) * (0.9 + 0.1 * Math.min(1, load / (mass * g * 0.28)));
     const peak = mu * Math.max(80, load);
     const vx = bodyVel.x - next.yawRateRadS * offsets[id].z;
     const vz = bodyVel.z + next.yawRateRadS * offsets[id].x;

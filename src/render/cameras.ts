@@ -5,9 +5,9 @@ import { queryTrack } from "../track/query";
 import { headingToYaw, toWorld } from "./coords";
 import type { VehicleRigHandles } from "./rig";
 
-export type CameraMode = "cockpit" | "hood" | "bumper" | "chase" | "tv";
+export type CameraMode = "cockpit" | "hood" | "bumper" | "chase" | "tv" | "orbit";
 
-export const CAMERA_MODES: readonly CameraMode[] = ["cockpit", "hood", "bumper", "chase", "tv"];
+export const CAMERA_MODES: readonly CameraMode[] = ["cockpit", "hood", "bumper", "chase", "tv", "orbit"];
 
 export const CAMERA_FOV_DEG: Record<CameraMode, number> = {
   cockpit: 68,
@@ -15,6 +15,7 @@ export const CAMERA_FOV_DEG: Record<CameraMode, number> = {
   bumper: 72,
   chase: 62,
   tv: 22,
+  orbit: 50,
 };
 
 export function nextCameraMode(mode: CameraMode): CameraMode {
@@ -32,6 +33,9 @@ export class CameraRig {
   private track: TrackLayout | null = null;
   private carRoot: THREE.Object3D | null = null;
   private rig: VehicleRigHandles | null = null;
+  orbitYawRad = 0.7;
+  orbitPitchRad = 0.32;
+  orbitRadiusM = 9.5;
 
   constructor(aspect: number) {
     this.camera = new THREE.PerspectiveCamera(CAMERA_FOV_DEG.chase, aspect, 0.08, 2400);
@@ -89,6 +93,11 @@ export class CameraRig {
       return;
     }
 
+    if (this.mode === "orbit") {
+      this.updateOrbit(car, dtS, elevationM);
+      return;
+    }
+
     const fov = CAMERA_FOV_DEG.chase + Math.min(4, speed * 0.045);
     this.camera.fov = fov;
     this.camera.updateProjectionMatrix();
@@ -135,6 +144,26 @@ export class CameraRig {
     this.camera.position.copy(car).addScaledVector(forward, fallback.ahead);
     this.camera.position.y = elevationM + fallback.height;
     this.camera.lookAt(car.clone().addScaledVector(forward, fallback.look).setY(elevationM + 0.55));
+  }
+
+  nudgeOrbit(deltaYawRad: number, deltaPitchRad: number, deltaRadiusM = 0): void {
+    this.orbitYawRad += deltaYawRad;
+    this.orbitPitchRad = Math.max(0.08, Math.min(1.15, this.orbitPitchRad + deltaPitchRad));
+    this.orbitRadiusM = Math.max(4.5, Math.min(28, this.orbitRadiusM + deltaRadiusM));
+  }
+
+  private updateOrbit(car: THREE.Vector3, dtS: number, elevationM: number): void {
+    this.camera.fov = CAMERA_FOV_DEG.orbit;
+    this.camera.updateProjectionMatrix();
+    this.orbitYawRad += dtS * 0.18;
+    const cp = Math.cos(this.orbitPitchRad);
+    const desired = new THREE.Vector3(
+      car.x + Math.cos(this.orbitYawRad) * this.orbitRadiusM * cp,
+      elevationM + 1.1 + Math.sin(this.orbitPitchRad) * this.orbitRadiusM,
+      car.z + Math.sin(this.orbitYawRad) * this.orbitRadiusM * cp,
+    );
+    this.camera.position.copy(desired);
+    this.camera.lookAt(car.x, elevationM + 0.7, car.z);
   }
 
   private updateTv(state: VehicleState, car: THREE.Vector3, dtS: number, elevationM: number): void {

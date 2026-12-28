@@ -63,7 +63,7 @@ export class ReplayRecorder {
 export interface ReplayPlaybackState {
   playing: boolean;
   timeS: number;
-  speed: 0.5 | 1 | 2;
+  speed: 0.25 | 0.5 | 1 | 2 | 4;
   focusCarId: string;
 }
 

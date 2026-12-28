@@ -152,6 +152,25 @@ export function syncCarView(
   setBrakeGlow(view.brakeGlowR, braking);
 }
 
+export function setCarGhostOpacity(view: CarView, opacity: number): void {
+  const clamped = Math.max(0.08, Math.min(1, opacity));
+  const ghost = clamped < 0.999;
+  view.rig.root.traverse((node) => {
+    const mesh = node as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    for (const material of materials) {
+      if (!material) continue;
+      material.transparent = ghost || material.transparent;
+      material.opacity = ghost ? clamped : 1;
+      material.depthWrite = !ghost;
+      material.needsUpdate = true;
+    }
+  });
+  view.headLampL.intensity = ghost ? 0 : view.headLampL.intensity;
+  view.headLampR.intensity = ghost ? 0 : view.headLampR.intensity;
+}
+
 export function disposeCarView(view: CarView): void {
   releaseCarCache(view.visualId);
   view.rig.dispose();

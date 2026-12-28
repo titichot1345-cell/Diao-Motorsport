@@ -203,6 +203,21 @@ export function compoundWetSurfaceGripMul(compound: TireCompound, waterDepthMm: 
   return 1 - wet * 0.28;
 }
 
+/** Estimated default cold pressure used when a car preset omits the field. */
+export const DEFAULT_TIRE_PRESSURE_KPA = 180;
+export const TIRE_PRESSURE_MIN_KPA = 140;
+export const TIRE_PRESSURE_MAX_KPA = 230;
+
+/**
+ * Estimated grip scale from cold pressure.
+ * Peak is near 180 kPa; under- and over-inflation both lose μ.
+ */
+export function tirePressureGripMul(pressureKpa: number): number {
+  const p = clamp(Number.isFinite(pressureKpa) ? pressureKpa : DEFAULT_TIRE_PRESSURE_KPA, TIRE_PRESSURE_MIN_KPA, TIRE_PRESSURE_MAX_KPA);
+  const delta = (p - DEFAULT_TIRE_PRESSURE_KPA) / 50;
+  return clamp(1 - delta * delta * 0.12, 0.86, 1);
+}
+
 export function tireGripMultiplier(corner: Pick<TireCornerState, "compound" | "tempC" | "wearPct">, waterDepthMm: number): number {
   const spec = COMPOUND_SPECS[corner.compound];
   const surfaceMu = compoundSurfaceMu(corner.compound, waterDepthMm);

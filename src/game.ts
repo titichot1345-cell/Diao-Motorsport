@@ -2,6 +2,8 @@ import { FixedTimestep } from "./core/timestep";
 import { InputManager } from "./input";
 import { emptyDriveInput, type DriveInput } from "./input/types";
 import { DEFAULT_CAR_ID, getVehiclePreset, listVehiclePresets, type VehicleParams } from "./physics/params";
+import { applyCarSetup, clampCarSetup, defaultCarSetup } from "./physics/setup";
+import { SetupBook } from "./physics/setupStorage";
 import { DEFAULT_ASSISTS, type AssistConfig } from "./physics/assists";
 import {
   createEnvironmentState,
@@ -55,6 +57,21 @@ import { AudioController } from "./audio/controller";
 import { peakDriveSlip } from "./audio/math";
 import { ReplayRecorder, createPlaybackState, frameAtTime, replayDurationS, stepPlayback, type ReplayPlaybackState } from "./replay/recorder";
 import { downloadCsv, formatTelemetryCsv, type TelemetrySample } from "./replay/csv";
+import { quantizeReplayTick, replayTickFromDrive, driveFromReplayTick } from "./replay/codec";
+import { InputReplayRecorder, makeReplayMetadata, type InputReplay } from "./replay/inputReplay";
+import { InputReplayPlayer } from "./replay/player";
+import { verifyInputReplay } from "./replay/simulate";
+import { GhostBook, formatGhostDeltaS, liveGhostDeltaS, sampleGhostPose, type GhostLap } from "./replay/ghost";
+import {
+  cameraModeForReplay,
+  createReplayViewerState,
+  scrubReplay,
+  setReplayCamera,
+  setReplaySpeed,
+  stepReplayViewer,
+  toggleReplayPlaying,
+  type ReplayViewerState,
+} from "./replay/viewer";
 import { RaceRenderer, type OpponentDraw } from "./render/scene";
 import { DEFAULT_TRACK_ID, isTrackId, loadTrack, preloadPackTrack, type TrackId } from "./track/catalog";
 import { steepestStationIndex } from "./render/roadProfile";
@@ -136,7 +153,16 @@ export class Game {
   private penaltySeq = 0;
   private wetSample = 0;
   private readonly records = new RecordBook(createBrowserStore());
+  private readonly setupBook = new SetupBook(createBrowserStore());
+  private readonly ghostBook = new GhostBook(createBrowserStore());
   private readonly championshipStore = new ChampionshipStore(createBrowserStore());
+  private readonly lapReplay = new InputReplayRecorder();
+  private lastLapReplay: InputReplay | null = null;
+  private activeGhost: GhostLap | null = null;
+  private inputPlayer: InputReplayPlayer | null = null;
+  private viewer: ReplayViewerState = createReplayViewerState(0);
+  private replayVerified: boolean | null = null;
+  private orbitDrag: { x: number; y: number } | null = null;
   private activeChampionship: ChampionshipState | null = this.championshipStore.load();
   private championshipRoundApplied = false;
   private championshipSession = false;
@@ -145,8 +171,9 @@ export class Game {
 
   constructor(canvas: HTMLCanvasElement, hudHost: HTMLElement, touchHost: HTMLElement, uiHost: HTMLElement) {
     this.input = new InputManager(touchHost);
+    this.selection = this.withLoadedSetup(this.selection);
     this.track = loadTrack(this.selection.trackId);
-    this.params = getVehiclePreset(this.selection.carId);
+    this.params = this.tunedParams(this.selection);
     this.pitLane = synthesizePitLane(this.track);
     this.renderer = new RaceRenderer(canvas, this.track, this.params.visualId);
     this.hud = new Hud(hudHost, {
@@ -165,6 +192,7 @@ export class Game {
       onToggleBrakeAssist: () => this.toggleAssist("brake"),
       onToggleGearbox: () => this.toggleAssist("gearbox"),
       onToggleRacingLine: () => this.toggleRacingLine(),
+      onToggleGhost: () => this.toggleGhost(),
     });
     this.hud.setVisible(false);
     this.shell = new UiShell(uiHost, this.selection, {
@@ -216,7 +244,8 @@ export class Game {
         void this.startRace(this.selection);
       },
       onSelectionChange: (selection) => {
-        this.selection = { ...selection, assists: { ...selection.assists } };
+        this.selection = this.withLoadedSetup({ ...selection, assists: { ...selection.assists } });
+        this.shell.selection = { ...this.selection, assists: { ...this.selection.assists } };
       },
       onSettingsChange: (settings) => this.applySettings(settings),
       onAssistsChange: (selection) => {
@@ -228,20 +257,28 @@ export class Game {
       onEndSession: () => this.finishSession(),
       onReplayPlayPause: () => {
         this.playback = { ...this.playback, playing: !this.playback.playing };
+        this.viewer = toggleReplayPlaying(this.viewer);
         this.refreshReplayUi();
       },
       onReplayScrub: (timeS) => {
         this.playback = { ...this.playback, timeS, playing: false };
+        this.viewer = scrubReplay(this.viewer, timeS);
+        this.inputPlayer?.seekTime(timeS);
         this.refreshReplayUi();
       },
       onReplaySpeed: (speed) => {
         this.playback = { ...this.playback, speed };
+        this.viewer = setReplaySpeed(this.viewer, speed);
         this.refreshReplayUi();
       },
       onReplayCamera: (mode) => {
-        this.renderer.setCameraMode(mode);
+        const view = mode === "tv" || mode === "cockpit" || mode === "orbit" || mode === "chase" ? mode : "chase";
+        this.viewer = setReplayCamera(this.viewer, view);
+        this.renderer.setCameraMode(cameraModeForReplay(this.viewer.camera));
         this.refreshReplayUi();
       },
+      onSetupChange: (setup) => this.applySetup(setup),
+      onToggleGhost: () => this.toggleGhost(),
       onReplayFocus: (carId) => {
         this.playback = { ...this.playback, focusCarId: carId };
         this.refreshReplayUi();
@@ -266,6 +303,7 @@ export class Game {
     this.input.setTouchVisible(false);
     this.setScreen("menu");
     this.bindAudioUnlock();
+    this.bindOrbitPointer(canvas);
     void this.maybeShotPreview();
   }
 
@@ -345,13 +383,13 @@ export class Game {
   }
 
   private applySelection(selection: SessionSelection): void {
-    this.selection = {
+    this.selection = this.withLoadedSetup({
       ...selection,
       assists: { ...selection.assists },
       aiCount: selection.sessionMode === "time_trial" ? 0 : Math.max(0, Math.min(15, Math.round(selection.aiCount))),
-    };
+    });
     this.track = loadTrack(this.selection.trackId);
-    this.params = getVehiclePreset(this.selection.carId);
+    this.params = this.tunedParams(this.selection);
     this.pitLane = synthesizePitLane(this.track);
     this.renderer.setTrack(this.track);
     this.renderer.setRacingLineVisible(this.selection.racingLine);
@@ -402,6 +440,10 @@ export class Game {
     this.penalties = [];
     this.flag = "green";
     this.replay.reset();
+    this.lastLapReplay = null;
+    this.inputPlayer = null;
+    this.beginLapReplay();
+    this.activeGhost = this.ghostBook.get(this.track.id, this.params.id);
     this.penaltySeq = 0;
     const aiCars = this.pickAiCars();
     this.renderer.setOpponents(aiCars.map((car) => car.visualId));
@@ -692,6 +734,7 @@ export class Game {
     const record = this.submitTimeTrialRecord();
     const scoredChampionship = this.selection.sessionMode === "race" ? this.applyChampionshipIfNeeded() : this.activeChampionship;
     const showChampionship = Boolean(this.championshipRoundApplied && scoredChampionship);
+    if (!this.lastLapReplay && this.lapReplay.ticks.length > 0) this.finishLapReplay();
     this.shell.showResults({
       trackName: this.track.name,
       carName: this.params.displayName,
@@ -718,6 +761,29 @@ export class Game {
   private openReplay(): void {
     this.replayReturn = this.screen === "results" ? "results" : "race";
     this.playback = createPlaybackState("player");
+    if (!this.lastLapReplay && this.lapReplay.ticks.length > 8) {
+      const partial = this.lapReplay.finish(this.lapReplay.ticks.length / 120, this.vehicle);
+      if (partial) {
+        const verified = verifyInputReplay(partial);
+        this.lastLapReplay = {
+          ...partial,
+          checksum: verified.simulated.checksum,
+          parity: verified.simulated.parity,
+          lapTimeS: verified.simulated.lapTimeS,
+          distanceM: verified.simulated.distanceM,
+        };
+      }
+    }
+    if (this.lastLapReplay) {
+      this.inputPlayer = new InputReplayPlayer(this.lastLapReplay);
+      this.viewer = createReplayViewerState(this.inputPlayer.durationS, "tv");
+      this.replayVerified = verifyInputReplay(this.lastLapReplay).ok;
+      this.renderer.setCameraMode("tv");
+    } else {
+      this.inputPlayer = null;
+      this.viewer = createReplayViewerState(replayDurationS(this.replay.frames), "chase");
+      this.replayVerified = null;
+    }
     this.screen = "replay";
     this.hud.setVisible(false);
     this.input.setDrivingEnabled(false);
@@ -725,15 +791,28 @@ export class Game {
   }
 
   private refreshReplayUi(): void {
-    const durationS = replayDurationS(this.replay.frames);
+    const durationS = this.inputPlayer ? this.inputPlayer.durationS : replayDurationS(this.replay.frames);
+    const tick = this.inputPlayer?.currentTick();
+    const vehicle = this.inputPlayer?.vehicle;
     this.shell.showReplay({
-      playing: this.playback.playing,
-      timeS: this.playback.timeS,
+      playing: this.inputPlayer ? this.viewer.playing : this.playback.playing,
+      timeS: this.inputPlayer ? this.viewer.timeS : this.playback.timeS,
       durationS,
-      speed: this.playback.speed,
-      camera: this.renderer.cameraMode,
+      speed: this.viewer.speed,
+      camera: this.viewer.camera,
       focusCarId: this.playback.focusCarId,
       cars: [{ id: "player", name: "Player" }, ...this.field.map((car) => ({ id: car.id, name: car.name }))],
+      telemetry: vehicle
+        ? {
+            speedKmh: Math.hypot(vehicle.uMs, vehicle.vMs) * 3.6,
+            rpm: vehicle.rpm,
+            gear: vehicle.gear,
+            throttle: tick?.throttle ?? 0,
+            brake: tick?.brake ?? 0,
+          }
+        : null,
+      checksum: this.lastLapReplay?.checksum ?? null,
+      verified: this.replayVerified,
     });
   }
 
@@ -936,13 +1015,19 @@ export class Game {
       const query = queryTrack(this.track, { x: this.vehicle.xM, y: this.vehicle.yM });
       this.realroad = stepRealRoad(this.realroad, this.env, dtS, query.s, query.onRoad);
       this.session = stepSessionControl(this.session, dtS, this.race.finishedLaps);
-      const tickDrive = {
-        ...driving,
-        shiftUp: this.pendingShiftUp,
-        shiftDown: this.pendingShiftDown,
-      };
+      const rawTick = quantizeReplayTick(
+        replayTickFromDrive(
+          {
+            ...driving,
+            shiftUp: this.pendingShiftUp,
+            shiftDown: this.pendingShiftDown,
+          },
+          { ersMode: this.vehicle.ersMode, pitLimiter: this.pit.limiterActive },
+        ),
+      );
       this.pendingShiftUp = false;
       this.pendingShiftDown = false;
+      const tickDrive = driveFromReplayTick(rawTick);
       const hold = this.session.holdCars && this.selection.startType === "standing";
       this.vehicle = integrateVehicle(this.vehicle, tickDrive, dtS, this.track, this.params, {
         env: this.env,
@@ -968,8 +1053,10 @@ export class Game {
       const lapBefore = this.race.finishedLaps;
       this.race = updateRace(this.race, this.track, before, { x: this.vehicle.xM, y: this.vehicle.yM }, dtS);
       if (this.race.finishedLaps > lapBefore) this.limits = resetLapTrackLimits(this.limits);
-      if (this.selection.sessionMode === "time_trial" && this.race.finishedLaps > lapBefore) {
-        this.submitTimeTrialRecord();
+      this.lapReplay.recordTick(rawTick, this.vehicle, after.s, dtS, before.x, before.y);
+      if (this.race.finishedLaps > lapBefore) {
+        this.finishLapReplay();
+        if (this.selection.sessionMode === "time_trial") this.submitTimeTrialRecord();
       }
       if (this.track.closed === false && this.race.finishedLaps >= 1) {
         this.session = { ...this.session, phase: "finished", holdCars: true };
@@ -1069,6 +1156,7 @@ export class Game {
           overcast01: weatherOvercast01(this.env.weather, this.env.rainIntensity01),
           uiClass: this.params.uiClass,
           bottoming01: bottoming01(visual, this.params.suspensionTravelM),
+          ghost: this.ghostDrawState(),
         },
         opponents,
       );
@@ -1129,6 +1217,9 @@ export class Game {
         aiCount: this.field.length,
         playerPosition: playerRow?.position ?? 1,
         timeTrialNote: this.timeTrialNote(),
+        ghostEnabled: this.selection.ghostEnabled,
+        ghostAvailable: Boolean(this.activeGhost),
+        ghostDeltaLabel: this.ghostDeltaLabel(),
       });
       this.hud.root.dataset.camera = this.renderer.cameraMode;
       this.hud.root.dataset.mfd = String(this.mfd.page);
@@ -1137,6 +1228,10 @@ export class Game {
   };
 
   private drawReplay(frameDtS: number): void {
+    if (this.inputPlayer) {
+      this.drawInputReplay(frameDtS);
+      return;
+    }
     const durationS = replayDurationS(this.replay.frames);
     this.playback = stepPlayback(this.playback, frameDtS, durationS);
     const frame = frameAtTime(this.replay.frames, (this.replay.frames[0]?.timeS ?? 0) + this.playback.timeS);
@@ -1191,6 +1286,176 @@ export class Game {
       this.shell.replay.timeS = this.playback.timeS;
       this.shell.replay.playing = this.playback.playing;
     }
+  }
+
+  private drawInputReplay(frameDtS: number): void {
+    const player = this.inputPlayer;
+    if (!player) return;
+    this.viewer = stepReplayViewer(this.viewer, frameDtS);
+    player.seekTime(this.viewer.timeS);
+    const tick = player.currentTick();
+    this.renderer.setCameraMode(cameraModeForReplay(this.viewer.camera));
+    this.renderer.draw(
+      player.vehicle,
+      frameDtS,
+      (tick?.brake ?? 0) > 0.05,
+      {
+        headlightsOn: this.headlightsOn(),
+        rainLightOn: false,
+        timeOfDayH: player.env.timeOfDayH,
+        rainIntensity01: player.env.rainIntensity01,
+        wet: player.env.rainIntensity01 > 0.12,
+        weather: player.env.weather,
+        overcast01: weatherOvercast01(player.env.weather, player.env.rainIntensity01),
+        uiClass: this.params.uiClass,
+        bottoming01: bottoming01(player.vehicle, player.params.suspensionTravelM),
+      },
+      [],
+    );
+    if (this.shell.replay) {
+      this.shell.replay.timeS = this.viewer.timeS;
+      this.shell.replay.playing = this.viewer.playing;
+      const tickNow = player.currentTick();
+      const telemetry = {
+        speedKmh: Math.hypot(player.vehicle.uMs, player.vehicle.vMs) * 3.6,
+        rpm: player.vehicle.rpm,
+        gear: player.vehicle.gear,
+        throttle: tickNow?.throttle ?? 0,
+        brake: tickNow?.brake ?? 0,
+      };
+      this.shell.replay.telemetry = telemetry;
+      const timeNote = this.shell.root.querySelector<HTMLElement>("[data-role=replay-time]");
+      if (timeNote) timeNote.textContent = `t ${this.viewer.timeS.toFixed(2)} / ${player.durationS.toFixed(2)} s · 120 Hz input replay`;
+      const line = this.shell.root.querySelector<HTMLElement>("[data-role=replay-telemetry-line]");
+      if (line) line.textContent = `Speed ${telemetry.speedKmh.toFixed(1)} km/h · RPM ${Math.round(telemetry.rpm)} · Gear ${telemetry.gear}`;
+      const throttleFill = this.shell.root.querySelector<HTMLElement>("[data-role=replay-throttle]");
+      if (throttleFill) throttleFill.style.transform = `scaleX(${Math.max(0, Math.min(1, telemetry.throttle))})`;
+      const brakeFill = this.shell.root.querySelector<HTMLElement>("[data-role=replay-brake]");
+      if (brakeFill) brakeFill.style.transform = `scaleX(${Math.max(0, Math.min(1, telemetry.brake))})`;
+      const playBtn = [...this.shell.root.querySelectorAll("button")].find((btn) => btn.textContent === "Pause" || btn.textContent === "Play");
+      if (playBtn) playBtn.textContent = this.viewer.playing ? "Pause" : "Play";
+    }
+  }
+
+  private withLoadedSetup(selection: SessionSelection): SessionSelection {
+    const stored = this.setupBook.get(selection.carId);
+    const setup = selection.carSetup && selection.carId === this.selection.carId
+      ? clampCarSetup(getVehiclePreset(selection.carId), selection.carSetup)
+      : stored;
+    return {
+      ...selection,
+      carSetup: setup,
+      compound: setup.compound,
+      assists: { ...selection.assists },
+    };
+  }
+
+  private tunedParams(selection: SessionSelection): VehicleParams {
+    const base = getVehiclePreset(selection.carId);
+    return applyCarSetup(base, selection.carSetup ?? defaultCarSetup(base, selection.compound));
+  }
+
+  private applySetup(setup: ReturnType<typeof clampCarSetup>): void {
+    const saved = this.setupBook.set(this.selection.carId, setup);
+    this.selection = { ...this.selection, carSetup: saved, compound: saved.compound };
+    this.shell.selection = { ...this.selection, assists: { ...this.selection.assists } };
+    if (this.screen === "garage" || this.screen === "setup") this.shell.setScreen(this.screen);
+  }
+
+  private toggleGhost(): void {
+    this.selection = { ...this.selection, ghostEnabled: !this.selection.ghostEnabled };
+    this.shell.selection = { ...this.selection, assists: { ...this.selection.assists } };
+  }
+
+  private beginLapReplay(): void {
+    this.lapReplay.begin(
+      makeReplayMetadata({
+        trackId: this.track.id,
+        carId: this.params.id,
+        setup: this.selection.carSetup ?? defaultCarSetup(getVehiclePreset(this.selection.carId), this.selection.compound),
+        weather: this.selection.weather,
+        timeOfDay: this.selection.timeOfDay,
+        compound: this.selection.compound,
+        assists: this.assists(),
+        startSeed: 1,
+        recordedAtMs: Date.now(),
+      }),
+      {
+        vehicle: JSON.parse(JSON.stringify(this.vehicle)),
+        env: JSON.parse(JSON.stringify(this.env)),
+        realroad: JSON.parse(JSON.stringify(this.realroad)),
+      },
+    );
+  }
+
+  private finishLapReplay(): void {
+    const lapTimeS = this.race.lastLapTimeS ?? this.lapReplay.ticks.length / 120;
+    const finished = this.lapReplay.finish(lapTimeS, this.vehicle);
+    if (finished) {
+      const verified = verifyInputReplay(finished);
+      this.lastLapReplay = {
+        ...finished,
+        checksum: verified.simulated.checksum,
+        parity: verified.simulated.parity,
+        lapTimeS: verified.simulated.lapTimeS,
+        distanceM: verified.simulated.distanceM,
+      };
+      if (this.selection.sessionMode === "time_trial" && this.race.lapValid) {
+        this.ghostBook.saveIfBest(this.track.id, this.params.id, this.lastLapReplay.lapTimeS, this.lastLapReplay);
+        this.activeGhost = this.ghostBook.get(this.track.id, this.params.id);
+      }
+    }
+    this.beginLapReplay();
+  }
+
+  private ghostDrawState(): { visualId: string; state: VehicleState } | null {
+    if (!this.selection.ghostEnabled || this.selection.sessionMode !== "time_trial" || !this.activeGhost) return null;
+    const pose = sampleGhostPose(this.activeGhost.replay.keyframes, this.race.currentLapTimeS);
+    if (!pose) return null;
+    const state = createVehicleState(this.track, this.params, {
+      compound: this.selection.compound,
+      pose: { xM: pose.xM, yM: pose.yM, headingRad: pose.headingRad },
+    });
+    return {
+      visualId: this.params.visualId,
+      state: {
+        ...state,
+        xM: pose.xM,
+        yM: pose.yM,
+        zM: pose.zM,
+        headingRad: pose.headingRad,
+        uMs: pose.speedMs,
+        steerRad: pose.steerRad,
+        wheelOmegaRadS: pose.wheelOmegaRadS,
+      },
+    };
+  }
+
+  private ghostDeltaLabel(): string {
+    if (!this.activeGhost) return "—";
+    const sM = queryTrack(this.track, { x: this.vehicle.xM, y: this.vehicle.yM }).s;
+    return formatGhostDeltaS(liveGhostDeltaS(this.race.currentLapTimeS, sM, this.activeGhost.replay.keyframes));
+  }
+
+  private bindOrbitPointer(canvas: HTMLCanvasElement): void {
+    canvas.addEventListener("pointerdown", (event) => {
+      if (this.screen !== "replay" || this.viewer.camera !== "orbit") return;
+      this.orbitDrag = { x: event.clientX, y: event.clientY };
+    });
+    canvas.addEventListener("pointermove", (event) => {
+      if (!this.orbitDrag || this.screen !== "replay") return;
+      const dx = event.clientX - this.orbitDrag.x;
+      const dy = event.clientY - this.orbitDrag.y;
+      this.orbitDrag = { x: event.clientX, y: event.clientY };
+      this.renderer.cameras.nudgeOrbit(dx * 0.008, dy * 0.006);
+    });
+    canvas.addEventListener("pointerup", () => {
+      this.orbitDrag = null;
+    });
+    canvas.addEventListener("wheel", (event) => {
+      if (this.screen !== "replay" || this.viewer.camera !== "orbit") return;
+      this.renderer.cameras.nudgeOrbit(0, 0, event.deltaY * 0.01);
+    }, { passive: true });
   }
 }
 

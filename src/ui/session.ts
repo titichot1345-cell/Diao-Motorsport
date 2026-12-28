@@ -34,7 +34,7 @@ export interface SessionSelection {
 
 export interface SettingsState {
   language: "th" | "en";
-  quality: "low" | "auto" | "high";
+  quality: "auto" | "low" | "medium" | "high";
   gamepadDeadzone: number;
   gamepadSensitivity: number;
   hudScale: number;

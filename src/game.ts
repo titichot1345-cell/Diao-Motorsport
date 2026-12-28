@@ -8,6 +8,8 @@ import { DEFAULT_ASSISTS, type AssistConfig } from "./physics/assists";
 import {
   createEnvironmentState,
   headlightsShouldAutoOn,
+  isTimeOfDayPreset,
+  isWeatherPreset,
   isWetWeather,
   rainLightBlinkOn,
   stepEnvironment,
@@ -76,7 +78,7 @@ import { RaceRenderer, type OpponentDraw } from "./render/scene";
 import { DEFAULT_TRACK_ID, isTrackId, loadTrack, preloadPackTrack, type TrackId } from "./track/catalog";
 import { steepestStationIndex } from "./render/roadProfile";
 import { queryPitLane, synthesizePitLane, PIT_SPEED_LIMIT_M_S, type PitLaneSpec } from "./track/pitLane";
-import { queryTrack } from "./track/query";
+import { queryTrack, stationIndex } from "./track/query";
 import type { TrackLayout } from "./track/types";
 import { Hud } from "./ui/hud";
 import { createMfdState, cycleMfdPage, type MfdState } from "./ui/mfd";
@@ -315,26 +317,54 @@ export class Game {
     if (!shot || !isTrackId(shot)) return;
     try {
       await preloadPackTrack(shot);
+      const tod = params.get("tod");
+      const weather = params.get("weather");
+      const stationArg = params.get("s");
+      const chaseShot = params.get("camera") === "chase";
       this.selection = {
         ...this.selection,
         trackId: shot,
         sessionMode: "time_trial",
         aiCount: 0,
         racingLine: false,
-        weather: "clear",
+        weather: weather && isWeatherPreset(weather) ? weather : "clear",
+        timeOfDay: tod && isTimeOfDayPreset(tod) ? tod : this.selection.timeOfDay,
+        timeScale: 0,
       };
       this.applySelection(this.selection);
-      const sample = this.track.samples[steepestStationIndex(this.track)];
+      this.renderer.setQuality("high");
+      let index = steepestStationIndex(this.track);
+      if (stationArg && stationArg !== "steep") {
+        const fraction = Number(stationArg);
+        if (Number.isFinite(fraction)) {
+          const sM = fraction <= 1 ? fraction * this.track.lengthM : fraction;
+          index = stationIndex(this.track, Math.min(this.track.lengthM - 1e-3, Math.max(0, sM)));
+        }
+      }
+      const sample = this.track.samples[index];
+      const headingRad = Math.atan2(sample.tangent.y, sample.tangent.x);
       this.vehicle = createVehicleState(this.track, this.params, {
         compound: this.selection.compound,
         pose: {
           xM: sample.position.x,
           yM: sample.position.y,
-          headingRad: Math.atan2(sample.tangent.y, sample.tangent.x),
+          headingRad,
         },
       });
+      const speed = chaseShot ? 34 : 0;
+      this.vehicle = {
+        ...this.vehicle,
+        uMs: speed,
+        vxMs: speed * Math.cos(headingRad),
+        vzMs: -speed * Math.sin(headingRad),
+      };
       this.previous = { ...this.vehicle, tires: { ...this.vehicle.tires } };
-      this.renderer.holdSurveyView();
+      if (chaseShot) {
+        this.renderer.settleChase(this.vehicle);
+        this.renderer.armStill();
+      } else {
+        this.renderer.holdSurveyView();
+      }
       this.paused = true;
       this.setScreen("race");
       this.hud.setVisible(false);
@@ -1220,6 +1250,7 @@ export class Game {
         ghostEnabled: this.selection.ghostEnabled,
         ghostAvailable: Boolean(this.activeGhost),
         ghostDeltaLabel: this.ghostDeltaLabel(),
+        qualityLabel: this.renderer.qualityLabel,
       });
       this.hud.root.dataset.camera = this.renderer.cameraMode;
       this.hud.root.dataset.mfd = String(this.mfd.page);

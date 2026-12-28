@@ -47,6 +47,7 @@ export interface HudModel {
   ghostEnabled?: boolean;
   ghostDeltaLabel?: string;
   ghostAvailable?: boolean;
+  qualityLabel?: string;
 }
 
 const CAMERA_LABEL: Record<CameraMode, string> = {
@@ -240,6 +241,7 @@ export class Hud {
 
     const foot = el("footer", "hud-foot");
     this.cameraEl = el("p", "", "Chase cam");
+    this.cameraEl.dataset.role = "quality-tier";
     this.statusEl = el("p", "", "");
     this.warnEl = el("p", "warn", "Simulation budget exceeded — extra ticks dropped");
     this.warnEl.hidden = true;
@@ -329,7 +331,7 @@ export class Hud {
       this.ersEl,
       model.hybridEnabled ? `${model.readout.ersSocPct.toFixed(0)}% ${model.readout.ersMode}` : "n/a",
     );
-    setText(this.cameraEl, `${CAMERA_LABEL[model.camera]} cam`);
+    setText(this.cameraEl, model.qualityLabel ? `${CAMERA_LABEL[model.camera]} cam · ${model.qualityLabel}` : `${CAMERA_LABEL[model.camera]} cam`);
     const cockpit = model.camera === "cockpit";
     this.cockpitEl.hidden = !cockpit;
     this.root.dataset.cockpit = cockpit ? "1" : "0";

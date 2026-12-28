@@ -671,10 +671,15 @@ export class UiShell {
     panel.dataset.screen = "settings";
     panel.append(el("h1", "", "ตั้งค่า · SETTINGS"));
     panel.append(
-      this.selectField("Quality", [["low", "Low"], ["auto", "Auto"], ["high", "High"]], this.settings.quality, (value) => {
+      this.selectField("Quality", [["auto", "Auto"], ["high", "High"], ["medium", "Medium"], ["low", "Low"]], this.settings.quality, (value) => {
         this.settings.quality = value as SettingsState["quality"];
         this.handlers.onSettingsChange(this.settings);
       }),
+      (() => {
+        const note = el("p", "note", "Auto steps High, Medium, and Low from frame time. A manual tier stays fixed. The race HUD shows the active tier.");
+        note.dataset.role = "quality-note";
+        return note;
+      })(),
       this.selectField("Weather", WEATHER_PRESETS.map((w) => [w, WEATHER_LABELS[w]]), this.selection.weather, (value) => {
         this.selection.weather = value as WeatherPreset;
         this.handlers.onSelectionChange(this.selection);

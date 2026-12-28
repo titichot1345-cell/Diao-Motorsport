@@ -1,8 +1,10 @@
 import * as THREE from "three";
 import type { VehicleState } from "../physics/types";
 import type { TrackLayout } from "../track/types";
-import { queryTrack } from "../track/query";
+import { queryTrack, stationIndex } from "../track/query";
 import { headingToYaw, toWorld } from "./coords";
+import { segmentGrade } from "./roadProfile";
+import { createChaseCameraState, stepChaseCamera, type ChaseCameraState } from "./chaseCamera";
 import type { VehicleRigHandles } from "./rig";
 
 export type CameraMode = "cockpit" | "hood" | "bumper" | "chase" | "tv";
@@ -25,13 +27,13 @@ export function nextCameraMode(mode: CameraMode): CameraMode {
 export class CameraRig {
   readonly camera: THREE.PerspectiveCamera;
   mode: CameraMode = "chase";
-  private readonly chasePos = new THREE.Vector3();
-  private readonly chaseLook = new THREE.Vector3();
+  private chaseState: ChaseCameraState = createChaseCameraState();
   private readonly tvPos = new THREE.Vector3();
   private readonly tvLook = new THREE.Vector3();
   private track: TrackLayout | null = null;
   private carRoot: THREE.Object3D | null = null;
   private rig: VehicleRigHandles | null = null;
+  private groundHeightM: ((xM: number, yM: number) => number) | null = null;
 
   constructor(aspect: number) {
     this.camera = new THREE.PerspectiveCamera(CAMERA_FOV_DEG.chase, aspect, 0.08, 2400);
@@ -58,10 +60,10 @@ export class CameraRig {
   }
 
   resetChase(): void {
-    this.chasePos.set(0, 0, 0);
-    this.chaseLook.set(0, 0, 0);
+    this.chaseState = createChaseCameraState();
     this.tvPos.set(0, 0, 0);
     this.tvLook.set(0, 0, 0);
+    this.camera.up.set(0, 1, 0);
   }
 
   bindTrack(track: TrackLayout): void {
@@ -71,6 +73,10 @@ export class CameraRig {
   bindCar(root: THREE.Object3D, rig: VehicleRigHandles): void {
     this.carRoot = root;
     this.rig = rig;
+  }
+
+  bindGround(sample: ((xM: number, yM: number) => number) | null): void {
+    this.groundHeightM = sample;
   }
 
   update(state: VehicleState, dtS: number, elevationM = 0): void {
@@ -85,27 +91,43 @@ export class CameraRig {
     }
 
     if (this.mode === "tv") {
+      this.camera.up.set(0, 1, 0);
       this.updateTv(state, car, dtS, elevationM);
       return;
     }
 
-    const fov = CAMERA_FOV_DEG.chase + Math.min(4, speed * 0.045);
-    this.camera.fov = fov;
+    const attitude = this.trackAttitude(state.xM, state.yM);
+    const ground = this.groundHeightM ?? (() => -1e6);
+    const stepped = stepChaseCamera(this.chaseState, {
+      xM: state.xM,
+      yM: state.yM,
+      elevationM,
+      headingRad: state.headingRad,
+      speedMs: speed,
+      yawRateRadS: state.yawRateRadS,
+      lateralMs: state.vMs,
+      grade: attitude.grade,
+      bankSlope: attitude.bankSlope,
+      dtS,
+      groundHeightM: ground,
+    });
+    this.chaseState = stepped.state;
+    const pose = stepped.pose;
+    this.camera.fov = pose.fovDeg;
     this.camera.updateProjectionMatrix();
-    const desired = car.clone().addScaledVector(forward, -8.5);
-    desired.y = elevationM + 3.6;
-    const look = car.clone().addScaledVector(forward, 10);
-    look.y = elevationM + 1.1;
-    const blend = 1 - Math.exp(-4.2 * Math.max(dtS, 1 / 120));
-    if (this.chasePos.lengthSq() === 0) {
-      this.chasePos.copy(desired);
-      this.chaseLook.copy(look);
-    } else {
-      this.chasePos.lerp(desired, blend);
-      this.chaseLook.lerp(look, blend);
-    }
-    this.camera.position.copy(this.chasePos);
-    this.camera.lookAt(this.chaseLook);
+    this.camera.up.set(pose.upX, pose.upY, pose.upZ);
+    this.camera.position.set(pose.positionX, pose.positionY, pose.positionZ);
+    this.camera.lookAt(pose.lookX, pose.lookY, pose.lookZ);
+  }
+
+  private trackAttitude(xM: number, yM: number): { grade: number; bankSlope: number } {
+    if (!this.track || this.track.samples.length < 2) return { grade: 0, bankSlope: 0 };
+    const query = queryTrack(this.track, { x: xM, y: yM });
+    const index = stationIndex(this.track, query.s);
+    const closed = this.track.closed !== false;
+    const nextIndex = closed ? (index + 1) % this.track.samples.length : Math.min(this.track.samples.length - 1, index + 1);
+    const grade = segmentGrade(this.track.samples[index], this.track.samples[nextIndex], this.track.lengthM, closed);
+    return { grade, bankSlope: query.bankSlope ?? 0 };
   }
 
   private placeMountedCamera(
@@ -115,6 +137,7 @@ export class CameraRig {
     elevationM: number,
   ): void {
     this.camera.fov = CAMERA_FOV_DEG[mode];
+    this.camera.up.set(0, 1, 0);
     this.camera.updateProjectionMatrix();
     const mount = this.rig?.getCameraMount(mode);
     if (mount && this.carRoot) {

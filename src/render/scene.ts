@@ -7,7 +7,17 @@ import { CameraRig, type CameraMode } from "./cameras";
 import { lightingAtHour } from "./lighting";
 import { weatherOvercast01, type WeatherPreset } from "../physics/environment";
 import { RainField } from "./rain";
-import { buildScenery } from "./scenery";
+import { buildScenery, type SceneryLodHandle } from "./scenery";
+import { createContourSampler, type ContourScratch } from "./terrainField";
+import {
+  initialQualityScaler,
+  qualityProfile,
+  qualityTierLabel,
+  stepQualityScaler,
+  sunlightOffsetM,
+  type QualitySetting,
+  type QualityScalerState,
+} from "./qualityScaler";
 import { buildTrackMeshes } from "./trackMesh";
 import { disposeObject3D } from "./dispose";
 import { elevationAt } from "../track/query";
@@ -56,7 +66,13 @@ export class RaceRenderer {
   private readonly rain: RainField;
   private readonly vfx: SurfaceVfx;
   private fogSpanM = 280;
-  quality: "low" | "auto" | "high" = "high";
+  quality: QualitySetting = "high";
+  private scaler: QualityScalerState = initialQualityScaler("high");
+  private appliedShadowMap = 2048;
+  private appliedPixelRatio = 0;
+  private contour: ((x: number, y: number, out: ContourScratch) => void) | null = null;
+  private readonly groundScratch: ContourScratch = { heightM: 0, distM: 0, lateralM: 0 };
+  private markStill = false;
 
   constructor(canvas: HTMLCanvasElement, track: TrackLayout, visualId: string) {
     this.canvas = canvas;
@@ -115,12 +131,26 @@ export class RaceRenderer {
     this.cameras.setMode(mode);
   }
 
-  setQuality(quality: "low" | "auto" | "high"): void {
+  get qualityLabel(): string {
+    if (this.quality === "auto") return `Auto · ${qualityTierLabel(this.scaler.tier)}`;
+    return qualityTierLabel(this.quality);
+  }
+
+  setQuality(quality: QualitySetting): void {
     this.quality = quality;
-    const low = quality === "low";
-    this.renderer.setPixelRatio(low ? 1 : Math.min(window.devicePixelRatio, quality === "high" ? 2 : 1.5));
-    this.renderer.shadowMap.enabled = !low;
-    this.sun.shadow.mapSize.set(low ? 1024 : 2048, low ? 1024 : 2048);
+    this.scaler = stepQualityScaler(this.scaler, this.scaler.emaFrameMs, quality);
+    this.applyQualityProfile();
+  }
+
+  settleChase(state: VehicleState, steps = 72): void {
+    this.surveyIndex = -1;
+    this.cameras.setMode("chase");
+    const elevationM = elevationAt(this.track, { x: state.xM, y: state.yM });
+    for (let i = 0; i < steps; i += 1) this.cameras.update(state, 1 / 60, elevationM);
+  }
+
+  armStill(): void {
+    this.markStill = true;
   }
 
   setTrack(track: TrackLayout): void {
@@ -206,6 +236,10 @@ export class RaceRenderer {
       const camElev = elevationAt(this.track, { x: cameraState.xM, y: cameraState.yM });
       this.cameras.update(cameraState, dtS, camElev);
     }
+    if (dtS >= 1 / 240) {
+      this.scaler = stepQualityScaler(this.scaler, dtS * 1000, this.quality);
+      this.applyQualityProfile();
+    }
     const wet01 = lights.wet ? Math.max(0.55, lights.rainIntensity01) : lights.rainIntensity01;
     applyRoadWetness(this.trackRoot, wet01);
     this.applyLighting(state, elevationM, lights);
@@ -214,9 +248,36 @@ export class RaceRenderer {
       uiClass: lights.uiClass ?? "formula",
       wet01: lights.wet ? Math.max(0.35, lights.rainIntensity01) : lights.rainIntensity01,
       bottoming01: lights.bottoming01 ?? 0,
-      quality: this.quality,
+      quality: this.scaler.tier,
     });
+    const lod = this.sceneryRoot?.userData.lod as SceneryLodHandle | undefined;
+    const profile = qualityProfile(this.scaler);
+    lod?.update(
+      this.cameras.camera.position.x,
+      -this.cameras.camera.position.z,
+      { nearM: profile.lodNearM, midM: profile.lodMidM, farM: profile.lodFarM },
+      profile.foliageDensity,
+    );
     this.renderer.render(this.scene, this.cameras.camera);
+    if (this.surveyIndex >= 0 || this.markStill) {
+      this.canvas.dataset.shot = "ready";
+      if (this.markStill) this.recordStillLod();
+    }
+  }
+
+  private recordStillLod(): void {
+    let near = 0;
+    let mid = 0;
+    let far = 0;
+    this.sceneryRoot?.traverse((object) => {
+      const mesh = object as THREE.InstancedMesh;
+      if (!mesh.isInstancedMesh || !mesh.visible) return;
+      if (mesh.name.endsWith("_near")) near += mesh.count;
+      else if (mesh.name.endsWith("_mid")) mid += mesh.count;
+      else if (mesh.name.endsWith("_far")) far += mesh.count;
+    });
+    this.canvas.dataset.lod = `${near}/${mid}/${far}`;
+    this.canvas.dataset.shadows = this.renderer.shadowMap.enabled ? "1" : "0";
   }
 
   drawShowcase(yaw: number, dtS: number): void {
@@ -254,14 +315,42 @@ export class RaceRenderer {
     this.sun.intensity = light.sunIntensity;
     this.renderer.toneMappingExposure = light.exposure;
 
-    const radius = 90;
-    const elev = Math.max(-0.15, light.sunElevationRad);
-    const sx = Math.cos(light.sunAzimuthRad) * Math.cos(elev) * radius;
-    const sy = Math.sin(elev) * radius + 18;
-    const sz = Math.sin(light.sunAzimuthRad) * Math.cos(elev) * radius;
-    this.sun.position.set(state.xM + sx, elevationM + sy, -state.yM + sz);
+    const profile = qualityProfile(this.scaler);
+    const offset = sunlightOffsetM(light.sunAzimuthRad, light.sunElevationRad, profile.shadowExtentM);
+    this.sun.position.set(state.xM + offset.x, elevationM + offset.y, -state.yM + offset.z);
     this.sun.target.position.set(state.xM, elevationM, -state.yM);
     this.sun.target.updateMatrixWorld();
+    this.sun.castShadow = profile.shadowsEnabled;
+    this.sun.shadow.bias = profile.shadowBias;
+    this.sun.shadow.normalBias = profile.shadowNormalBias;
+    const shadowCam = this.sun.shadow.camera;
+    shadowCam.near = profile.shadowNearM;
+    shadowCam.far = profile.shadowFarM;
+    shadowCam.left = -profile.shadowExtentM;
+    shadowCam.right = profile.shadowExtentM;
+    shadowCam.top = profile.shadowExtentM;
+    shadowCam.bottom = -profile.shadowExtentM;
+    shadowCam.updateProjectionMatrix();
+  }
+
+  private applyQualityProfile(): void {
+    const profile = qualityProfile(this.scaler);
+    const device = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
+    const ratio = Math.min(device, profile.pixelRatioCap);
+    if (Math.abs(ratio - this.appliedPixelRatio) > 0.02) {
+      this.renderer.setPixelRatio(ratio);
+      this.appliedPixelRatio = ratio;
+    }
+    this.renderer.shadowMap.enabled = profile.shadowsEnabled;
+    this.sun.castShadow = profile.shadowsEnabled;
+    if (profile.shadowMapSize !== this.appliedShadowMap) {
+      this.sun.shadow.mapSize.set(profile.shadowMapSize, profile.shadowMapSize);
+      if (this.sun.shadow.map) {
+        this.sun.shadow.map.dispose();
+        this.sun.shadow.map = null;
+      }
+      this.appliedShadowMap = profile.shadowMapSize;
+    }
   }
 
   holdSurveyView(): void {
@@ -288,11 +377,11 @@ export class RaceRenderer {
     camera.position.copy(toWorld(camX, camY, camH));
     camera.up.set(0, 1, 0);
     camera.lookAt(toWorld(ahead.position.x, ahead.position.y, crossSectionHeightM(ahead, 0) + 0.9));
-    this.canvas.dataset.shot = "ready";
   }
 
   private mountTrack(track: TrackLayout): void {
     this.surveyIndex = -1;
+    this.markStill = false;
     if (this.trackRoot) {
       this.scene.remove(this.trackRoot);
       disposeObject3D(this.trackRoot);
@@ -306,6 +395,12 @@ export class RaceRenderer {
     this.scene.add(this.trackRoot, this.sceneryRoot);
     this.setRacingLineVisible(this.racingLineVisible);
     this.cameras.bindTrack(track);
+    this.contour = createContourSampler(track);
+    this.cameras.bindGround((xM, yM) => {
+      this.contour?.(xM, yM, this.groundScratch);
+      return this.groundScratch.heightM;
+    });
+    this.applyQualityProfile();
 
     const span = Math.hypot(track.bounds.maxX - track.bounds.minX, track.bounds.maxY - track.bounds.minY);
     this.fogSpanM = Math.max(320, span * 1.15);

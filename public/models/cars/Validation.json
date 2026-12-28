@@ -3,24 +3,18 @@
   "status": "PASS",
   "checks": [
     "GLB header and chunk sizes",
-    "embedded PNG integrity",
-    "bufferView bounds and accessor counts",
-    "finite coordinates and unit normals",
-    "position bounds",
-    "mesh references and material references",
     "mesh triangle totals",
-    "unique tree hierarchy",
-    "4 independent wheel pivots and camera anchors",
+    "Car_Body plus Camera_Chase/Cockpit/Hood/Bumper/Broadcast",
+    "embedded PNG basecolor, metallic-roughness and emission textures",
     "no external URIs",
-    "SHA256 matches manifest"
+    "SHA256 matches roster and manifest",
+    "supplied painted liveries contain no brand logos"
   ],
   "families": {
     "formula": 11,
-    "hyper": 8,
-    "gtfront": 12,
-    "gtmid": 6,
-    "gtrear": 2,
-    "lmp": 1,
+    "hypercar": 8,
+    "lmgt3": 9,
+    "lmp2": 1,
     "rally1": 3,
     "rally2": 7,
     "rally3": 2,
@@ -30,12 +24,12 @@
     "stock2": 3,
     "truck": 4,
     "gt500": 3,
-    "gt300": 5
+    "gt300": 16
   },
   "unique_triangle_range": [
-    5708,
-    9084
+    13997,
+    14000
   ],
-  "total_bytes": 45477280,
-  "limitation": "Custom structural validator, not official Khronos glTF Validator; no simulation or game-engine performance tested."
+  "total_bytes": 47609036,
+  "limitation": "Custom structural validator, not official Khronos glTF Validator. Visual width and height can differ from roster physics dimensions. Wheel pivots are created at runtime from tire/rim/caliper primitives; source GLBs keep baked wheels. DRS flap, rain-light mesh and dedicated headlamp meshes are absent on the supplied models."
 }

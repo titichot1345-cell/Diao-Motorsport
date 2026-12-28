@@ -19,10 +19,13 @@ export class CarPreview {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.camera = new THREE.PerspectiveCamera(35, 1, 0.1, 40);
-    this.scene.add(new THREE.HemisphereLight(0xb9d7f2, 0x3f6e2c, 1.05));
-    const sun = new THREE.DirectionalLight(0xfff6e8, 1.15);
+    this.scene.add(new THREE.HemisphereLight(0xd7e7f6, 0x4a5a48, 1.35));
+    const sun = new THREE.DirectionalLight(0xfff6e8, 1.85);
     sun.position.set(4, 6, 3);
     this.scene.add(sun);
+    const fill = new THREE.DirectionalLight(0xc5d4e8, 0.55);
+    fill.position.set(-3, 2.5, -4);
+    this.scene.add(fill);
     this.resize();
   }
 
@@ -72,6 +75,29 @@ export class CarPreview {
     this.visualId = null;
   }
 
+  private frameOrbitCamera(): void {
+    const fallback = () => {
+      this.camera.position.set(Math.cos(this.yaw) * 6.4, 2.1, Math.sin(this.yaw) * 6.4);
+      this.camera.lookAt(0, 0.55, 0);
+    };
+    if (!this.rig?.loaded) {
+      fallback();
+      return;
+    }
+    this.rig.root.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(this.rig.root);
+    if (box.isEmpty()) {
+      fallback();
+      return;
+    }
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const span = Math.max(size.x, size.z, size.y * 1.35);
+    const dist = Math.max(6.2, span * 1.55 + 1.4);
+    this.camera.position.set(center.x + Math.cos(this.yaw) * dist, center.y + size.y * 0.42 + 0.55, center.z + Math.sin(this.yaw) * dist);
+    this.camera.lookAt(center.x, center.y, center.z);
+  }
+
   private tick = (): void => {
     if (!this.running) return;
     this.yaw += 0.01;
@@ -83,8 +109,7 @@ export class CarPreview {
       this.camera.position.copy(world);
       this.camera.lookAt(world.x + 4, world.y - 0.05, world.z);
     } else {
-      this.camera.position.set(Math.cos(this.yaw) * 6.4, 2.1, Math.sin(this.yaw) * 6.4);
-      this.camera.lookAt(0, 0.55, 0);
+      this.frameOrbitCamera();
     }
     this.renderer.render(this.scene, this.camera);
     this.frame = requestAnimationFrame(this.tick);

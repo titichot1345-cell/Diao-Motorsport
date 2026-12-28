@@ -26,7 +26,9 @@ npm run build
 npm run preview
 ```
 
-`dev` and `preview` bind to `0.0.0.0` and use `PORT` when it is set (`5173` / `4173` otherwise). The production build writes to `dist/` with relative asset paths.
+`dev` and `preview` bind to `0.0.0.0` and use `PORT` when it is set (`5173` / `4173` otherwise). The production build writes to `dist/` with relative asset paths (`vite` `base: "./"`), so the same folder works at `/`, under `/Diao-Motorsport/`, and from the downloaded build.
+
+`.github/workflows/build-game.yml` builds that folder on pushes to `main`, uploads the `diao-motorsport-web-build` artifact, and deploys GitHub Pages. The repository must set the Pages source to GitHub Actions before the deploy job can publish `https://titichot1345-cell.github.io/Diao-Motorsport/`. Publishing that site is not a release authorization.
 
 `npm test` remains the Phase 0 Python checks. Vitest lives in `npm run test:web` / `npm run test:vitest`. Full local gates: `npm run test:all` and `npm run test:security`.
 

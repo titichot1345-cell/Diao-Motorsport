@@ -10,6 +10,8 @@ export interface FavoritesStorage {
   setItem(key: string, value: string): void;
 }
 
+export type GarageStorage = FavoritesStorage;
+
 export function createMemoryFavoritesStore(initial?: Record<string, string>): FavoritesStorage {
   const data = new Map<string, string>(Object.entries(initial ?? {}));
   return {

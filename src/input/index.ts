@@ -5,7 +5,7 @@ import { prefersTouchControls, TouchControls } from "./touch";
 import { emptyDriveInput, emptyFrameActions, type DriveInput, type FrameActions } from "./types";
 
 export * from "./types";
-export { KeyboardInput } from "./keyboard";
+export { KeyboardInput, isEditableKeyboardTarget, shouldIgnoreGameHotkeys } from "./keyboard";
 export { TouchControls, prefersTouchControls } from "./touch";
 export { GamepadInput, steerFromGamepadAxis, DEFAULT_GAMEPAD_CALIBRATION } from "./gamepad";
 

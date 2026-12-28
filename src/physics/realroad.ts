@@ -46,7 +46,7 @@ export function realroadGripMultiplier(rubber01: number, waterDepthMm: number): 
   return clamp(rubber * waterGrip, 0.42, 1.12);
 }
 
-export function createRealRoadState(lengthM: number, weather: WeatherPreset = "dry", rubber01 = 0.42): RealRoadState {
+export function createRealRoadState(lengthM: number, weather: WeatherPreset | string = "clear", rubber01 = 0.42): RealRoadState {
   const binCount = Math.max(8, Math.round(Math.max(80, lengthM) / 25));
   const water = startingWaterMm(weather);
   const bins: RealRoadBin[] = Array.from({ length: binCount }, () => ({

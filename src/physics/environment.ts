@@ -1,29 +1,45 @@
 /**
  * Session weather and time-of-day clock.
  *
- * Rain rates, drying, ambient temperatures, and time-scale presets are
- * **estimated**. Weather labels follow the Phase 3 request:
- * dry / damp / rain / storm.
+ * Rain rates, drying, ambient temperatures, track wetness, and time-scale
+ * presets are **estimated**. Canonical labels follow the weather/lighting
+ * slice: Clear / Overcast / Light Rain / Heavy Rain and Day / Sunset / Night.
+ * Legacy ids (`dry`, `damp`, `rain`, `storm`, `dawn`, `dusk`) remain accepted
+ * at the boundary and normalize to the canonical presets.
  */
 
 import { clamp, lerp } from "../core/units";
 
 export const ENVIRONMENT_PROVENANCE = {
   kind: "estimated" as const,
-  source: "Original Diao-Motorsport Phase 3 environment model",
-  note: "Weather presets, rain accumulation, and day-night clock rates are estimated.",
+  source: "Original Diao-Motorsport weather and lighting model",
+  note: "Weather presets, rain accumulation, track wetness, and day-night clock rates are estimated.",
 };
 
-export type WeatherPreset = "dry" | "damp" | "rain" | "storm";
-export const WEATHER_PRESETS: readonly WeatherPreset[] = ["dry", "damp", "rain", "storm"];
+export type WeatherPreset = "clear" | "overcast" | "light_rain" | "heavy_rain";
+export type WeatherPresetAlias = WeatherPreset | "dry" | "damp" | "rain" | "storm";
+export const WEATHER_PRESETS: readonly WeatherPreset[] = ["clear", "overcast", "light_rain", "heavy_rain"];
 
-export type TimeOfDayPreset = "dawn" | "day" | "dusk" | "night";
-export const TIME_OF_DAY_PRESETS: readonly TimeOfDayPreset[] = ["dawn", "day", "dusk", "night"];
+export const WEATHER_LABELS: Record<WeatherPreset, string> = {
+  clear: "Clear",
+  overcast: "Overcast",
+  light_rain: "Light Rain",
+  heavy_rain: "Heavy Rain",
+};
+
+export type TimeOfDayPreset = "day" | "sunset" | "night";
+export type TimeOfDayPresetAlias = TimeOfDayPreset | "dawn" | "dusk";
+export const TIME_OF_DAY_PRESETS: readonly TimeOfDayPreset[] = ["day", "sunset", "night"];
+
+export const TIME_OF_DAY_LABELS: Record<TimeOfDayPreset, string> = {
+  day: "Day",
+  sunset: "Sunset",
+  night: "Night",
+};
 
 export const TIME_OF_DAY_HOURS: Record<TimeOfDayPreset, number> = {
-  dawn: 6.25,
   day: 13,
-  dusk: 18.4,
+  sunset: 18.4,
   night: 22.5,
 };
 
@@ -31,6 +47,7 @@ export interface EnvironmentState {
   weather: WeatherPreset;
   rainIntensity01: number;
   waterHintMm: number;
+  trackWetness01: number;
   timeOfDayH: number;
   timeScale: number;
   ambientTempC: number;
@@ -40,32 +57,61 @@ export interface EnvironmentState {
 }
 
 export interface EnvironmentConfig {
-  weather?: WeatherPreset;
+  weather?: WeatherPresetAlias | string;
   timeOfDayH?: number;
   timeScale?: number;
   dynamicWeather?: boolean;
 }
 
 const WEATHER_RAIN: Record<WeatherPreset, number> = {
-  dry: 0,
-  damp: 0.18,
-  rain: 0.58,
-  storm: 1,
+  clear: 0,
+  overcast: 0,
+  light_rain: 0.48,
+  heavy_rain: 1,
 };
 
 const WEATHER_WATER_MM: Record<WeatherPreset, number> = {
-  dry: 0,
-  damp: 0.45,
-  rain: 1.9,
-  storm: 4.4,
+  clear: 0,
+  overcast: 0.1,
+  light_rain: 1.8,
+  heavy_rain: 4.2,
 };
 
 const WEATHER_AMBIENT_C: Record<WeatherPreset, number> = {
-  dry: 27,
-  damp: 23,
-  rain: 19,
-  storm: 17,
+  clear: 27,
+  overcast: 22,
+  light_rain: 19,
+  heavy_rain: 17,
 };
+
+const WEATHER_ALIASES: Record<string, WeatherPreset> = {
+  clear: "clear",
+  overcast: "overcast",
+  light_rain: "light_rain",
+  heavy_rain: "heavy_rain",
+  dry: "clear",
+  damp: "light_rain",
+  rain: "light_rain",
+  storm: "heavy_rain",
+};
+
+const TIME_ALIASES: Record<string, TimeOfDayPreset> = {
+  day: "day",
+  sunset: "sunset",
+  night: "night",
+  dawn: "day",
+  dusk: "sunset",
+};
+
+export function normalizeWeather(value: string | undefined): WeatherPreset {
+  if (!value) return "clear";
+  return WEATHER_ALIASES[value] ?? "clear";
+}
+
+export function normalizeTimeOfDay(value: string | undefined): TimeOfDayPreset {
+  if (!value) return "day";
+  return TIME_ALIASES[value] ?? "day";
+}
 
 export function isWeatherPreset(value: string): value is WeatherPreset {
   return (WEATHER_PRESETS as readonly string[]).includes(value);
@@ -80,34 +126,53 @@ export function wrapHour(hour: number): number {
   return wrapped < 0 ? wrapped + 24 : wrapped;
 }
 
-export function rainIntensityForWeather(weather: WeatherPreset): number {
-  return WEATHER_RAIN[weather];
+export function rainIntensityForWeather(weather: WeatherPresetAlias | string): number {
+  return WEATHER_RAIN[normalizeWeather(weather)];
 }
 
-export function startingWaterMm(weather: WeatherPreset): number {
-  return WEATHER_WATER_MM[weather];
+export function startingWaterMm(weather: WeatherPresetAlias | string): number {
+  return WEATHER_WATER_MM[normalizeWeather(weather)];
+}
+
+/** Standing-water millimetres mapped onto a 0..1 track wetness scale. Estimated. */
+export function trackWetnessFromWaterMm(waterDepthMm: number): number {
+  return clamp(waterDepthMm / 4.2, 0, 1);
+}
+
+export function weatherTrackWetness01(weather: WeatherPresetAlias | string): number {
+  return trackWetnessFromWaterMm(startingWaterMm(weather));
+}
+
+export function weatherOvercast01(weather: WeatherPresetAlias | string, rainIntensity01 = 0): number {
+  const preset = normalizeWeather(weather);
+  if (preset === "overcast") return 1;
+  if (preset === "light_rain") return 0.72;
+  if (preset === "heavy_rain") return 0.92;
+  return clamp(rainIntensity01 * 0.85, 0, 1);
 }
 
 export function createEnvironmentState(config: EnvironmentConfig = {}): EnvironmentState {
-  const weather = config.weather ?? "dry";
+  const weather = normalizeWeather(config.weather);
+  const waterHintMm = startingWaterMm(weather);
   return {
     weather,
     rainIntensity01: rainIntensityForWeather(weather),
-    waterHintMm: startingWaterMm(weather),
+    waterHintMm,
+    trackWetness01: trackWetnessFromWaterMm(waterHintMm),
     timeOfDayH: wrapHour(config.timeOfDayH ?? TIME_OF_DAY_HOURS.day),
     timeScale: Math.max(0, config.timeScale ?? 30),
     ambientTempC: WEATHER_AMBIENT_C[weather],
-    trackTempC: WEATHER_AMBIENT_C[weather] + (weather === "dry" ? 8 : 2),
+    trackTempC: WEATHER_AMBIENT_C[weather] + (weather === "clear" ? 8 : weather === "overcast" ? 4 : 2),
     dynamicWeather: Boolean(config.dynamicWeather),
     weatherPhaseS: 0,
   };
 }
 
 function weatherFromRain(rain01: number): WeatherPreset {
-  if (rain01 < 0.08) return "dry";
-  if (rain01 < 0.35) return "damp";
-  if (rain01 < 0.78) return "rain";
-  return "storm";
+  if (rain01 < 0.08) return "clear";
+  if (rain01 < 0.28) return "overcast";
+  if (rain01 < 0.78) return "light_rain";
+  return "heavy_rain";
 }
 
 export function stepEnvironment(state: EnvironmentState, dtS: number): EnvironmentState {
@@ -122,26 +187,29 @@ export function stepEnvironment(state: EnvironmentState, dtS: number): Environme
     next.weather = weatherFromRain(next.rainIntensity01);
   } else {
     next.rainIntensity01 = rainIntensityForWeather(state.weather);
-    next.weather = state.weather;
+    next.weather = normalizeWeather(state.weather);
   }
 
-  const targetWater = startingWaterMm(next.weather) * (0.35 + 0.65 * next.rainIntensity01);
+  const targetWater = startingWaterMm(next.weather) * (0.35 + 0.65 * Math.max(next.rainIntensity01, next.weather === "overcast" ? 0.2 : 0));
   const waterRate = next.rainIntensity01 > 0.05 ? 0.18 : -0.07;
   next.waterHintMm = clamp(lerp(state.waterHintMm, targetWater, Math.min(1, Math.abs(waterRate) * dt * 4)) + waterRate * dt * 0.15, 0, 8);
+  next.trackWetness01 = trackWetnessFromWaterMm(next.waterHintMm);
   next.ambientTempC = lerp(state.ambientTempC, WEATHER_AMBIENT_C[next.weather], Math.min(1, dt * 0.4));
   const sunWarm = Math.max(0, Math.sin(((next.timeOfDayH - 6) / 12) * Math.PI));
   next.trackTempC = next.ambientTempC + lerp(1.5, 10, sunWarm) * (1 - next.rainIntensity01 * 0.7);
   return next;
 }
 
-export function isWetWeather(weather: WeatherPreset, rainIntensity01 = 0): boolean {
-  return weather === "damp" || weather === "rain" || weather === "storm" || rainIntensity01 > 0.12;
+export function isWetWeather(weather: WeatherPresetAlias | string, rainIntensity01 = 0): boolean {
+  const preset = normalizeWeather(weather);
+  return preset === "light_rain" || preset === "heavy_rain" || rainIntensity01 > 0.12;
 }
 
-export function headlightsShouldAutoOn(timeOfDayH: number, weather: WeatherPreset, rainIntensity01 = 0): boolean {
+export function headlightsShouldAutoOn(timeOfDayH: number, weather: WeatherPresetAlias | string, rainIntensity01 = 0): boolean {
   const hour = wrapHour(timeOfDayH);
   const dark = hour < 6.6 || hour >= 18.15;
-  return dark || isWetWeather(weather, rainIntensity01);
+  const preset = normalizeWeather(weather);
+  return dark || preset === "heavy_rain" || rainIntensity01 >= 0.85;
 }
 
 export function rainLightBlinkOn(timeS: number, wet: boolean): boolean {

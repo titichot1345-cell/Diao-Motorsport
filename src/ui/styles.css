@@ -157,7 +157,7 @@ html, body, #app {
 .car-class { color: var(--dm-text-2); }
 .assist-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .car-card.selected, .track-card.selected, .class-chip.selected, .track-chip.selected { border-color: var(--dm-brand); background: rgba(255,90,31,0.16); }
-.garage-car, .garage-minimap { width: min(520px, 100%); height: 220px; display: block; background: #0b1018; }
+.garage-car, .garage-minimap { width: min(520px, 100%); height: 220px; display: block; background: #c9d6e4; }
 .garage-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .garage-specs dt { font-size: 11px; color: var(--dm-text-3); text-transform: uppercase; }
 .garage-specs dd { margin: 2px 0 0; }
@@ -228,6 +228,52 @@ select, input[type="range"] { min-height: 40px; background: var(--dm-bg-2); colo
 .warn { color: #FFD23F; }
 .surface[data-surface=gravel], .surface[data-surface=dirt], .surface[data-surface=snow] { color: #FFE08A; }
 .surface[data-surface=grass], .surface[data-surface=barrier] { color: #FF8A80; }
+.cockpit-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 42%;
+  pointer-events: none;
+  z-index: 12;
+}
+.cockpit-overlay[hidden] { display: none; }
+.cockpit-dash {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  transform: translateX(-50%);
+  min-width: 220px;
+  padding: 10px 16px;
+  background: rgba(10, 12, 16, 0.82);
+  border: 1px solid var(--dm-line-2);
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: center;
+}
+.cockpit-dash strong { font-family: var(--dm-font-num); font-size: 28px; }
+.cockpit-wheel {
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  width: 168px;
+  height: 168px;
+  transform: translateX(-50%);
+}
+.cockpit-wheel-rim, .cockpit-wheel-spoke {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 14px solid #1b1f27;
+  box-shadow: inset 0 0 0 3px #3a4250, 0 8px 18px rgba(0,0,0,0.35);
+}
+.cockpit-wheel-spoke {
+  inset: 46% 12%;
+  height: 10px;
+  border: 0;
+  border-radius: 4px;
+  background: #2a3140;
+  box-shadow: none;
+}
 
 .touch-controls {
   position: absolute;

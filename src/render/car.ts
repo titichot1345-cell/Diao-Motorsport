@@ -7,6 +7,24 @@ export interface CarView {
   visualId: string;
   headLampL: THREE.SpotLight;
   headLampR: THREE.SpotLight;
+  brakeGlowL: THREE.Mesh;
+  brakeGlowR: THREE.Mesh;
+}
+
+function makeBrakeGlow(name: string, x: number, z: number): THREE.Mesh {
+  const mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.09, 8, 8),
+    new THREE.MeshBasicMaterial({
+      color: 0xff2a22,
+      transparent: true,
+      opacity: 0.18,
+      depthWrite: false,
+    }),
+  );
+  mesh.name = name;
+  mesh.position.set(x, 0.48, z);
+  mesh.renderOrder = 2;
+  return mesh;
 }
 
 function placeHeadlampsFromGlb(view: CarView): void {
@@ -24,6 +42,17 @@ function placeHeadlampsFromGlb(view: CarView): void {
   view.headLampR.target.position.set(x + 10, 0.1, 0.55);
 }
 
+function placeBrakeGlowsFromGlb(view: CarView): void {
+  view.rig.root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(view.rig.root);
+  if (box.isEmpty()) return;
+  const rear = new THREE.Vector3(box.min.x + 0.08, Math.max(0.32, box.min.y + (box.max.y - box.min.y) * 0.42), 0);
+  view.rig.root.worldToLocal(rear);
+  const half = Math.max(0.38, (box.max.z - box.min.z) * 0.28);
+  view.brakeGlowL.position.set(rear.x, rear.y, -half);
+  view.brakeGlowR.position.set(rear.x, rear.y, half);
+}
+
 export function createCarView(visualId: string, _lod: 0 | 1 | 2 = 0): CarView {
   const rig = createPlaceholderCar(visualId);
   const makeLamp = (name: string, x: number, z: number) => {
@@ -35,16 +64,23 @@ export function createCarView(visualId: string, _lod: 0 | 1 | 2 = 0): CarView {
     rig.root.add(lamp, lamp.target);
     return lamp;
   };
+  const brakeGlowL = makeBrakeGlow("brake_glow_l", -1.85, -0.55);
+  const brakeGlowR = makeBrakeGlow("brake_glow_r", -1.85, 0.55);
+  rig.root.add(brakeGlowL, brakeGlowR);
   const view: CarView = {
     rig,
     visualId,
     headLampL: makeLamp("headlamp_l", 1.7, -0.55),
     headLampR: makeLamp("headlamp_r", 1.7, 0.55),
+    brakeGlowL,
+    brakeGlowR,
   };
   void attachGlbCar(rig, visualId).then(() => {
     if (!view.headLampL.parent) view.rig.root.add(view.headLampL, view.headLampL.target);
     if (!view.headLampR.parent) view.rig.root.add(view.headLampR, view.headLampR.target);
+    if (!view.brakeGlowL.parent) view.rig.root.add(view.brakeGlowL, view.brakeGlowR);
     placeHeadlampsFromGlb(view);
+    placeBrakeGlowsFromGlb(view);
   });
   return view;
 }
@@ -52,7 +88,7 @@ export function createCarView(visualId: string, _lod: 0 | 1 | 2 = 0): CarView {
 export function setCockpitBodyVisible(view: CarView, visible: boolean): void {
   view.rig.root.traverse((node) => {
     if (node === view.rig.root) return;
-    if (/Camera_|Wheel_|Headlamp|headlamp/i.test(node.name)) return;
+    if (/Camera_|Wheel_|Headlamp|headlamp|brake_glow/i.test(node.name)) return;
     const mesh = node as THREE.Mesh;
     if (mesh.isMesh && /Cockpit|HALO|windscreen|Glass/i.test(node.name)) {
       mesh.visible = true;
@@ -60,6 +96,13 @@ export function setCockpitBodyVisible(view: CarView, visible: boolean): void {
     }
     if (mesh.isMesh) mesh.visible = visible || /Cockpit|Glass/i.test(node.name);
   });
+}
+
+function setBrakeGlow(mesh: THREE.Mesh, braking: boolean): void {
+  const mat = mesh.material as THREE.MeshBasicMaterial;
+  mat.opacity = braking ? 0.92 : 0.16;
+  mat.color.setHex(braking ? 0xff3a28 : 0x6a1210);
+  mesh.scale.setScalar(braking ? 1.55 : 1);
 }
 
 export function syncCarView(
@@ -105,6 +148,8 @@ export function syncCarView(
   const intensity = lights.headlightsOn ? 2.4 : 0;
   view.headLampL.intensity = intensity;
   view.headLampR.intensity = intensity;
+  setBrakeGlow(view.brakeGlowL, braking);
+  setBrakeGlow(view.brakeGlowR, braking);
 }
 
 export function disposeCarView(view: CarView): void {

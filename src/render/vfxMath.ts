@@ -59,8 +59,8 @@ export function planSurfaceVfx(sample: VfxDriveSample): VfxEmitPlan {
   if (frozen && (slip > 0.06 || speed > 9)) {
     plan.snow = Math.min(1, 0.1 + slip * 0.55 + speed * 0.008);
   }
-  if (wet > 0.18 && moving) {
-    plan.mist = Math.min(1, wet * 0.55 + speed * 0.008);
+  if (wet > 0.12 && moving) {
+    plan.mist = Math.min(1, wet * 0.88 + speed * 0.012);
   }
 
   const kerbHit = sample.onKerb || surface === "kerb";

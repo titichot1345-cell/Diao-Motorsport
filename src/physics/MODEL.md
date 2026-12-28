@@ -92,10 +92,10 @@ The 6DOF solver uses estimated spring-damper contacts, quasi-static load transfe
 
 Original estimated models, inspired only by public endurance-racing behaviour:
 
-- `tires.ts` — four independent corners, compounds `soft|medium|hard|wet`, temperature °C, wear 0–100%, grip multiplier
+- `tires.ts` — four independent corners, compounds `slick|intermediate|wet` plus legacy slick-family `soft|medium|hard`, temperature °C, wear 0–100%, grip multiplier
 - `energy.ts` — fuel kg/L, live mass, Virtual Energy stint budget, hybrid ERS maps `off|build|balanced|attack`, brake regen, limp on empty fuel or VE
 - `aero.ts` — `0.5 * rho * CdA * v^2` drag and `0.5 * rho * ClA * v^2` downforce split by estimated aero balance
-- `environment.ts` — weather `dry|damp|rain|storm`, optional dynamic rain, time-of-day clock
+- `environment.ts` — weather `clear|overcast|light_rain|heavy_rain` with track wetness 0–1, optional dynamic rain, time-of-day clock
 - `realroad.ts` — rubber 0–1 and water depth mm along the lap, surface grip multiplier
 
 These numbers are labelled estimated. They are not correlated to a real tyre, hybrid system, or weather model.

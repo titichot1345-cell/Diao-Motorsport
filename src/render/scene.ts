@@ -6,6 +6,7 @@ import { disposeTrackGlb, loadTrackGlb } from "./glbTrack";
 import { buildRacingLineMesh } from "./racingLineMesh";
 import { CameraRig, type CameraMode } from "./cameras";
 import { lightingAtHour } from "./lighting";
+import { weatherOvercast01, type WeatherPreset } from "../physics/environment";
 import { RainField } from "./rain";
 import { buildScenery } from "./scenery";
 import { buildTrackMeshes } from "./trackMesh";
@@ -19,6 +20,8 @@ export interface SceneDrawOptions {
   timeOfDayH: number;
   rainIntensity01: number;
   wet: boolean;
+  weather?: WeatherPreset | string;
+  overcast01?: number;
   uiClass?: string;
   bottoming01?: number;
 }
@@ -56,11 +59,11 @@ export class RaceRenderer {
   constructor(canvas: HTMLCanvasElement, track: TrackLayout, visualId: string) {
     this.canvas = canvas;
     this.track = track;
-    const context = canvas.getContext("webgl2", { antialias: true, alpha: false });
+    const context = canvas.getContext("webgl2", { antialias: true, alpha: false, preserveDrawingBuffer: true });
     if (!context) {
       throw new Error("WebGL2 is required for the Diao-Motorsport prototype");
     }
-    this.renderer = new THREE.WebGLRenderer({ canvas, context, antialias: true });
+    this.renderer = new THREE.WebGLRenderer({ canvas, context, antialias: true, preserveDrawingBuffer: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -87,7 +90,7 @@ export class RaceRenderer {
     this.car = createCarView(visualId);
     this.scene.add(this.car.rig.root);
     this.rain = new RainField();
-    this.scene.add(this.rain.points);
+    this.scene.add(this.rain.lines);
     this.vfx = new SurfaceVfx();
     this.scene.add(this.vfx.root);
 
@@ -172,6 +175,8 @@ export class RaceRenderer {
       timeOfDayH: 13,
       rainIntensity01: 0,
       wet: false,
+      weather: "clear",
+      overcast01: 0,
     };
     syncCarView(this.car, state, dtS, elevationM, braking, {
       headlightsOn: lights.headlightsOn,
@@ -225,7 +230,8 @@ export class RaceRenderer {
   }
 
   private applyLighting(state: VehicleState, elevationM: number, options: SceneDrawOptions): void {
-    const light = lightingAtHour(options.timeOfDayH, options.rainIntensity01, this.fogSpanM);
+    const overcast = options.overcast01 ?? weatherOvercast01(options.weather ?? "clear", options.rainIntensity01);
+    const light = lightingAtHour(options.timeOfDayH, options.rainIntensity01, this.fogSpanM, overcast);
     const sky = new THREE.Color(light.sky.r, light.sky.g, light.sky.b);
     const fogColor = new THREE.Color(light.fog.r, light.fog.g, light.fog.b);
     this.scene.background = sky;

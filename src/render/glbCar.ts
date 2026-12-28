@@ -157,7 +157,7 @@ export async function attachGlbCar(view: GlbCarView, carId: string): Promise<voi
   axis.rotation.y = -Math.PI / 2;
   axis.add(model);
   const preserved = view.root.children.filter(
-    (child) => /headlamp/i.test(child.name) || (child as THREE.Light).isLight,
+    (child) => /headlamp|brake_glow/i.test(child.name) || (child as THREE.Light).isLight,
   );
   view.root.clear();
   view.root.add(axis);

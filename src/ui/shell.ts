@@ -3,12 +3,14 @@ import { listVehiclePresets, type SelectableCarId, type VehicleParams } from "..
 import { samplePerformance } from "../physics/performance";
 import {
   TIME_OF_DAY_HOURS,
+  TIME_OF_DAY_LABELS,
   TIME_OF_DAY_PRESETS,
+  WEATHER_LABELS,
   WEATHER_PRESETS,
   type TimeOfDayPreset,
   type WeatherPreset,
 } from "../physics/environment";
-import { TIRE_COMPOUNDS, type TireCompound } from "../physics/tires";
+import { PLAYER_TIRE_COMPOUNDS, TIRE_COMPOUND_LABELS, type TireCompound } from "../physics/tires";
 import { ABS_MODES, GEARBOX_MODES, TC_LEVELS, type AbsMode, type GearboxMode, type TcLevel } from "../physics/assists";
 import { PLAYER_DIFFICULTY_LABELS, PLAYER_DIFFICULTY_LEVELS, assistsForDifficulty, type PlayerDifficultyLevel } from "../physics/playerDifficulty";
 import { formatLapTime } from "../race/session";
@@ -558,17 +560,20 @@ export class UiShell {
           if (car?.nativeTc && this.selection.assists.tc === 0) this.selection.assists.tc = 2;
         },
       ),
-      this.selectField("Weather", WEATHER_PRESETS.map((w) => [w, w]), this.selection.weather, (value) => {
+      this.selectField("Weather", WEATHER_PRESETS.map((w) => [w, WEATHER_LABELS[w]]), this.selection.weather, (value) => {
         this.selection.weather = value as WeatherPreset;
+        this.handlers.onSelectionChange(this.selection);
       }),
-      this.selectField("Time of day", TIME_OF_DAY_PRESETS.map((t) => [t, `${t} · ${TIME_OF_DAY_HOURS[t]} h`]), this.selection.timeOfDay, (value) => {
+      this.selectField("Time of day", TIME_OF_DAY_PRESETS.map((t) => [t, `${TIME_OF_DAY_LABELS[t]} · ${TIME_OF_DAY_HOURS[t]} h`]), this.selection.timeOfDay, (value) => {
         this.selection.timeOfDay = value as TimeOfDayPreset;
+        this.handlers.onSelectionChange(this.selection);
       }),
       this.selectField("Time scale", ["1", "5", "10", "30", "60"].map((v) => [v, `${v}×`]), String(this.selection.timeScale), (value) => {
         this.selection.timeScale = Number(value) || 30;
       }),
-      this.selectField("Tyres", TIRE_COMPOUNDS.map((c) => [c, c]), this.selection.compound, (value) => {
+      this.selectField("Tyres", PLAYER_TIRE_COMPOUNDS.map((c) => [c, TIRE_COMPOUND_LABELS[c]]), this.selection.compound, (value) => {
         this.selection.compound = value as TireCompound;
+        this.handlers.onSelectionChange(this.selection);
       }),
       this.selectField("ABS", ABS_MODES.map((v) => [v, v]), this.selection.assists.abs, (value) => {
         this.selection.assists.abs = value as AbsMode;
@@ -636,6 +641,14 @@ export class UiShell {
         this.settings.quality = value as SettingsState["quality"];
         this.handlers.onSettingsChange(this.settings);
       }),
+      this.selectField("Weather", WEATHER_PRESETS.map((w) => [w, WEATHER_LABELS[w]]), this.selection.weather, (value) => {
+        this.selection.weather = value as WeatherPreset;
+        this.handlers.onSelectionChange(this.selection);
+      }),
+      this.selectField("Time of day", TIME_OF_DAY_PRESETS.map((t) => [t, TIME_OF_DAY_LABELS[t]]), this.selection.timeOfDay, (value) => {
+        this.selection.timeOfDay = value as TimeOfDayPreset;
+        this.handlers.onSelectionChange(this.selection);
+      }),
     );
     panel.append(
       this.rangeField("Master volume", this.settings.masterVolume, 0, 1, 0.05, (value) => {
@@ -676,7 +689,7 @@ export class UiShell {
     const request = this.pitRequest ?? {
       targetFuelL: 40,
       targetVePct: 100,
-      compound: "medium" as TireCompound,
+      compound: "slick" as TireCompound,
       resetWear: true,
       resetDamage: true,
     };
@@ -696,7 +709,7 @@ export class UiShell {
       );
     }
     panel.append(
-      this.selectField("Tyre compound", TIRE_COMPOUNDS.map((c) => [c, c]), request.compound, (value) => {
+      this.selectField("Tyre compound", PLAYER_TIRE_COMPOUNDS.map((c) => [c, TIRE_COMPOUND_LABELS[c]]), PLAYER_TIRE_COMPOUNDS.includes(request.compound) ? request.compound : "slick", (value) => {
         request.compound = value as TireCompound;
         this.pitRequest = request;
       }),

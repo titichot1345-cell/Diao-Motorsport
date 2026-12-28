@@ -69,14 +69,15 @@ export function surfaceProperties(kind: SurfaceKind): SurfaceProperties {
 export function wetSurfaceAdjust(
   props: SurfaceProperties,
   waterDepthMm: number,
+  compoundGripMul = 1 - Math.max(0, Math.min(1, waterDepthMm / 4.2)) * 0.28,
 ): SurfaceProperties {
-  const wet = Math.max(0, Math.min(1, waterDepthMm / 4.5));
+  const wet = Math.max(0, Math.min(1, waterDepthMm / 4.2));
   if (wet <= 0.02) return props;
   return {
     ...props,
-    grip: props.grip * (1 - wet * 0.38),
-    slipStiffnessScale: props.slipStiffnessScale * (1 - wet * 0.28),
-    rollingResistance: props.rollingResistance + wet * 0.01,
+    grip: props.grip * compoundGripMul,
+    slipStiffnessScale: props.slipStiffnessScale * (1 - wet * 0.22),
+    rollingResistance: props.rollingResistance + wet * 0.012,
     damperScale: props.damperScale * (1 - wet * 0.06),
   };
 }

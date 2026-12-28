@@ -30,6 +30,7 @@ export interface HudModel {
   rubber01: number;
   timeOfDayH: number;
   headlightsOn: boolean;
+  steerRad: number;
   hybridEnabled: boolean;
   assists: AssistConfig;
   mfdPage: MfdPageIndex;
@@ -111,6 +112,10 @@ export class Hud {
   private readonly ersEl: HTMLElement;
   private readonly assistsEl: HTMLElement;
   private readonly positionEl: HTMLElement;
+  private cockpitEl!: HTMLElement;
+  private cockpitWheelEl!: HTMLElement;
+  private cockpitSpeedEl!: HTMLElement;
+  private cockpitGearEl!: HTMLElement;
   private readonly leds: HTMLElement[] = [];
 
   constructor(
@@ -249,7 +254,18 @@ export class Hud {
     this.assistsEl.dataset.role = "assists";
     raceOps.append(this.flagEl, this.positionEl, this.lightsEl, this.assistsEl, this.standingsEl, this.pitEl);
 
-    this.root.append(top, cluster, race, raceOps, mfd, foot);
+    this.cockpitEl = el("div", "cockpit-overlay");
+    this.cockpitEl.dataset.role = "cockpit-overlay";
+    this.cockpitEl.hidden = true;
+    const dash = el("div", "cockpit-dash");
+    this.cockpitSpeedEl = el("strong", "", "0");
+    this.cockpitGearEl = el("strong", "", "1");
+    dash.append(el("span", "label", "Cockpit"), this.cockpitSpeedEl, el("span", "", "km/h"), this.cockpitGearEl);
+    this.cockpitWheelEl = el("div", "cockpit-wheel");
+    this.cockpitWheelEl.append(el("i", "cockpit-wheel-rim"), el("i", "cockpit-wheel-spoke"));
+    this.cockpitEl.append(dash, this.cockpitWheelEl);
+
+    this.root.append(top, cluster, race, raceOps, mfd, foot, this.cockpitEl);
     host.appendChild(this.root);
   }
 
@@ -293,6 +309,14 @@ export class Hud {
       model.hybridEnabled ? `${model.readout.ersSocPct.toFixed(0)}% ${model.readout.ersMode}` : "n/a",
     );
     setText(this.cameraEl, `${CAMERA_LABEL[model.camera]} cam`);
+    const cockpit = model.camera === "cockpit";
+    this.cockpitEl.hidden = !cockpit;
+    this.root.dataset.cockpit = cockpit ? "1" : "0";
+    if (cockpit) {
+      setText(this.cockpitSpeedEl, Math.round(model.readout.speedKmh).toString());
+      setText(this.cockpitGearEl, model.readout.gear < 0 ? "R" : model.readout.gear === 0 ? "N" : String(model.readout.gear));
+      this.cockpitWheelEl.style.transform = `translateX(-50%) rotate(${(-model.steerRad * 180) / Math.PI}deg)`;
+    }
     this.warnEl.hidden = !model.budgetExceeded;
     const mfd = this.root.querySelector<HTMLElement>("[data-role=mfd]");
     if (mfd) mfd.hidden = !model.mfdVisible || model.camera === "tv";

@@ -61,10 +61,10 @@ export function defaultSessionSelection(trackId: TrackId, carId: SelectableCarId
   return {
     trackId,
     carId,
-    weather: "dry",
+    weather: "clear",
     timeOfDay: "day",
     timeScale: 30,
-    compound: "medium",
+    compound: "slick",
     dynamicWeather: false,
     raceLaps: 3,
     sessionMode: "race",

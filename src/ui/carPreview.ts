@@ -14,18 +14,23 @@ export class CarPreview {
   private loadToken = 0;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.32;
+    this.scene.background = new THREE.Color(0xc9d6e4);
     this.camera = new THREE.PerspectiveCamera(35, 1, 0.1, 40);
-    this.scene.add(new THREE.HemisphereLight(0xd7e7f6, 0x4a5a48, 1.35));
-    const sun = new THREE.DirectionalLight(0xfff6e8, 1.85);
-    sun.position.set(4, 6, 3);
+    this.scene.add(new THREE.HemisphereLight(0xf2f7fc, 0x8a9478, 2.05));
+    const sun = new THREE.DirectionalLight(0xfff8ee, 2.85);
+    sun.position.set(4.2, 6.4, 3.2);
     this.scene.add(sun);
-    const fill = new THREE.DirectionalLight(0xc5d4e8, 0.55);
-    fill.position.set(-3, 2.5, -4);
+    const fill = new THREE.DirectionalLight(0xd7e4f4, 1.25);
+    fill.position.set(-3.4, 2.8, -3.6);
     this.scene.add(fill);
+    const rim = new THREE.DirectionalLight(0xfff1d8, 1.55);
+    rim.position.set(-1.2, 3.4, 5.2);
+    this.scene.add(rim);
     this.resize();
   }
 

@@ -16,7 +16,7 @@ const KIND_STYLE: Record<
   smoke: { color: 0xd5dbe0, size: 0.3, lifeS: 0.72, rise: 0.48, drag: 0.9, opacity: 0.26, additive: false },
   dust: { color: 0xb08958, size: 0.16, lifeS: 0.58, rise: 0.7, drag: 0.86, opacity: 0.28, additive: false },
   snow: { color: 0xe8eef4, size: 0.12, lifeS: 0.5, rise: 0.55, drag: 0.88, opacity: 0.34, additive: false },
-  mist: { color: 0xb9c7d4, size: 0.18, lifeS: 0.46, rise: 0.18, drag: 0.93, opacity: 0.16, additive: false },
+  mist: { color: 0xd5e2ec, size: 0.34, lifeS: 0.62, rise: 0.34, drag: 0.9, opacity: 0.38, additive: false },
   spark: { color: 0xffc46a, size: 0.06, lifeS: 0.22, rise: 1.4, drag: 0.78, opacity: 0.85, additive: true },
 };
 
@@ -110,7 +110,7 @@ export class SurfaceVfx {
     for (const layer of this.layers) {
       const rate = plan[layer.kind] * budget;
       if (rate > 0.02 && dt > 0) {
-        const want = Math.max(1, Math.round(rate * (layer.kind === "spark" ? 8 : 10) * dt * 60));
+        const want = Math.max(1, Math.round(rate * (layer.kind === "spark" ? 8 : layer.kind === "mist" ? 16 : 10) * dt * 60));
         this.emit(layer, want, originX, originY, originZ, backX, backY, speedMS);
       }
       this.stepLayer(layer, dt);

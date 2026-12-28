@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  compoundBrakeDistanceMul,
+  compoundRollingMul,
   compoundSurfaceMu,
   createTireCorner,
   createTireSet,
@@ -57,6 +59,19 @@ describe("phase 3 tires", () => {
     expect(soakedWet).toBeGreaterThan(soakedSlick);
   });
 
+  it("makes slicks lose heavy-rain grip while wets and intermediates keep more", () => {
+    const drySlick = compoundSurfaceMu("slick", 0);
+    const rainSlick = compoundSurfaceMu("slick", 4.2);
+    const rainInter = compoundSurfaceMu("intermediate", 1.8);
+    const rainWet = compoundSurfaceMu("wet", 4.2);
+    const slickInter = compoundSurfaceMu("slick", 1.8);
+    expect(rainSlick).toBeLessThan(drySlick * 0.62);
+    expect(rainWet).toBeGreaterThan(rainSlick);
+    expect(rainInter).toBeGreaterThan(slickInter);
+    expect(compoundRollingMul("slick", 4.2)).toBeGreaterThan(compoundRollingMul("slick", 0));
+    expect(compoundBrakeDistanceMul("slick", 4.2)).toBeGreaterThan(compoundBrakeDistanceMul("wet", 4.2));
+  });
+
   it("overheats wet tyres faster on a dry track than on standing water", () => {
     const dry = stepTireCorner(createTireCorner("wet", 0, 60), {
       slipEnergyJ: 14000,
@@ -73,6 +88,29 @@ describe("phase 3 tires", () => {
       dtS: 0.8,
     });
     expect(dry.tempC).toBeGreaterThan(wet.tempC);
+  });
+
+  it("wears wet tyres faster on a dry track than in standing water", () => {
+    let dry = createTireCorner("wet", 0, 60);
+    let soaked = createTireCorner("wet", 3.6, 60);
+    for (let i = 0; i < 80; i += 1) {
+      dry = stepTireCorner(dry, {
+        slipEnergyJ: 14000,
+        speedMs: 42,
+        ambientTempC: 28,
+        waterDepthMm: 0,
+        dtS: 1 / 120,
+      });
+      soaked = stepTireCorner(soaked, {
+        slipEnergyJ: 14000,
+        speedMs: 42,
+        ambientTempC: 19,
+        waterDepthMm: 3.6,
+        dtS: 1 / 120,
+      });
+    }
+    expect(dry.wearPct).toBeGreaterThan(soaked.wearPct);
+    expect(dry.tempC).toBeGreaterThan(soaked.tempC);
   });
 
   it("updates all four corners independently", () => {

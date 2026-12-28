@@ -14,8 +14,17 @@ export const TIRE_PROVENANCE = {
   note: "Compound temperature windows, wear rates, and wet/dry grip curves are estimated.",
 };
 
-export type TireCompound = "soft" | "medium" | "hard" | "wet";
-export const TIRE_COMPOUNDS: readonly TireCompound[] = ["soft", "medium", "hard", "wet"];
+export type TireCompound = "slick" | "intermediate" | "soft" | "medium" | "hard" | "wet";
+export const TIRE_COMPOUNDS: readonly TireCompound[] = ["slick", "intermediate", "soft", "medium", "hard", "wet"];
+export const PLAYER_TIRE_COMPOUNDS: readonly TireCompound[] = ["slick", "intermediate", "wet"];
+export const TIRE_COMPOUND_LABELS: Record<TireCompound, string> = {
+  slick: "Slick",
+  intermediate: "Intermediate",
+  soft: "Soft slick",
+  medium: "Medium slick",
+  hard: "Hard slick",
+  wet: "Wet",
+};
 export const WHEEL_IDS = ["fl", "fr", "rl", "rr"] as const;
 export type WheelId = (typeof WHEEL_IDS)[number];
 
@@ -51,8 +60,34 @@ export interface TireStepInput {
   dtS: number;
 }
 
+export function isSlickFamily(compound: TireCompound): boolean {
+  return compound === "slick" || compound === "soft" || compound === "medium" || compound === "hard";
+}
+
 /** Estimated compound table. Soft is fastest and least durable; wet prefers standing water. */
 export const COMPOUND_SPECS: Record<TireCompound, CompoundSpec> = {
+  slick: {
+    id: "slick",
+    peakMuDry: 1.04,
+    peakMuWet: 0.46,
+    optTempMinC: 78,
+    optTempMaxC: 102,
+    heatFromSlip: 0.00076,
+    coolRate: 0.078,
+    wearRate: 0.000012,
+    dryOverheatBias: 1,
+  },
+  intermediate: {
+    id: "intermediate",
+    peakMuDry: 0.9,
+    peakMuWet: 0.92,
+    optTempMinC: 62,
+    optTempMaxC: 86,
+    heatFromSlip: 0.00078,
+    coolRate: 0.084,
+    wearRate: 0.000015,
+    dryOverheatBias: 1.45,
+  },
   soft: {
     id: "soft",
     peakMuDry: 1.08,
@@ -131,10 +166,41 @@ export function compoundSurfaceMu(compound: TireCompound, waterDepthMm: number):
   if (compound === "wet") {
     return lerp(spec.peakMuDry, spec.peakMuWet, wet);
   }
+  if (compound === "intermediate") {
+    const dampPeak = lerp(spec.peakMuDry, spec.peakMuWet, Math.min(1, wet / 0.45));
+    const soaked = lerp(dampPeak, spec.peakMuWet * 0.78, Math.max(0, (wet - 0.55) / 0.45));
+    return soaked;
+  }
   // Slicks lose grip sharply once standing water appears. Estimated curve.
-  const slickWet = spec.peakMuWet * (1 - 0.18 * wet);
-  const dryHold = spec.peakMuDry * (1 - wet * wet * 0.92);
+  const slickWet = spec.peakMuWet * (1 - 0.28 * wet);
+  const dryHold = spec.peakMuDry * (1 - wet * wet * 0.94);
   return lerp(dryHold, slickWet, wet);
+}
+
+/** Rolling-resistance multiplier from wetness and compound. Estimated. */
+export function compoundRollingMul(compound: TireCompound, waterDepthMm: number): number {
+  const wet = waterDepthToWetness01(waterDepthMm);
+  if (compound === "wet") return 1.12 + wet * 0.06 + (1 - wet) * 0.1;
+  if (compound === "intermediate") return 1.04 + wet * 0.2;
+  return 1 + wet * 0.42;
+}
+
+/**
+ * Relative braking-distance scale. 1 is a dry slick-family stop.
+ * Higher values mean a longer stop. Estimated from compound μ.
+ */
+export function compoundBrakeDistanceMul(compound: TireCompound, waterDepthMm: number): number {
+  const mu = Math.max(0.18, compoundSurfaceMu(compound, waterDepthMm));
+  const drySlick = Math.max(0.18, compoundSurfaceMu("slick", 0));
+  return drySlick / mu;
+}
+
+/** Surface-grip cut from standing water, reduced when the compound is meant for the wet. */
+export function compoundWetSurfaceGripMul(compound: TireCompound, waterDepthMm: number): number {
+  const wet = waterDepthToWetness01(waterDepthMm);
+  if (compound === "wet") return 1 - wet * 0.06;
+  if (compound === "intermediate") return 1 - wet * 0.14;
+  return 1 - wet * 0.28;
 }
 
 export function tireGripMultiplier(corner: Pick<TireCornerState, "compound" | "tempC" | "wearPct">, waterDepthMm: number): number {
@@ -157,7 +223,7 @@ export function createTireCorner(compound: TireCompound, waterDepthMm = 0, tempC
   return corner;
 }
 
-export function createTireSet(compound: TireCompound = "medium", waterDepthMm = 0): TireSetState {
+export function createTireSet(compound: TireCompound = "slick", waterDepthMm = 0): TireSetState {
   return {
     fl: createTireCorner(compound, waterDepthMm),
     fr: createTireCorner(compound, waterDepthMm),
@@ -186,14 +252,20 @@ export function axleTireGrip(tires: TireSetState, axle: "front" | "rear"): numbe
 export function stepTireCorner(corner: TireCornerState, input: TireStepInput): TireCornerState {
   const spec = COMPOUND_SPECS[corner.compound];
   const wet = waterDepthToWetness01(input.waterDepthMm);
-  const dryRun = corner.compound === "wet" ? 1 - wet : 1;
-  const heatGain =
-    spec.heatFromSlip * Math.max(0, input.slipEnergyJ) * spec.dryOverheatBias * (corner.compound === "wet" ? 0.55 + 0.45 * dryRun + dryRun : 1);
+  const dryRun = corner.compound === "wet" || corner.compound === "intermediate" ? 1 - wet : 0;
+  const wetHeat =
+    corner.compound === "wet"
+      ? 0.55 + 0.45 * dryRun + dryRun
+      : corner.compound === "intermediate"
+        ? 1 + dryRun * 0.55
+        : 1;
+  const heatGain = spec.heatFromSlip * Math.max(0, input.slipEnergyJ) * spec.dryOverheatBias * wetHeat;
   const airflow = 1 + 0.035 * Math.max(0, input.speedMs);
   const cool = spec.coolRate * airflow * (corner.tempC - input.ambientTempC);
   const nextTemp = clamp(corner.tempC + (heatGain - cool) * input.dtS, input.ambientTempC - 2, 165);
   const overheat = Math.max(0, nextTemp - spec.optTempMaxC) / 40;
-  const wearGain = spec.wearRate * Math.max(0, input.slipEnergyJ) * (1 + overheat * 1.6) * input.dtS * 120;
+  const dryWear = corner.compound === "wet" || corner.compound === "intermediate" ? 1 + dryRun * 0.85 : 1;
+  const wearGain = spec.wearRate * Math.max(0, input.slipEnergyJ) * (1 + overheat * 1.6) * dryWear * input.dtS * 120;
   const nextWear = clamp(corner.wearPct + Math.max(0, wearGain), 0, 100);
   const next: TireCornerState = {
     compound: corner.compound,

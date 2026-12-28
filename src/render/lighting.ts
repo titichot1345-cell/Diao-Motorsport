@@ -124,30 +124,35 @@ export function sunDirection(hour: number): { elevationRad: number; azimuthRad: 
   return { elevationRad, azimuthRad };
 }
 
-export function lightingAtHour(hour: number, rainIntensity01 = 0, fogSpanM = 280): DayNightLighting {
+export function lightingAtHour(hour: number, rainIntensity01 = 0, fogSpanM = 280, overcast01 = 0): DayNightLighting {
   const h = wrapHour(hour);
   const { a, b, t } = sampleStops(h);
   const rain = clamp(rainIntensity01, 0, 1);
+  const overcast = clamp(overcast01, 0, 1);
   const sun = sunDirection(h);
   const night01 = clamp(h < 6 || h > 19.2 ? 1 : h < 7.2 ? (7.2 - h) / 1.2 : h > 17.8 ? (h - 17.8) / 1.4 : 0, 0, 1);
   const dusk01 = clamp(1 - Math.abs(h - 18.3) / 1.8, 0, 1) + clamp(1 - Math.abs(h - 6.2) / 1.6, 0, 1);
-  const rainDim = 1 - rain * 0.38;
+  const rainDim = 1 - rain * 0.38 - overcast * 0.22;
+  const sky = mixRgb(a.sky, b.sky, t);
+  const fog = mixRgb(a.fog, b.fog, t);
+  const graySky = { r: lerp(sky.r, 0.52, overcast * 0.55), g: lerp(sky.g, 0.55, overcast * 0.55), b: lerp(sky.b, 0.58, overcast * 0.5) };
+  const grayFog = { r: lerp(fog.r, 0.58, overcast * 0.45), g: lerp(fog.g, 0.6, overcast * 0.45), b: lerp(fog.b, 0.62, overcast * 0.4) };
   return {
     hour: h,
     sunElevationRad: sun.elevationRad,
     sunAzimuthRad: sun.azimuthRad,
     sunIntensity: Math.max(0, lerp(a.sunIntensity, b.sunIntensity, t) * rainDim),
-    hemiIntensity: Math.max(0, lerp(a.hemiIntensity, b.hemiIntensity, t) * (1 - rain * 0.2)),
-    ambientIntensity: Math.max(0.08, lerp(a.ambientIntensity, b.ambientIntensity, t) + rain * 0.04),
-    exposure: clamp(lerp(a.exposure, b.exposure, t) * (1 - rain * 0.08), 0.55, 1.2),
-    fogNearM: Math.max(28, fogSpanM * lerp(0.28, 0.18, rain) * lerp(1, 0.72, night01)),
-    fogFarM: Math.max(90, fogSpanM * lerp(1.15, 0.62, rain) * lerp(1, 0.78, night01)),
+    hemiIntensity: Math.max(0, lerp(a.hemiIntensity, b.hemiIntensity, t) * (1 - rain * 0.2 - overcast * 0.08)),
+    ambientIntensity: Math.max(0.08, lerp(a.ambientIntensity, b.ambientIntensity, t) + rain * 0.04 + overcast * 0.05),
+    exposure: clamp(lerp(a.exposure, b.exposure, t) * (1 - rain * 0.08 - overcast * 0.04), 0.55, 1.2),
+    fogNearM: Math.max(28, fogSpanM * lerp(0.28, 0.18, Math.max(rain, overcast * 0.55)) * lerp(1, 0.72, night01)),
+    fogFarM: Math.max(90, fogSpanM * lerp(1.15, 0.62, Math.max(rain, overcast * 0.5)) * lerp(1, 0.78, night01)),
     night01,
     dusk01: clamp(dusk01, 0, 1),
-    sky: mixRgb(a.sky, b.sky, t),
-    fog: mixRgb(a.fog, b.fog, t),
+    sky: graySky,
+    fog: grayFog,
     sunColor: mixRgb(a.sun, b.sun, t),
-    hemiSky: mixRgb(a.sky, b.sky, t),
+    hemiSky: graySky,
     hemiGround: { r: 0.25, g: 0.43, b: 0.17 },
   };
 }

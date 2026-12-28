@@ -10,6 +10,7 @@ import {
   rainLightBlinkOn,
   stepEnvironment,
   TIME_OF_DAY_HOURS,
+  weatherOvercast01,
   type EnvironmentState,
 } from "./physics/environment";
 import { nextErsMode } from "./physics/energy";
@@ -1009,7 +1010,7 @@ export class Game {
         id: car.id,
         visualId: car.params.visualId,
         state: interpolateVehicle(car.previous, car.vehicle, result.alpha),
-        braking: false,
+        braking: Math.hypot(car.vehicle.uMs, car.vehicle.vMs) + 0.12 < Math.hypot(car.previous.uMs, car.previous.vMs) || car.vehicle.lastAxMs2 < -1.4,
         headlightsOn,
         rainLightOn: rainLightBlinkOn(car.vehicle.timeS, wet),
       }));
@@ -1023,6 +1024,8 @@ export class Game {
           timeOfDayH: this.env.timeOfDayH,
           rainIntensity01: this.env.rainIntensity01,
           wet,
+          weather: this.env.weather,
+          overcast01: weatherOvercast01(this.env.weather, this.env.rainIntensity01),
           uiClass: this.params.uiClass,
           bottoming01: bottoming01(visual, this.params.suspensionTravelM),
         },
@@ -1070,6 +1073,7 @@ export class Game {
         rubber01: road.rubber01,
         timeOfDayH: this.env.timeOfDayH,
         headlightsOn,
+        steerRad: visual.steerRad,
         hybridEnabled: this.params.hybridEnabled,
         assists: this.selection.assists,
         mfdPage: this.mfd.page,
@@ -1133,6 +1137,8 @@ export class Game {
         timeOfDayH: this.env.timeOfDayH,
         rainIntensity01: this.env.rainIntensity01,
         wet: this.env.rainIntensity01 > 0.12,
+        weather: this.env.weather,
+        overcast01: weatherOvercast01(this.env.weather, this.env.rainIntensity01),
         uiClass: this.params.uiClass,
         bottoming01: bottoming01(this.vehicle, this.params.suspensionTravelM),
       },

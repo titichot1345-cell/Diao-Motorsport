@@ -59,6 +59,8 @@ import { sampleRealRoad, type RealRoadState } from "./realroad";
 import {
   averageTireGrip,
   cloneTireSet,
+  compoundRollingMul,
+  compoundWetSurfaceGripMul,
   createTireSet,
   stepTireSet,
   type TireCompound,
@@ -87,7 +89,7 @@ export interface SimContext {
   brakeAssist01?: number;
 }
 
-const DEFAULT_ENV = createEnvironmentState({ weather: "dry", timeOfDayH: 13, timeScale: 0 });
+const DEFAULT_ENV = createEnvironmentState({ weather: "clear", timeOfDayH: 13, timeScale: 0 });
 const WHEEL_IDS: WheelCornerId[] = ["fl", "fr", "rl", "rr"];
 
 function chassisDryMassKg(params: VehicleParams): number {
@@ -174,7 +176,7 @@ export function createVehicleState(
 ): VehicleState {
   const gear = 1;
   const wheelOmega = params.idleRpm / radSToRpm(1) / (params.gearRatios[0] * params.finalDrive);
-  const compound = options.compound ?? "medium";
+  const compound = options.compound ?? "slick";
   const energy = createEnergyState(energySpecFromParams(params), options.ersMode ?? "balanced");
   const tires = createTireSet(compound, options.waterDepthMm ?? 0);
   const dryMassKg = chassisDryMassKg(params);
@@ -424,7 +426,11 @@ export function integrateVehicle(
     const compression = clamp(ride - (next.zM + worldOff.y - surface.heightM), 0, params.suspensionTravelM + staticSagM);
     const prev = next.wheels[id].compressionM;
     const vel = (compression - prev) / Math.max(dtS, 1e-4);
-    const props = wetSurfaceAdjust(surfaceProperties(surface.surface === "barrier" ? "grass" : surface.surface), waterDepthMm);
+    const props = wetSurfaceAdjust(
+      surfaceProperties(surface.surface === "barrier" ? "grass" : surface.surface),
+      waterDepthMm,
+      compoundWetSurfaceGripMul(next.compound, waterDepthMm),
+    );
     const damper = (vel > 0 ? params.damperBumpNsM : params.damperReboundNsM) * props.damperScale;
     const springOnly = compression * params.springRateNpm;
     const damperForce = clamp(vel * damper, -springOnly * 0.85, mass * g * 0.9);
@@ -517,7 +523,11 @@ export function integrateVehicle(
     const steer = front ? next.steerRad : 0;
     next.wheels[id].steerRad = steer;
     const load = next.wheels[id].loadN;
-    const props = wetSurfaceAdjust(surfaceProperties(next.wheels[id].surface), waterDepthMm);
+    const props = wetSurfaceAdjust(
+      surfaceProperties(next.wheels[id].surface),
+      waterDepthMm,
+      compoundWetSurfaceGripMul(next.compound, waterDepthMm),
+    );
     const mu = props.grip * (params.tireGrip / 1.38) * tireGrip * realroadGrip * hydro * (1 + forgiveness * 0.25) * (0.9 + 0.1 * Math.min(1, load / (mass * g * 0.28)));
     const peak = mu * Math.max(80, load);
     const vx = bodyVel.x - next.yawRateRadS * offsets[id].z;
@@ -574,8 +584,11 @@ export function integrateVehicle(
       surfaceProperties(next.wheels.rl.surface).rollingResistance +
       surfaceProperties(next.wheels.rr.surface).rollingResistance) *
     0.25;
-  const wetRoll = clamp(waterDepthMm / 4.5, 0, 1) * 0.01;
-  const rolling = (params.rollingResistance * 0.45 + surfaceRoll + wetRoll) * (mass * g + aero.downforceN);
+  const wetRoll = clamp(waterDepthMm / 4.2, 0, 1) * 0.012;
+  const rolling =
+    (params.rollingResistance * 0.45 + surfaceRoll + wetRoll) *
+    compoundRollingMul(next.compound, waterDepthMm) *
+    (mass * g + aero.downforceN);
   if (speedHoriz > 0.15) {
     force.x -= (next.vxMs / speedHoriz) * rolling;
     force.z -= (next.vzMs / speedHoriz) * rolling;

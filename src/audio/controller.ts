@@ -4,12 +4,17 @@
  */
 
 import type { UiClassGroup } from "../physics/params";
+import type { SurfaceKind } from "../track/types";
 import {
+  CLASS_SYNTH,
+  kerbRumbleGain,
   limiterBeepHz,
   mixGain,
   rpmToEngineTone,
+  shiftThumpGain,
   startLightToneHz,
-  tireScrubGain,
+  surfaceScrub,
+  windRushGain,
 } from "./math";
 
 export interface AudioVolumes {
@@ -41,6 +46,8 @@ export interface AudioDriveInput {
   lightsLit: number;
   lightsOut: boolean;
   onKerb: boolean;
+  surface?: SurfaceKind;
+  ersDeployW?: number;
 }
 
 type AudioContextCtor = new () => AudioContext;
@@ -64,11 +71,28 @@ export class AudioController {
   private oscA: OscillatorNode | null = null;
   private oscB: OscillatorNode | null = null;
   private oscC: OscillatorNode | null = null;
+  private oscD: OscillatorNode | null = null;
+  private harmB: GainNode | null = null;
+  private harmC: GainNode | null = null;
+  private harmD: GainNode | null = null;
   private filter: BiquadFilterNode | null = null;
-  private noiseGain: GainNode | null = null;
+  private hybridOsc: OscillatorNode | null = null;
+  private hybridGain: GainNode | null = null;
+  private turboOsc: OscillatorNode | null = null;
+  private turboGain: GainNode | null = null;
+  private tireGain: GainNode | null = null;
+  private tireFilter: BiquadFilterNode | null = null;
+  private windGain: GainNode | null = null;
+  private kerbGain: GainNode | null = null;
+  private crackleGain: GainNode | null = null;
+  private wasteGain: GainNode | null = null;
+  private thumpOsc: OscillatorNode | null = null;
+  private thumpGain: GainNode | null = null;
   private beepGain: GainNode | null = null;
   private beepOsc: OscillatorNode | null = null;
   private lastGear = 1;
+  private lastThrottle = 0;
+  private shiftCutLeftS = 0;
 
   constructor() {
     this.available = audioContextCtor() != null;
@@ -96,31 +120,83 @@ export class AudioController {
   }
 
   update(input: AudioDriveInput, gear: number): void {
-    if (!this.unlocked || !this.ctx || !this.oscA || !this.oscB || !this.oscC || !this.filter || !this.engineGain) {
+    if (
+      !this.unlocked ||
+      !this.ctx ||
+      !this.oscA ||
+      !this.oscB ||
+      !this.oscC ||
+      !this.oscD ||
+      !this.filter ||
+      !this.engineGain
+    ) {
       return;
     }
-    const tone = rpmToEngineTone(input.rpm, input.idleRpm, input.redlineRpm, input.throttle, input.uiClass);
+    const profile = CLASS_SYNTH[input.uiClass];
+    const tone = rpmToEngineTone(input.rpm, input.idleRpm, input.redlineRpm, input.throttle, input.uiClass, {
+      ersDeployW: input.ersDeployW ?? 0,
+      previousThrottle: this.lastThrottle,
+    });
     const now = this.ctx.currentTime;
     this.oscA.frequency.setTargetAtTime(tone.fundamentalHz, now, 0.03);
     this.oscB.frequency.setTargetAtTime(tone.harmonic2, now, 0.03);
     this.oscC.frequency.setTargetAtTime(tone.harmonic3, now, 0.03);
-    this.filter.frequency.setTargetAtTime(tone.filterHz, now, 0.04);
-    const shiftDip = gear !== this.lastGear ? 0.55 : 1;
-    this.lastGear = gear;
-    this.engineGain.gain.setTargetAtTime(tone.gain * shiftDip, now, 0.04);
+    this.oscD.frequency.setTargetAtTime(tone.harmonic4, now, 0.03);
+    this.harmB?.gain.setTargetAtTime(profile.harmonic2Gain, now, 0.04);
+    this.harmC?.gain.setTargetAtTime(profile.harmonic3Gain, now, 0.04);
+    this.harmD?.gain.setTargetAtTime(profile.harmonic4Gain, now, 0.04);
+    this.filter.frequency.setTargetAtTime(tone.filterHz * (0.72 + profile.lowEnd * 0.2), now, 0.04);
+    this.filter.Q.setTargetAtTime(0.7 + profile.brightness * 0.8, now, 0.05);
 
-    if (this.noiseGain) {
-      const scrub = tireScrubGain(input.slipRatio, input.slipAngleRad);
-      const rain = input.rain01 * 0.08;
-      const wind = Math.min(0.07, input.speedMS * 0.0011);
-      const kerb = input.onKerb ? 0.06 : 0;
-      this.noiseGain.gain.setTargetAtTime(scrub + rain + wind + kerb, now, 0.05);
+    const shifted = gear !== this.lastGear;
+    if (shifted) this.shiftCutLeftS = tone.shiftCutS;
+    this.lastGear = gear;
+    const shiftDip = this.shiftCutLeftS > 0 ? 0.42 : 1;
+    this.shiftCutLeftS = Math.max(0, this.shiftCutLeftS - 1 / 60);
+    this.engineGain.gain.setTargetAtTime(tone.gain * shiftDip, now, 0.035);
+
+    if (this.hybridOsc && this.hybridGain) {
+      this.hybridOsc.frequency.setTargetAtTime(Math.max(40, tone.hybridHz), now, 0.04);
+      this.hybridGain.gain.setTargetAtTime(tone.hybridGain, now, 0.05);
+    }
+    if (this.turboOsc && this.turboGain) {
+      this.turboOsc.frequency.setTargetAtTime(Math.max(40, tone.turboHz), now, 0.05);
+      this.turboGain.gain.setTargetAtTime(tone.turboGain, now, 0.06);
+    }
+
+    const surface = input.surface ?? (input.onKerb ? "kerb" : "asphalt");
+    const scrub = surfaceScrub(input.slipRatio, input.slipAngleRad, surface, input.rain01, input.speedMS);
+    if (this.tireGain && this.tireFilter) {
+      this.tireFilter.frequency.setTargetAtTime(scrub.filterHz, now, 0.05);
+      this.tireFilter.Q.setTargetAtTime(scrub.q, now, 0.05);
+      this.tireGain.gain.setTargetAtTime(scrub.gain, now, 0.05);
+    }
+    if (this.windGain) {
+      this.windGain.gain.setTargetAtTime(windRushGain(input.speedMS), now, 0.08);
+    }
+    if (this.kerbGain) {
+      this.kerbGain.gain.setTargetAtTime(kerbRumbleGain(input.onKerb, input.speedMS), now, 0.04);
+    }
+    if (this.crackleGain) {
+      const pulse = tone.crackleGain > 0 && Math.floor(input.timeS * 28) % 3 === 0 ? 1 : 0.25;
+      this.crackleGain.gain.setTargetAtTime(tone.crackleGain * pulse, now, 0.02);
+    }
+    if (this.wasteGain) {
+      const flutter = tone.wastegateGain > 0 ? 0.45 + 0.55 * Math.abs(Math.sin(input.timeS * 42)) : 0;
+      this.wasteGain.gain.setTargetAtTime(tone.wastegateGain * flutter, now, 0.02);
+    }
+    if (this.thumpGain && this.thumpOsc) {
+      const thump = shiftThumpGain(shifted, tone.family);
+      this.thumpOsc.frequency.setTargetAtTime(tone.family === "stock" ? 58 : 92, now, 0.01);
+      this.thumpGain.gain.setTargetAtTime(thump, now, 0.01);
+      if (!shifted) this.thumpGain.gain.setTargetAtTime(0, now, 0.05);
     }
     if (this.beepOsc && this.beepGain) {
       const beep = limiterBeepHz(input.limiterOn, input.timeS) || startLightToneHz(input.lightsLit, input.lightsOut);
       this.beepOsc.frequency.setTargetAtTime(Math.max(1, beep || 440), now, 0.01);
       this.beepGain.gain.setTargetAtTime(beep > 0 ? 0.05 : 0, now, 0.01);
     }
+    this.lastThrottle = input.throttle;
   }
 
   teardown(): void {
@@ -128,6 +204,10 @@ export class AudioController {
       this.oscA?.stop();
       this.oscB?.stop();
       this.oscC?.stop();
+      this.oscD?.stop();
+      this.hybridOsc?.stop();
+      this.turboOsc?.stop();
+      this.thumpOsc?.stop();
       this.beepOsc?.stop();
     } catch {
       // Oscillators may already be stopped.
@@ -135,9 +215,13 @@ export class AudioController {
     void this.ctx?.close();
     this.ctx = null;
     this.unlocked = false;
-    this.oscA = this.oscB = this.oscC = this.beepOsc = null;
-    this.master = this.engineGain = this.sfxGain = this.noiseGain = this.beepGain = null;
-    this.filter = null;
+    this.oscA = this.oscB = this.oscC = this.oscD = this.hybridOsc = this.turboOsc = this.thumpOsc = this.beepOsc = null;
+    this.master = this.engineGain = this.sfxGain = this.tireGain = this.windGain = this.kerbGain = null;
+    this.crackleGain = this.wasteGain = this.hybridGain = this.turboGain = this.thumpGain = this.beepGain = null;
+    this.harmB = this.harmC = this.harmD = null;
+    this.filter = this.tireFilter = null;
+    this.lastThrottle = 0;
+    this.shiftCutLeftS = 0;
   }
 
   private applyVolumes(): void {
@@ -157,29 +241,88 @@ export class AudioController {
     this.oscA = ctx.createOscillator();
     this.oscB = ctx.createOscillator();
     this.oscC = ctx.createOscillator();
+    this.oscD = ctx.createOscillator();
     this.oscA.type = "sawtooth";
     this.oscB.type = "square";
     this.oscC.type = "triangle";
+    this.oscD.type = "sawtooth";
+    this.harmB = ctx.createGain();
+    this.harmC = ctx.createGain();
+    this.harmD = ctx.createGain();
+    this.harmB.gain.value = 0.6;
+    this.harmC.gain.value = 0.35;
+    this.harmD.gain.value = 0.18;
     const shaper = ctx.createWaveShaper();
     shaper.curve = makeShaperCurve();
     this.oscA.connect(this.filter);
-    this.oscB.connect(this.filter);
-    this.oscC.connect(this.filter);
+    this.oscB.connect(this.harmB);
+    this.harmB.connect(this.filter);
+    this.oscC.connect(this.harmC);
+    this.harmC.connect(this.filter);
+    this.oscD.connect(this.harmD);
+    this.harmD.connect(this.filter);
     this.filter.connect(shaper);
     shaper.connect(this.engineGain);
     this.engineGain.connect(this.master);
 
-    const noise = ctx.createBufferSource();
-    noise.buffer = makeNoiseBuffer(ctx);
-    noise.loop = true;
-    const noiseFilter = ctx.createBiquadFilter();
-    noiseFilter.type = "bandpass";
-    noiseFilter.frequency.value = 1400;
-    this.noiseGain = ctx.createGain();
-    this.noiseGain.gain.value = 0;
-    noise.connect(noiseFilter);
-    noiseFilter.connect(this.noiseGain);
-    this.noiseGain.connect(this.sfxGain);
+    this.hybridOsc = ctx.createOscillator();
+    this.hybridOsc.type = "sine";
+    this.hybridGain = ctx.createGain();
+    this.hybridGain.gain.value = 0;
+    this.hybridOsc.connect(this.hybridGain);
+    this.hybridGain.connect(this.engineGain);
+
+    this.turboOsc = ctx.createOscillator();
+    this.turboOsc.type = "sine";
+    this.turboGain = ctx.createGain();
+    this.turboGain.gain.value = 0;
+    this.turboOsc.connect(this.turboGain);
+    this.turboGain.connect(this.engineGain);
+
+    const noiseBuffer = makeNoiseBuffer(ctx);
+    this.tireFilter = ctx.createBiquadFilter();
+    this.tireFilter.type = "bandpass";
+    this.tireFilter.frequency.value = 1400;
+    this.tireGain = ctx.createGain();
+    this.tireGain.gain.value = 0;
+    connectNoise(ctx, noiseBuffer, this.tireFilter, this.tireGain, this.sfxGain);
+
+    const windFilter = ctx.createBiquadFilter();
+    windFilter.type = "highpass";
+    windFilter.frequency.value = 1800;
+    this.windGain = ctx.createGain();
+    this.windGain.gain.value = 0;
+    connectNoise(ctx, noiseBuffer, windFilter, this.windGain, this.sfxGain);
+
+    const kerbFilter = ctx.createBiquadFilter();
+    kerbFilter.type = "lowpass";
+    kerbFilter.frequency.value = 220;
+    this.kerbGain = ctx.createGain();
+    this.kerbGain.gain.value = 0;
+    connectNoise(ctx, noiseBuffer, kerbFilter, this.kerbGain, this.sfxGain);
+
+    const crackleFilter = ctx.createBiquadFilter();
+    crackleFilter.type = "bandpass";
+    crackleFilter.frequency.value = 2400;
+    crackleFilter.Q.value = 1.4;
+    this.crackleGain = ctx.createGain();
+    this.crackleGain.gain.value = 0;
+    connectNoise(ctx, noiseBuffer, crackleFilter, this.crackleGain, this.sfxGain);
+
+    const wasteFilter = ctx.createBiquadFilter();
+    wasteFilter.type = "highpass";
+    wasteFilter.frequency.value = 2800;
+    this.wasteGain = ctx.createGain();
+    this.wasteGain.gain.value = 0;
+    connectNoise(ctx, noiseBuffer, wasteFilter, this.wasteGain, this.sfxGain);
+
+    this.thumpOsc = ctx.createOscillator();
+    this.thumpOsc.type = "sine";
+    this.thumpGain = ctx.createGain();
+    this.thumpGain.gain.value = 0;
+    this.thumpOsc.connect(this.thumpGain);
+    this.thumpGain.connect(this.sfxGain);
+
     this.sfxGain.connect(this.master);
     this.master.connect(ctx.destination);
 
@@ -193,10 +336,29 @@ export class AudioController {
     this.oscA.start();
     this.oscB.start();
     this.oscC.start();
-    noise.start();
+    this.oscD.start();
+    this.hybridOsc.start();
+    this.turboOsc.start();
+    this.thumpOsc.start();
     this.beepOsc.start();
     this.applyVolumes();
   }
+}
+
+function connectNoise(
+  ctx: AudioContext,
+  buffer: AudioBuffer,
+  filter: BiquadFilterNode,
+  gain: GainNode,
+  dest: GainNode,
+): void {
+  const noise = ctx.createBufferSource();
+  noise.buffer = buffer;
+  noise.loop = true;
+  noise.connect(filter);
+  filter.connect(gain);
+  gain.connect(dest);
+  noise.start();
 }
 
 function makeShaperCurve(): Float32Array<ArrayBuffer> {

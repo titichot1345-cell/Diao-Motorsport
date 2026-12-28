@@ -11,6 +11,7 @@ import { buildScenery } from "./scenery";
 import { buildTrackMeshes } from "./trackMesh";
 import { disposeObject3D } from "./dispose";
 import { elevationAt } from "../track/query";
+import { SurfaceVfx } from "./vfx";
 
 export interface SceneDrawOptions {
   headlightsOn: boolean;
@@ -18,6 +19,8 @@ export interface SceneDrawOptions {
   timeOfDayH: number;
   rainIntensity01: number;
   wet: boolean;
+  uiClass?: string;
+  bottoming01?: number;
 }
 
 export interface OpponentDraw {
@@ -46,6 +49,7 @@ export class RaceRenderer {
   private readonly hemi: THREE.HemisphereLight;
   private readonly ambient: THREE.AmbientLight;
   private readonly rain: RainField;
+  private readonly vfx: SurfaceVfx;
   private fogSpanM = 280;
   quality: "low" | "auto" | "high" = "high";
 
@@ -84,6 +88,8 @@ export class RaceRenderer {
     this.scene.add(this.car.rig.root);
     this.rain = new RainField();
     this.scene.add(this.rain.points);
+    this.vfx = new SurfaceVfx();
+    this.scene.add(this.vfx.root);
 
     this.cameras = new CameraRig(1);
     this.cameras.bindCar(this.car.rig.root, this.car.rig);
@@ -115,6 +121,7 @@ export class RaceRenderer {
   setTrack(track: TrackLayout): void {
     this.track = track;
     this.mountTrack(track);
+    this.vfx.reset();
     this.cameras.resetChase();
   }
 
@@ -123,6 +130,7 @@ export class RaceRenderer {
     disposeCarView(this.car);
     this.car = createCarView(visualId);
     this.scene.add(this.car.rig.root);
+    this.vfx.reset();
     this.cameras.bindCar(this.car.rig.root, this.car.rig);
   }
 
@@ -190,6 +198,12 @@ export class RaceRenderer {
     this.cameras.update(cameraState, dtS, camElev);
     this.applyLighting(state, elevationM, lights);
     this.rain.update(dtS, state.xM, elevationM, -state.yM, lights.rainIntensity01);
+    this.vfx.update(state, dtS, {
+      uiClass: lights.uiClass ?? "formula",
+      wet01: lights.wet ? Math.max(0.35, lights.rainIntensity01) : lights.rainIntensity01,
+      bottoming01: lights.bottoming01 ?? 0,
+      quality: this.quality,
+    });
     this.renderer.render(this.scene, this.cameras.camera);
   }
 

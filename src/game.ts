@@ -41,6 +41,7 @@ import { separateCars } from "./ai/collision";
 import { gridPose } from "./ai/grid";
 import { stepAiDriver, type AiDriverState, type AiNeighbor } from "./ai/driver";
 import { AudioController } from "./audio/controller";
+import { peakDriveSlip } from "./audio/math";
 import { ReplayRecorder, createPlaybackState, frameAtTime, replayDurationS, stepPlayback, type ReplayPlaybackState } from "./replay/recorder";
 import { downloadCsv, formatTelemetryCsv, type TelemetrySample } from "./replay/csv";
 import { RaceRenderer, type OpponentDraw } from "./render/scene";
@@ -849,11 +850,14 @@ export class Game {
           timeOfDayH: this.env.timeOfDayH,
           rainIntensity01: this.env.rainIntensity01,
           wet,
+          uiClass: this.params.uiClass,
+          bottoming01: bottoming01(visual, this.params.suspensionTravelM),
         },
         opponents,
       );
     }
 
+    const slip = peakDriveSlip([visual.wheels.fl, visual.wheels.fr, visual.wheels.rl, visual.wheels.rr]);
     this.audio.update(
       {
         rpm: visual.rpm,
@@ -861,8 +865,8 @@ export class Game {
         redlineRpm: this.params.redlineRpm,
         throttle: driving.throttle,
         uiClass: this.params.uiClass,
-        slipRatio: 0,
-        slipAngleRad: Math.abs(visual.steerRad) * 0.2,
+        slipRatio: slip.slipRatio,
+        slipAngleRad: slip.slipAngleRad,
         rain01: this.env.rainIntensity01,
         speedMS: Math.hypot(visual.uMs, visual.vMs),
         limiterOn: this.pit.limiterActive,
@@ -870,6 +874,8 @@ export class Game {
         lightsLit: this.session.lightsLit,
         lightsOut: this.session.phase === "racing" && this.session.phaseTimeS < 0.4,
         onKerb: visual.surface === "kerb",
+        surface: visual.surface,
+        ersDeployW: visual.ersDeployW,
       },
       visual.gear,
     );
@@ -953,6 +959,8 @@ export class Game {
         timeOfDayH: this.env.timeOfDayH,
         rainIntensity01: this.env.rainIntensity01,
         wet: this.env.rainIntensity01 > 0.12,
+        uiClass: this.params.uiClass,
+        bottoming01: bottoming01(this.vehicle, this.params.suspensionTravelM),
       },
       opponents,
       cameraState,
@@ -962,6 +970,17 @@ export class Game {
       this.shell.replay.playing = this.playback.playing;
     }
   }
+}
+
+function bottoming01(state: VehicleState, travelM: number): number {
+  const travel = Math.max(0.01, travelM);
+  const peak = Math.max(
+    state.wheels.fl.compressionM,
+    state.wheels.fr.compressionM,
+    state.wheels.rl.compressionM,
+    state.wheels.rr.compressionM,
+  );
+  return Math.min(1, Math.max(0, peak / travel));
 }
 
 export type { CameraMode };

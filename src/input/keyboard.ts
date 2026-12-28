@@ -1,6 +1,35 @@
 import { clamp } from "../core/units";
 import type { DriveInput, FrameActions } from "./types";
 
+const EDITABLE_TAGS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
+
+type EditableLike = {
+  tagName?: string;
+  isContentEditable?: boolean;
+  getAttribute?: (name: string) => string | null;
+  parentElement?: EditableLike | null;
+};
+
+export function isEditableKeyboardTarget(target: EventTarget | null | undefined): boolean {
+  if (!target || typeof target !== "object") return false;
+  let node: EditableLike | null = target as EditableLike;
+  while (node) {
+    const tag = typeof node.tagName === "string" ? node.tagName.toUpperCase() : "";
+    if (EDITABLE_TAGS.has(tag)) return true;
+    if (node.isContentEditable) return true;
+    const editable = node.getAttribute?.("contenteditable");
+    if (editable === "" || editable === "true" || editable === "plaintext-only") return true;
+    node = node.parentElement ?? null;
+  }
+  return false;
+}
+
+export function shouldIgnoreGameHotkeys(event: Pick<KeyboardEvent, "target">): boolean {
+  if (isEditableKeyboardTarget(event.target)) return true;
+  if (typeof document !== "undefined" && isEditableKeyboardTarget(document.activeElement)) return true;
+  return false;
+}
+
 const PREVENT = new Set([
   "ArrowUp",
   "ArrowDown",
@@ -57,13 +86,17 @@ export class KeyboardInput {
   private mfdAdjustQueued: -1 | 0 | 1 = 0;
   drivingEnabled = true;
 
-  constructor(target: Window = window) {
-    target.addEventListener("keydown", this.onKeyDown);
-    target.addEventListener("keyup", this.onKeyUp);
+  constructor(target: Pick<Window, "addEventListener"> = window) {
+    target.addEventListener("keydown", this.onKeyDown as EventListener);
+    target.addEventListener("keyup", this.onKeyUp as EventListener);
     target.addEventListener("blur", this.onBlur);
   }
 
   private onKeyDown = (event: KeyboardEvent): void => {
+    if (shouldIgnoreGameHotkeys(event)) {
+      this.down.clear();
+      return;
+    }
     if (PREVENT.has(event.code)) event.preventDefault();
     if (event.repeat) {
       this.down.add(event.code);
@@ -92,6 +125,10 @@ export class KeyboardInput {
   };
 
   private onKeyUp = (event: KeyboardEvent): void => {
+    if (shouldIgnoreGameHotkeys(event)) {
+      this.down.delete(event.code);
+      return;
+    }
     this.down.delete(event.code);
   };
 

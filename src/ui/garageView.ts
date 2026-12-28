@@ -4,6 +4,7 @@ import { button, el } from "./dom";
 import {
   CAR_CATEGORY_FILTERS,
   TRACK_KIND_FILTERS,
+  catalogEmptyMessage,
   filterCars,
   filterTracks,
   formatTrackLength,
@@ -16,6 +17,7 @@ import {
   type TrackFilterState,
 } from "./garageCatalog";
 import type { GarageFavorites } from "./garageFavorites";
+import type { GarageRecent } from "./garageRecent";
 
 const SUBCLASS_FILTERS: Array<{ id: "all" | UiClassGroup; label: string }> = [
   { id: "all", label: "All subclasses" },
@@ -35,6 +37,8 @@ const SUBCLASS_FILTERS: Array<{ id: "all" | UiClassGroup; label: string }> = [
   { id: "truck", label: "Truck" },
 ];
 
+export type CatalogPickId = "all" | "favorites" | "recent";
+
 export interface GarageViewHandlers {
   onSelectCar: (carId: SelectableCarId) => void;
   onSelectTrack: (trackId: TrackId) => void;
@@ -50,6 +54,31 @@ export interface GarageViewModel {
   carFilter: CarFilterState;
   trackFilter: TrackFilterState;
   favorites: GarageFavorites;
+  recent: GarageRecent;
+}
+
+export function pickFromFilter(filter: { favoritesOnly: boolean; recentOnly: boolean }): CatalogPickId {
+  if (filter.recentOnly) return "recent";
+  if (filter.favoritesOnly) return "favorites";
+  return "all";
+}
+
+export function filterPatchFromPick(pick: CatalogPickId): { favoritesOnly: boolean; recentOnly: boolean } {
+  return { favoritesOnly: pick === "favorites", recentOnly: pick === "recent" };
+}
+
+function bindSearchKeys(input: HTMLInputElement, onInput: (value: string) => void): void {
+  input.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (input.value) {
+      input.value = "";
+      onInput("");
+      return;
+    }
+    input.blur();
+  });
 }
 
 function searchField(
@@ -67,7 +96,9 @@ function searchField(
   input.placeholder = placeholder;
   input.dataset.role = role;
   input.autocomplete = "off";
+  input.setAttribute("aria-label", label);
   input.addEventListener("input", () => onInput(input.value));
+  bindSearchKeys(input, onInput);
   wrap.appendChild(input);
   return wrap;
 }
@@ -82,9 +113,27 @@ function chipRow<T extends string>(
   for (const item of items) {
     const chip = button(item.label, `class-chip ${selected === item.id ? "selected" : ""}`, () => onPick(item.id));
     chip.dataset[datasetKey] = item.id;
+    chip.setAttribute("aria-pressed", selected === item.id ? "true" : "false");
     row.appendChild(chip);
   }
   return row;
+}
+
+export function pickChips(
+  selected: CatalogPickId,
+  datasetKey: string,
+  onPick: (id: CatalogPickId) => void,
+): HTMLElement {
+  return chipRow(
+    [
+      { id: "all", label: "All" },
+      { id: "favorites", label: "Favorites" },
+      { id: "recent", label: "Recent" },
+    ],
+    selected,
+    datasetKey,
+    onPick,
+  );
 }
 
 function selectField(
@@ -115,12 +164,12 @@ export function renderCarGrid(
   handlers: GarageViewHandlers,
 ): GarageCarCard[] {
   const favoriteIds = new Set(model.favorites.cars);
-  const cars = filterCars(listGarageCars(), model.carFilter, favoriteIds);
+  const cars = filterCars(listGarageCars(), model.carFilter, favoriteIds, model.recent.cars);
   host.replaceChildren();
   host.dataset.count = String(cars.length);
   host.dataset.role = "car-grid";
   if (cars.length === 0) {
-    host.appendChild(el("p", "note", "No cars match this search or filter."));
+    host.appendChild(el("p", "garage-empty", catalogEmptyMessage("cars", model.carFilter, listGarageCars().length)));
     return cars;
   }
   const fragment = document.createDocumentFragment();
@@ -136,6 +185,7 @@ export function renderCarGrid(
     );
     const fav = button(favoriteIds.has(car.id) ? "★" : "☆", "fav-btn", () => handlers.onToggleCarFavorite(car.id));
     fav.setAttribute("aria-label", favoriteIds.has(car.id) ? `Unfavorite ${car.displayName}` : `Favorite ${car.displayName}`);
+    fav.setAttribute("aria-pressed", favoriteIds.has(car.id) ? "true" : "false");
     fav.dataset.role = "car-favorite";
     card.append(pick, fav);
     fragment.appendChild(card);
@@ -150,12 +200,12 @@ export function renderTrackGrid(
   handlers: GarageViewHandlers,
 ): GarageTrackCard[] {
   const favoriteIds = new Set(model.favorites.tracks);
-  const tracks = filterTracks(listGarageTracks(), model.trackFilter, favoriteIds);
+  const tracks = filterTracks(listGarageTracks(), model.trackFilter, favoriteIds, model.recent.tracks);
   host.replaceChildren();
   host.dataset.count = String(tracks.length);
   host.dataset.role = "track-grid";
   if (tracks.length === 0) {
-    host.appendChild(el("p", "note", "No tracks match this search or filter."));
+    host.appendChild(el("p", "garage-empty", catalogEmptyMessage("tracks", model.trackFilter, listGarageTracks().length)));
     return tracks;
   }
   const fragment = document.createDocumentFragment();
@@ -175,6 +225,7 @@ export function renderTrackGrid(
     );
     const fav = button(favoriteIds.has(track.id) ? "★" : "☆", "fav-btn", () => handlers.onToggleTrackFavorite(track.id));
     fav.setAttribute("aria-label", favoriteIds.has(track.id) ? `Unfavorite ${track.name}` : `Favorite ${track.name}`);
+    fav.setAttribute("aria-pressed", favoriteIds.has(track.id) ? "true" : "false");
     fav.dataset.role = "track-favorite";
     card.append(pick, fav);
     fragment.appendChild(card);
@@ -198,6 +249,7 @@ export function buildGarageSelectors(model: GarageViewModel, handlers: GarageVie
   carsSection.dataset.role = "car-selector";
   const carCount = el("p", "garage-count", "");
   carCount.dataset.role = "car-count";
+  carCount.setAttribute("aria-live", "polite");
   const carGrid = el("div", "car-grid");
   const carTools = el("div", "garage-tools");
   carTools.append(
@@ -215,15 +267,15 @@ export function buildGarageSelectors(model: GarageViewModel, handlers: GarageVie
       model.carFilter.sort,
       (sort) => handlers.onCarFilterChange({ sort: sort as CarFilterState["sort"] }),
     ),
-    button(model.carFilter.favoritesOnly ? "Favorites only" : "All cars", `class-chip ${model.carFilter.favoritesOnly ? "selected" : ""}`, () => {
-      handlers.onCarFilterChange({ favoritesOnly: !model.carFilter.favoritesOnly });
-    }),
   );
   const carHeading = el("h2", "", "Cars · 77 GLB");
   carHeading.dataset.role = "car-heading";
   carsSection.append(
     carHeading,
     carTools,
+    pickChips(pickFromFilter(model.carFilter), "carPick", (pick) => {
+      handlers.onCarFilterChange(filterPatchFromPick(pick));
+    }),
     chipRow(CAR_CATEGORY_FILTERS, model.carFilter.category, "category", (category) => {
       handlers.onCarFilterChange({ category, uiClass: "all" });
     }),
@@ -238,6 +290,7 @@ export function buildGarageSelectors(model: GarageViewModel, handlers: GarageVie
   tracksSection.dataset.role = "track-selector";
   const trackCount = el("p", "garage-count", "");
   trackCount.dataset.role = "track-count";
+  trackCount.setAttribute("aria-live", "polite");
   const trackGrid = el("div", "track-grid");
   const trackTools = el("div", "garage-tools");
   trackTools.append(
@@ -270,17 +323,15 @@ export function buildGarageSelectors(model: GarageViewModel, handlers: GarageVie
       model.trackFilter.sort,
       (sort) => handlers.onTrackFilterChange({ sort: sort as TrackFilterState["sort"] }),
     ),
-    button(
-      model.trackFilter.favoritesOnly ? "Favorites only" : "All tracks",
-      `class-chip ${model.trackFilter.favoritesOnly ? "selected" : ""}`,
-      () => handlers.onTrackFilterChange({ favoritesOnly: !model.trackFilter.favoritesOnly }),
-    ),
   );
   const trackHeading = el("h2", "", "Tracks · 179");
   trackHeading.dataset.role = "track-heading";
   tracksSection.append(
     trackHeading,
     trackTools,
+    pickChips(pickFromFilter(model.trackFilter), "trackPick", (pick) => {
+      handlers.onTrackFilterChange(filterPatchFromPick(pick));
+    }),
     chipRow(TRACK_KIND_FILTERS, model.trackFilter.kind, "kind", (kind) => {
       handlers.onTrackFilterChange({ kind });
     }),
@@ -297,3 +348,5 @@ export function buildGarageSelectors(model: GarageViewModel, handlers: GarageVie
 export function selectedTrackSummary(trackId: string): GarageTrackCard | undefined {
   return listGarageTracks().find((track) => track.id === trackId);
 }
+
+export { bindSearchKeys };

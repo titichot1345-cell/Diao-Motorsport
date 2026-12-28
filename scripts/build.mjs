@@ -16,3 +16,8 @@ for (const path of await readdir('src', {recursive:true})) {
 for (const dest of outputs) {
   await import('../' + dest);
 }
+const { copyFile } = await import('node:fs/promises');
+await mkdir('dist/assets',{recursive:true});
+for (const name of ['index.html','assets/DIAO-GT3.glb','assets/GT3.jpg']) {
+  await copyFile(name,'dist/'+name);
+}

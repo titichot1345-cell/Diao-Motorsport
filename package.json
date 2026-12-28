@@ -6,7 +6,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node --test tests/*.test.ts tests/physics/*.test.js",
+    "test": "node --test tests/model.test.js tests/*.test.ts tests/physics/*.test.js",
     "build": "node scripts/build.mjs"
   }
 }

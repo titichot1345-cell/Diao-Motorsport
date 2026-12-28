@@ -43,8 +43,8 @@ Desktop: WASD or arrows, Space handbrake, Q/Z or `[`/`]` shift, R reset, C camer
 - `src/race` — laps, sessions, flags, pit service, track limits, penalties, standings, Time Trial records, Championship
 - `src/ai` — estimated multi-class opponents with 60–120% skill
 - `src/replay` — 24 Hz ring-buffer replay and CSV telemetry
-- `src/audio` — procedural Web Audio engine
-- `src/render` — Three.js WebGL2 view, lazy GLB cars/tracks, racing-line ribbon
+- `src/audio` — class-distinct procedural Web Audio engine and surface tire scrub
+- `src/render` — Three.js WebGL2 view, lazy GLB cars/tracks, racing-line ribbon, pooled surface VFX
 - `src/ui` — HUD, MFD, pit overlay, replay, results, and settings
 
 Physics owns simulation time. Rendering interpolates observed state. Switching track or car disposes the previous Three.js meshes and resets the session.

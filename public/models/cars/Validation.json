@@ -5,7 +5,7 @@
     "GLB header and chunk sizes",
     "mesh triangle totals",
     "Car_Body plus Camera_Chase/Cockpit/Hood/Bumper/Broadcast",
-    "embedded PNG basecolor, metallic-roughness and emission textures",
+    "embedded PNG textures on the painted roster; E09 may embed JPEG and PNG glTF images",
     "no external URIs",
     "SHA256 matches roster and manifest",
     "supplied painted liveries contain no brand logos"
@@ -28,8 +28,8 @@
   },
   "unique_triangle_range": [
     13997,
-    14000
+    72949
   ],
-  "total_bytes": 47609036,
-  "limitation": "Custom structural validator, not official Khronos glTF Validator. Visual width and height can differ from roster physics dimensions. Wheel pivots are created at runtime from tire/rim/caliper primitives; source GLBs keep baked wheels. DRS flap, rain-light mesh and dedicated headlamp meshes are absent on the supplied models."
+  "total_bytes": 56585840,
+  "limitation": "Custom structural validator, not official Khronos glTF Validator. Visual width and height can differ from roster physics dimensions. Wheel pivots are created at runtime from tire/rim/caliper primitives or named multi-mesh wheel assemblies; source GLBs keep baked or authored wheels. DRS flap, rain-light mesh and dedicated headlamp meshes are absent on the supplied painted models. E09 is a user-supplied High Web GLB with 147 meshes and original JPEG+PNG textures; the shipped bytes were not re-exported."
 }

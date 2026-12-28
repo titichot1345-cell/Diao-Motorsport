@@ -1226,13 +1226,14 @@
         ]
       },
       "estimated_dimensions": true,
-      "livery": "Painted PBR racing livery; no brand logos",
-      "status": "painted PBR visual asset; physics dimensions remain estimated roster values",
+      "livery": "User-supplied High Web racing livery; original JPEG+PNG PBR textures",
+      "status": "user-supplied High Web GLB; physics dimensions remain estimated roster values",
       "file": "WEC/E09_Eldrynn_G92.glb",
-      "unique_mesh_triangles": 13999,
-      "nodes": 6,
-      "size_bytes": 630780,
-      "sha256": "b19313ec7903b4ec4219e5981cec587a0eba02fc1275eeffe65d1482eb625032"
+      "unique_mesh_triangles": 72949,
+      "nodes": 499,
+      "size_bytes": 9607584,
+      "sha256": "bf6d26bccdaaeb42c31320e94a11dabb68cf4d0beae2c0262fac74a48ae9bef1",
+      "vertices": 97825
     },
     {
       "asset_id": "E10",

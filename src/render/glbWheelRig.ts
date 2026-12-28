@@ -5,6 +5,13 @@ type Corner = (typeof CORNERS)[number];
 
 const WHEEL_MATERIALS = new Set(["Mat_Tire_Rubber", "Mat_Wheel_Rim", "Mat_Brake_Caliper"]);
 
+const CORNER_ALIASES: Record<Corner, readonly string[]> = {
+  FL: ["FL", "LF"],
+  FR: ["FR", "RF"],
+  RL: ["RL", "LR"],
+  RR: ["RR"],
+};
+
 interface WheelCluster {
   center: THREE.Vector3;
   radiusM: number;
@@ -156,6 +163,120 @@ function ensureWheelRig(model: THREE.Object3D, corner: Corner, cluster: WheelClu
   return spin;
 }
 
+function nameHasToken(name: string, token: string): boolean {
+  const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?:^|_)${escaped}(?:_|$)`, "i").test(name);
+}
+
+function findNamedCornerNode(model: THREE.Object3D, kinds: readonly string[], corner: Corner): THREE.Object3D | null {
+  let found: THREE.Object3D | null = null;
+  model.traverse((node) => {
+    if (found) return;
+    for (const kind of kinds) {
+      for (const alias of CORNER_ALIASES[corner]) {
+        if (nameHasToken(node.name, `${kind}_${alias}`)) {
+          found = node;
+          return;
+        }
+      }
+    }
+  });
+  return found;
+}
+
+function collectDescendantMeshes(root: THREE.Object3D): THREE.Mesh[] {
+  const meshes: THREE.Mesh[] = [];
+  root.traverse((node) => {
+    const mesh = node as THREE.Mesh;
+    if (mesh.isMesh) meshes.push(mesh);
+  });
+  return meshes;
+}
+
+function isTireMesh(mesh: THREE.Mesh): boolean {
+  if (/TIRE|TYRE/i.test(mesh.name) || /TIRE|TYRE/i.test(materialName(mesh))) return true;
+  let node: THREE.Object3D | null = mesh.parent;
+  while (node) {
+    if (/TIRE|TYRE/i.test(node.name)) return true;
+    node = node.parent;
+  }
+  return false;
+}
+
+function boxInModelSpace(model: THREE.Object3D, object: THREE.Object3D): THREE.Box3 {
+  const box = new THREE.Box3().setFromObject(object);
+  const corners = [
+    new THREE.Vector3(box.min.x, box.min.y, box.min.z),
+    new THREE.Vector3(box.min.x, box.min.y, box.max.z),
+    new THREE.Vector3(box.min.x, box.max.y, box.min.z),
+    new THREE.Vector3(box.min.x, box.max.y, box.max.z),
+    new THREE.Vector3(box.max.x, box.min.y, box.min.z),
+    new THREE.Vector3(box.max.x, box.min.y, box.max.z),
+    new THREE.Vector3(box.max.x, box.max.y, box.min.z),
+    new THREE.Vector3(box.max.x, box.max.y, box.max.z),
+  ];
+  const local = new THREE.Box3();
+  for (const corner of corners) local.expandByPoint(model.worldToLocal(corner));
+  return local;
+}
+
+function clusterFromObject(model: THREE.Object3D, object: THREE.Object3D): WheelCluster | null {
+  const meshes = collectDescendantMeshes(object);
+  const tireMeshes = meshes.filter(isTireMesh);
+  const source = tireMeshes.length > 0 ? tireMeshes : meshes;
+  if (source.length === 0) return null;
+  const box = new THREE.Box3();
+  for (const mesh of source) box.union(boxInModelSpace(model, mesh));
+  if (box.isEmpty()) return null;
+  const center = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3());
+  return { center, radiusM: Math.max(0.2, size.y * 0.5) };
+}
+
+function markWheelMeshes(root: THREE.Object3D, corner: Corner): void {
+  root.traverse((node) => {
+    const mesh = node as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    if (!/Wheel_/i.test(mesh.name)) mesh.name = `Wheel_${corner}_${mesh.name || "Mesh"}`;
+  });
+}
+
+function attachPreservingWorld(parent: THREE.Object3D, child: THREE.Object3D | null): void {
+  if (!child || child.parent === parent) return;
+  parent.attach(child);
+}
+
+/**
+ * Multi-mesh cars keep separate tire/rim/disc/caliper nodes.
+ * Bind those named corner assemblies onto the existing Wheel_* pivot contract.
+ */
+function rigNamedWheelAssemblies(model: THREE.Object3D): boolean {
+  const wheels = {} as Record<Corner, THREE.Object3D>;
+  for (const corner of CORNERS) {
+    const wheel = findNamedCornerNode(model, ["WHEEL"], corner);
+    if (!wheel) return false;
+    wheels[corner] = wheel;
+  }
+
+  for (const corner of CORNERS) {
+    model.updateMatrixWorld(true);
+    const cluster = clusterFromObject(model, wheels[corner]);
+    if (!cluster) return false;
+    const spin = ensureWheelRig(model, corner, cluster);
+    const steer = model.getObjectByName(`Wheel_${corner}_Steer`);
+    attachPreservingWorld(spin, wheels[corner]);
+    attachPreservingWorld(spin, findNamedCornerNode(model, ["DISC"], corner));
+    if (steer) {
+      attachPreservingWorld(steer, findNamedCornerNode(model, ["SUSP"], corner));
+      attachPreservingWorld(steer, findNamedCornerNode(model, ["CALIPER", "GEO_CALIPER"], corner));
+    }
+    markWheelMeshes(spin, corner);
+    if (steer) markWheelMeshes(steer, corner);
+  }
+
+  return CORNERS.every((corner) => Boolean(model.getObjectByName(`Wheel_${corner}_Spin`)));
+}
+
 function nearestCorner(point: THREE.Vector3, clusters: Record<Corner, WheelCluster>): Corner {
   let best: Corner = "FL";
   let bestDist = Number.POSITIVE_INFINITY;
@@ -175,6 +296,7 @@ function nearestCorner(point: THREE.Vector3, clusters: Record<Corner, WheelClust
  */
 export function rigPaintedCarWheels(model: THREE.Object3D): boolean {
   if (model.getObjectByName("Wheel_FL_Spin")) return true;
+  if (rigNamedWheelAssemblies(model)) return true;
 
   model.updateMatrixWorld(true);
   const meshes = collectMeshes(model);

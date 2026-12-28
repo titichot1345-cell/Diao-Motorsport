@@ -19,10 +19,12 @@
 
 ## การนำไปใช้
 - หน่วยเมตริก (meter) แกน Y ขึ้น, ด้านหน้ารถ -Z ตามพิกัดในไฟล์ GLB, จุดกำเนิดกลางรถที่ระดับพื้น
-- ทุกไฟล์ฝัง texture PNG สำหรับ basecolor, metallic-roughness และ emission ไว้ใน GLB ไม่ต้องใช้ texture ภายนอก
-- โหนดในไฟล์: `Car_Body`, `Camera_Cockpit`, `Camera_Hood`, `Camera_Bumper`, `Camera_Chase`, `Camera_Broadcast`
-- ยาง ดุม และคาลิเปอร์อยู่ใน primitive ของ `Car_Body` ตามวัสดุ `Mat_Tire_Rubber`, `Mat_Wheel_Rim`, `Mat_Brake_Caliper`
-- ตอนโหลดในเกม ตัวเรนเดอร์แยก primitive ล้อเป็นจุดหมุน `Wheel_*_Suspension` → `Wheel_*_Steer` → `Wheel_*_Spin` โดยไม่เขียนทับไฟล์ต้นฉบับ
+- รถส่วนใหญ่ฝัง texture PNG สำหรับ basecolor, metallic-roughness และ emission ไว้ใน GLB ไม่ต้องใช้ texture ภายนอก
+- `E09` เป็นไฟล์ High Web ที่ผู้ใช้ส่งมา ฝังทั้ง `image/jpeg` และ `image/png` ตามไบต์ต้นฉบับ ไม่ส่งออกใหม่และไม่แก้ลายในเกม
+- โหนดในไฟล์รถทาสี: `Car_Body`, `Camera_Cockpit`, `Camera_Hood`, `Camera_Bumper`, `Camera_Chase`, `Camera_Broadcast`
+- ยาง ดุม และคาลิเปอร์ของรถทาสีอยู่ใน primitive ของ `Car_Body` ตามวัสดุ `Mat_Tire_Rubber`, `Mat_Wheel_Rim`, `Mat_Brake_Caliper`
+- `E09` แยกชุดล้อเป็นโหนด `WHEEL_*`, `DISC_*` และคาลิเปอร์ `SUSP_*`
+- ตอนโหลดในเกม ตัวเรนเดอร์แยก primitive ล้อหรือผูกชุดล้อหลายเมชเป็นจุดหมุน `Wheel_*_Suspension` → `Wheel_*_Steer` → `Wheel_*_Spin` โดยไม่เขียนทับไฟล์ต้นฉบับ คาลิเปอร์เลี้ยวตามล้อหน้าแต่ไม่หมุนตามการหมุนของยาง
 - หมุน Steer รอบ Y; หมุน Spin รอบ X; ขยับ Suspension บนแกน Y ในพิกัด GLB
 - กล้องในไฟล์เป็นตำแหน่งอ้างอิงโดยประมาณ ไม่ใช่การตั้งค่าฟิสิกส์ที่ผ่านการทดสอบ
 - Three.js: GLTFLoader โหลดไฟล์ แล้วเกมสร้าง pivot ล้อตอน attach

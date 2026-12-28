@@ -16,6 +16,9 @@ REQUIRED_NODES = {
     "Camera_Chase",
     "Camera_Broadcast",
 }
+ALLOWED_IMAGE_MIME = {"image/png", "image/jpeg"}
+E09_SHA256 = "bf6d26bccdaaeb42c31320e94a11dabb68cf4d0beae2c0262fac74a48ae9bef1"
+E09_BYTES = 9607584
 
 
 def load_glb(path: Path):
@@ -47,7 +50,25 @@ class PaintedGlbContractTest(unittest.TestCase):
                 self.assertGreaterEqual(len(gltf.get("images", [])), 3)
                 for image in gltf.get("images", []):
                     self.assertNotIn("uri", image)
-                    self.assertEqual(image.get("mimeType"), "image/png")
+                    mime = image.get("mimeType")
+                    if car["id"] == "E09":
+                        self.assertIn(mime, ALLOWED_IMAGE_MIME)
+                    else:
+                        self.assertEqual(mime, "image/png")
+                if car["id"] == "E09":
+                    self.assertEqual(car["sha256"], E09_SHA256)
+                    self.assertEqual(car["bytes"], E09_BYTES)
+                    self.assertEqual(len(data), E09_BYTES)
+                    self.assertEqual(hashlib.sha256(data).hexdigest(), E09_SHA256)
+                    self.assertEqual(car["triangles"], 72949)
+                    self.assertEqual(car.get("vertices"), 97825)
+                    self.assertEqual(len(gltf.get("meshes", [])), 147)
+                    names = {node.get("name") for node in gltf.get("nodes", [])}
+                    for token in ("WHEEL_LF", "WHEEL_RF", "WHEEL_LR", "WHEEL_RR", "DISC_LF", "DISC_RF", "DISC_LR", "DISC_RR"):
+                        self.assertTrue(any(str(name).startswith(token) for name in names), token)
+                    mimes = {image.get("mimeType") for image in gltf.get("images", [])}
+                    self.assertIn("image/jpeg", mimes)
+                    self.assertIn("image/png", mimes)
                 for buffer in gltf.get("buffers", []):
                     self.assertNotIn("uri", buffer)
                 cameras = {

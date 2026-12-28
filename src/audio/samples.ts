@@ -186,9 +186,12 @@ export const ENGINE_SAMPLE_MANIFEST: Record<EngineSampleClass, EngineSamplePack>
   },
 };
 
-export function engineAssetUrl(file: string, baseUrl = "./"): string {
-  const prefix = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
-  return `${prefix}${ENGINE_AUDIO_DIR}/${file}`;
+function publicBase(baseUrl = import.meta.env.BASE_URL || "./"): string {
+  return baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
+}
+
+export function engineAssetUrl(file: string, baseUrl = import.meta.env.BASE_URL || "./"): string {
+  return `${publicBase(baseUrl)}${ENGINE_AUDIO_DIR}/${file}`;
 }
 
 export function referencedEngineFiles(): string[] {
@@ -334,7 +337,7 @@ export async function decodeClipWithFallback(
   clip: EngineClipFiles,
   fetchFn: FetchLike,
   decodeFn: DecodeLike,
-  baseUrl = "./",
+  baseUrl = import.meta.env.BASE_URL || "./",
 ): Promise<DecodedClip | null> {
   const oggUrl = engineAssetUrl(clip.ogg, baseUrl);
   const ogg = await tryDecodeUrl(oggUrl, fetchFn, decodeFn);
@@ -350,7 +353,7 @@ export async function loadEngineSamplePack(
   sampleClass: EngineSampleClass,
   fetchFn: FetchLike,
   decodeFn: DecodeLike,
-  baseUrl = "./",
+  baseUrl = import.meta.env.BASE_URL || "./",
 ): Promise<LoadedEnginePack | null> {
   const pack = ENGINE_SAMPLE_MANIFEST[sampleClass];
   const loop = await decodeClipWithFallback(pack.loop, fetchFn, decodeFn, baseUrl);

@@ -1041,6 +1041,7 @@ export class Game {
         redlineRpm: this.params.redlineRpm,
         throttle: driving.throttle,
         uiClass: this.params.uiClass,
+        carId: this.params.id,
         slipRatio: slip.slipRatio,
         slipAngleRad: slip.slipAngleRad,
         rain01: this.env.rainIntensity01,

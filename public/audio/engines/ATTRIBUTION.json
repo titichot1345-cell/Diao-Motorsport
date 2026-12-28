@@ -1,0 +1,431 @@
+{
+  "project": "Diao-Motorsport",
+  "license_verified_date": "2026-12-28",
+  "modifications": "Trimmed, downmixed to mono, high-pass and low-pass filtered, dynamically leveled, loudness-normalized to approximately -14 LUFS, peak-limited, crossfaded into a loop, and encoded as Ogg Vorbis and/or MP3.",
+  "notes": [
+    "All six classes use genuine recordings of the named vehicles.",
+    "Most recordings are outdoor hillclimb pass-bys, so some ambient sound remains.",
+    "The formula loop is a 2009 Ferrari F60 V8, not a modern 2026 Formula One car.",
+    "The optional files named *_idle are lower-rev pre-launch or idle sections; they may contain more background noise because they were quieter in the original recording.",
+    "Prefer Ogg Vorbis for WebAudio loops; MP3 is provided as a fallback. Some browsers add encoder padding when decoding MP3.",
+    "Keep these credits in the game's credits or audio attribution screen. CC BY-SA derivatives must remain under CC BY-SA 3.0."
+  ],
+  "recordings": [
+    {
+      "vehicle_class": "formula",
+      "vehicle": "Ferrari F60 (2009), Formula One V8",
+      "source_title": "File:Ferrari F60 (2009).ogg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Ferrari_F60_(2009).ogg",
+      "original_file_url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Ferrari_F60_%282009%29.ogg",
+      "original_sha256": "d2b66b10bd804f00680d34ba0039fc787fd034c687df6d03f99c62ba3918af94",
+      "author": "Edvvc",
+      "credit": "Own work",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution_required": true,
+      "description": "Ferrari F60 (2009) pulling away from the start on the Saturday of the Goodwood Festival of Speed hillclimb 2010",
+      "derivative_license": "CC BY-SA 3.0",
+      "clips": [
+        {
+          "kind": "loop",
+          "source_start_seconds": 4.81,
+          "source_end_seconds": 7.0999,
+          "crossfade_seconds": 0.22,
+          "files": [
+            {
+              "path": "formula_loop.ogg",
+              "bytes": 24818,
+              "duration_seconds": 2.0699,
+              "sample_rate": 44100,
+              "channels": 1,
+              "integrated_lufs": -14.1,
+              "true_peak_dbtp": -5.65,
+              "rms_dbfs": -15.31,
+              "peak_dbfs": -5.69,
+              "boundary_jump": 0.01081,
+              "internal_diff_p99": 0.13962,
+              "sha256": "1daa12f20e110c19e6bd3d74492612f5e6ee99b17c467e995df792ecebc7ac78"
+            },
+            {
+              "path": "formula_loop.mp3",
+              "bytes": 25748,
+              "duration_seconds": 2.0699,
+              "sample_rate": 44100,
+              "channels": 1,
+              "integrated_lufs": -13.99,
+              "true_peak_dbtp": -5.58,
+              "rms_dbfs": -15.22,
+              "peak_dbfs": -5.64,
+              "boundary_jump": 0.01084,
+              "internal_diff_p99": 0.14439,
+              "sha256": "640a11d6806ea66b93250210b7f3d6f10d3b6631258cfcfc0ecc48cafe45f9a4"
+            }
+          ],
+          "rotation_samples": 56680
+        },
+        {
+          "kind": "idle",
+          "source_start_seconds": 1.01,
+          "source_end_seconds": 3.2591,
+          "crossfade_seconds": 0.22,
+          "files": [
+            {
+              "path": "formula_idle.ogg",
+              "bytes": 21711,
+              "duration_seconds": 2.0291,
+              "sample_rate": 44100,
+              "channels": 1,
+              "integrated_lufs": -14.01,
+              "true_peak_dbtp": -3.89,
+              "rms_dbfs": -12.9,
+              "peak_dbfs": -3.91,
+              "boundary_jump": 0.00257,
+              "internal_diff_p99": 0.0465,
+              "sha256": "d973dd019633342e862058f47c2d7d9f519260ee399b879de0fed948c8b3cb02"
+            }
+          ],
+          "rotation_samples": 6412
+        }
+      ]
+    },
+    {
+      "vehicle_class": "gt3_porsche",
+      "vehicle": "Porsche 997 GT3 RS (2009), flat-6",
+      "source_title": "File:Porsche 997 GT3 RS.ogg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Porsche_997_GT3_RS.ogg",
+      "original_file_url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Porsche_997_GT3_RS.ogg",
+      "original_sha256": "93d2894e72c4c612ada4a9b7b605d2081408ecf1b9c08dfa1219c205e06b79ea",
+      "author": "Edvvc",
+      "credit": "Own work",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution_required": true,
+      "description": "Porsche 997 GT3 RS (2009) pulling away from the start on the Saturday of the Goodwood Festival of Speed hillclimb 2010",
+      "derivative_license": "CC BY-SA 3.0",
+      "clips": [
+        {
+          "kind": "loop",
+          "source_start_seconds": 1.17,
+          "source_end_seconds": 3.6112,
+          "crossfade_seconds": 0.22,
+          "files": [
+            {
+              "path": "gt3_porsche_loop.ogg",
+              "bytes": 24770,
+              "duration_seconds": 2.2212,
+              "sample_rate": 44100,
+              "channels": 1,
+              "integrated_lufs": -14.17,
+              "true_peak_dbtp": -2.82,
+              "rms_dbfs": -13.95,
+              "peak_dbfs": -2.82,
+              "boundary_jump": 0.00386,
+              "internal_diff_p99": 0.07407,
+              "sha256": "42fb28630ef7335faf2f16407bf4e0bd96b65abf31b4b4a3ad4f63cda9e149f3"
+            },
+            {
+              "path": "gt3_porsche_loop.mp3",
+              "bytes": 27629,
+              "duration_seconds": 2.2215,
+              "sample_rate": 44100,
+              "channels": 1,
+              "integrated_lufs": -14.0,
+              "true_peak_dbtp": -2.71,
+              "rms_dbfs": -13.8,
+              "peak_dbfs": -2.73,
+              "boundary_jump": 0.00587,
+              "internal_diff_p99": 0.0774,
+              "sha256": "32387b9f89605a67b13bad0ed9f80efa8ce3c1b6e4bc26195ee6df70436c9fce"
+            }
+          ],
+          "rotation_samples": 27642
+        }
+      ]
+    },
+    {
+      "vehicle_class": "prototype",
+      "vehicle": "Porsche 956B (1984), Le Mans prototype",
+      "source_title": "File:Porsche 956B (1984).ogg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Porsche_956B_(1984).ogg",
+      "original_file_url": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Porsche_956B_%281984%29.ogg",
+      "original_sha256": "8dd97ec167358c9d94949920e2eb3bfbbf6ca710f9b4cb528ff747c37ef54b91",
+      "author": "Edvvc",
+      "credit": "Own work",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution_required": true,
+      "description": "Porsche 956B (1984) pulling away from the start on the Saturday of the Goodwood Festival of Speed hillclimb 2010",
+      "derivative_license": "CC BY-SA 3.0",
+      "clips": [
+        {
+          "kind": "loop",
+          "source_start_seconds": 3.81,
+          "source_end_seconds": 6.1187,
+          "crossfade_seconds": 0.22,
+          "files": [
+            {
+              "path": "prototype_loop.ogg",
+              "bytes": 23989,
+              "duration_seconds": 2.0887,
+              "sample_rate": 44100,
+              "channels": 1,
+              "integrated_lufs": -14.11,
+              "true_peak_dbtp": -2.54,
+              "rms_dbfs": -13.58,
+              "peak_dbfs": -2.57,
+              "boundary_jump": 0.00264,
+              "internal_diff_p99": 0.07238,
+              "sha256": "bc7cf79a91752ef6e8fa30e7f0a66cc38e8ec6284f5d5e42ea9ef9c0b9866a8c"
+            },
+            {
+              "path": "prototype_loop.mp3",
+              "bytes": 25748,
+              "duration_seconds": 2.0887,
+              "sample_rate": 44100,
+              "channels": 1,
+              "integrated_lufs": -13.98,
+              "true_peak_dbtp": -2.43,
+              "rms_dbfs": -13.48,
+              "peak_dbfs": -2.44,
+              "boundary_jump": 0.01972,
+              "internal_diff_p99": 0.0755,
+              "sha256": "6b7574d981618a73ab2600844c08fd1ff103319105090381b21b44d987727525"
+            }
+          ],
+          "rotation_samples": 68195
+        },
+        {
+          "kind": "idle",
+          "source_start_seconds": 1.51,
+          "source_end_seconds": 3.737,
+          "crossfade_seconds": 0.22,
+          "files": [
+            {
+              "path": "prototype_idle.ogg",
+              "bytes": 22547,
+              "duration_seconds": 2.007,
+              "sample_rate": 44100,
+              "channels": 1,
+              "integrated_lufs": -13.94,
+              "true_peak_dbtp": -1.21,
+              "rms_dbfs": -13.59,
+              "peak_dbfs": -1.23,
+              "boundary_jump": 0.00441,
+              "internal_diff_p99": 0.08125,
+              "sha256": "7450bfd74f01e4b16f75f57064691c9a5240103e8a5054c964b1c5b308ef92aa"
+            }
+          ],
+          "rotation_samples": 7085
+        }
+      ]
+    },
+    {
+      "vehicle_class": "gt_v8",
+      "vehicle": "Ferrari F430 GT (2010), LM GT2 V8",
+      "source_title": "File:Ferrari F430 (2010).ogg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Ferrari_F430_(2010).ogg",
+      "original_file_url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Ferrari_F430_%282010%29.ogg",
+      "original_sha256": "b49f9cafc98f1b6ddd471412896e297c86e8eb53d67bd8a783976bc2c151bc80",
+      "author": "Edvvc",
+      "credit": "Own work",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution_required": true,
+      "description": "Ferrari F430 GT (2010) pulling away from the start on the Saturday of the Goodwood Festival of Speed hillclimb 2010. This car competed in the LM GT2 class of the 2010 1000km Spa race.",
+      "derivative_license": "CC BY-SA 3.0",
+      "clips": [
+        {
+          "kind": "loop",
+          "source_start_seconds": 5.01,
+          "source_end_seconds": 7.3238,
+          "crossfade_seconds": 0.22,
+          "files": [
+            {
+              "path": "gt_v8_loop.ogg",
+              "bytes": 24318,
+              "duration_seconds": 2.0939,
+              "sample_rate": 44100,
+              "channels": 1,
+              "integrated_lufs": -14.16,
+              "true_peak_dbtp": -3.12,
+              "rms_dbfs": -14.5,
+              "peak_dbfs": -3.14,
+              "boundary_jump": 0.0095,
+              "internal_diff_p99": 0.13341,
+              "sha256": "4b36cfc3a02d284a5263aee53ac158e76ebe44b3ec0e9c1c16c6dedf57701068"
+            },
+            {
+              "path": "gt_v8_loop.mp3",
+              "bytes": 26062,
+              "duration_seconds": 2.0939,
+              "sample_rate": 44100,
+              "channels": 1,
+              "integrated_lufs": -13.99,
+              "true_peak_dbtp": -3.11,
+              "rms_dbfs": -14.39,
+              "peak_dbfs": -3.12,
+              "boundary_jump": 0.01537,
+              "internal_diff_p99": 0.13783,
+              "sha256": "9b34021da225ed8b8068ca1efa7dbbf1b77cc1a360511ae77b0b75851308d9f5"
+            }
+          ],
+          "rotation_samples": 58941
+        }
+      ]
+    },
+    {
+      "vehicle_class": "rally_turbo",
+      "vehicle": "Audi Sport Quattro S1 (1985), Group B turbo rally car",
+      "source_title": "File:Audi Sport Quattro S1 (1985).ogg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Audi_Sport_Quattro_S1_(1985).ogg",
+      "original_file_url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Audi_Sport_Quattro_S1_%281985%29.ogg",
+      "original_sha256": "79399f634b3a6839c3b5a9d44e9dee648848a054609b5e354747f93a982dd367",
+      "author": "Edvvc",
+      "credit": "Own work",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "attribution_required": true,
+      "description": "1985 Audi Sport Quattro S1 starting the rally stage at Goodwood Festival of Speed 2009. 2.1 litre turbocharged 5 cylinder 550bhp driven by Gary Midwinter.",
+      "derivative_license": "CC BY-SA 3.0",
+      "clips": [
+        {
+          "kind": "loop",
+          "source_start_seconds": 9.46,
+          "source_end_seconds": 11.9538,
+          "crossfade_seconds": 0.22,
+          "files": [
+            {
+              "path": "rally_turbo_loop.ogg",
+              "bytes": 29263,
+              "duration_seconds": 2.2738,
+              "sample_rate": 44100,
+              "channels": 1,
+              "integrated_lufs": -14.1,
+              "true_peak_dbtp": -1.56,
+              "rms_dbfs": -13.93,
+              "peak_dbfs": -1.7,
+              "boundary_jump": 0.00227,
+              "internal_diff_p99": 0.11204,
+              "sha256": "4898c0f3931727027f787bb2973af115dd370d8d3f09db2d4fb897081ee31ef8"
+            },
+            {
+              "path": "rally_turbo_loop.mp3",
+              "bytes": 28256,
+              "duration_seconds": 2.2738,
+              "sample_rate": 44100,
+              "channels": 1,
+              "integrated_lufs": -14.0,
+              "true_peak_dbtp": -1.39,
+              "rms_dbfs": -13.86,
+              "peak_dbfs": -1.42,
+              "boundary_jump": 0.00667,
+              "internal_diff_p99": 0.11781,
+              "sha256": "95409171a5298247c07b0c40253c8b1446581e0756bf1602b2862e9be93669d0"
+            }
+          ],
+          "rotation_samples": 7559
+        },
+        {
+          "kind": "idle",
+          "source_start_seconds": 4.46,
+          "source_end_seconds": 7.1828,
+          "crossfade_seconds": 0.22,
+          "files": [
+            {
+              "path": "rally_turbo_idle.ogg",
+              "bytes": 27016,
+              "duration_seconds": 2.5028,
+              "sample_rate": 44100,
+              "channels": 1,
+              "integrated_lufs": -14.04,
+              "true_peak_dbtp": -1.94,
+              "rms_dbfs": -13.14,
+              "peak_dbfs": -1.94,
+              "boundary_jump": 0.00081,
+              "internal_diff_p99": 0.04866,
+              "sha256": "e17af4888573cc58f95202a7a21c8e689a07edf0726fa22df7775f2893dd3e2d"
+            }
+          ],
+          "rotation_samples": 14853
+        }
+      ]
+    },
+    {
+      "vehicle_class": "street_drift",
+      "vehicle": "Honda F20C (2002), high-revving inline-4",
+      "source_title": "File:2002-Honda-F20C.ogg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:2002-Honda-F20C.ogg",
+      "original_file_url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/2002-Honda-F20C.ogg",
+      "original_sha256": "aed190fa3717cdc922809da0b4a2b4d0eb11c505e3457bd0cc9b5d175025f7c2",
+      "author": "Tyler Riddle",
+      "credit": "Own work",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "attribution_required": true,
+      "description": "A 2002 Honda F20C engine recorded with an Audio-Technica Proformance P735 in the engine bay routed to a M-Audio USB FastTrack 48khz 24bit capture device using REAPER on a Macintosh.",
+      "derivative_license": "CC BY 3.0",
+      "clips": [
+        {
+          "kind": "loop",
+          "source_start_seconds": 122.48,
+          "source_end_seconds": 125.6409,
+          "crossfade_seconds": 0.22,
+          "files": [
+            {
+              "path": "street_drift_loop.ogg",
+              "bytes": 28860,
+              "duration_seconds": 2.9409,
+              "sample_rate": 44100,
+              "channels": 1,
+              "integrated_lufs": -14.03,
+              "true_peak_dbtp": -1.37,
+              "rms_dbfs": -13.22,
+              "peak_dbfs": -1.37,
+              "boundary_jump": 0.00757,
+              "internal_diff_p99": 0.03487,
+              "sha256": "2f25a837360d2cd610ede23502c06b3ffd01bad172fc8cfb5be5a15037383401"
+            },
+            {
+              "path": "street_drift_loop.mp3",
+              "bytes": 36093,
+              "duration_seconds": 2.9409,
+              "sample_rate": 44100,
+              "channels": 1,
+              "integrated_lufs": -14.02,
+              "true_peak_dbtp": -1.77,
+              "rms_dbfs": -13.21,
+              "peak_dbfs": -1.77,
+              "boundary_jump": 0.00288,
+              "internal_diff_p99": 0.0357,
+              "sha256": "c7ca06bdc7f60de351fe1fd251e5b05de50a9f1c731c3aed5ec1012e13d0f91a"
+            }
+          ],
+          "rotation_samples": 31040
+        },
+        {
+          "kind": "idle",
+          "source_start_seconds": 5.76,
+          "source_end_seconds": 8.7965,
+          "crossfade_seconds": 0.22,
+          "files": [
+            {
+              "path": "street_drift_idle.ogg",
+              "bytes": 27976,
+              "duration_seconds": 2.8166,
+              "sample_rate": 44100,
+              "channels": 1,
+              "integrated_lufs": -13.98,
+              "true_peak_dbtp": -4.57,
+              "rms_dbfs": -12.22,
+              "peak_dbfs": -4.57,
+              "boundary_jump": 0.00567,
+              "internal_diff_p99": 0.01207,
+              "sha256": "86f0be57d3a13247a0718824c196f8fb97d7d5d6810c361802acd3fd473116f0"
+            }
+          ],
+          "rotation_samples": 108534
+        }
+      ]
+    }
+  ]
+}

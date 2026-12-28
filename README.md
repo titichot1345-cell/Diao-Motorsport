@@ -12,7 +12,7 @@
 - [ผลตรวจในเครื่อง](evidence/tests.txt) และ [สถานะความปลอดภัย](docs/agents/security-status.md)
 - [ระบบวิจัย](research/README.md) และ [รายการคำถาม](research/backlog.csv)
 - [มาตรฐาน](docs/agents/development-standards.md) และ [ลำดับการใช้ Skills](docs/agents/skill-workflow.md)
-- [ที่มาของข้อมูลสนาม](ATTRIBUTION.md)
+- [ที่มาของข้อมูลสนาม](ATTRIBUTION.md) และ [เครดิตเสียงเครื่องยนต์จริง](CREDITS.md)
 
 เทคโนโลยีในมาตรฐานยังเป็นข้อเสนอ ยังไม่ล็อก และสไลซ์นี้ไม่เพิ่มแพ็กเกจใหม่
 

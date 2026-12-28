@@ -1,6 +1,6 @@
 /**
- * Zero-dependency Web Audio controller.
- * Creates oscillators only after a user gesture. Safe to construct in Node.
+ * Hybrid Web Audio controller: licensed real engine loops plus procedural layers.
+ * Creates nodes only after a user gesture. Safe to construct in Node.
  */
 
 import type { UiClassGroup } from "../physics/params";
@@ -16,6 +16,16 @@ import {
   surfaceScrub,
   windRushGain,
 } from "./math";
+import {
+  defaultFetch,
+  engineLayerMode,
+  engineSampleClassFor,
+  loadEngineSamplePack,
+  mixEngineSamples,
+  type EngineLayerMode,
+  type EngineSampleClass,
+  type LoadedEnginePack,
+} from "./samples";
 
 export interface AudioVolumes {
   master: number;
@@ -37,6 +47,8 @@ export interface AudioDriveInput {
   redlineRpm: number;
   throttle: number;
   uiClass: UiClassGroup;
+  carId?: string;
+  sampleClass?: EngineSampleClass;
   slipRatio: number;
   slipAngleRad: number;
   rain01: number;
@@ -64,10 +76,23 @@ export class AudioController {
   volumes: AudioVolumes = { ...DEFAULT_AUDIO_VOLUMES };
   unlocked = false;
   available = false;
+  engineLayer: EngineLayerMode = "procedural";
+  sampleClass: EngineSampleClass | null = null;
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private engineGain: GainNode | null = null;
   private sfxGain: GainNode | null = null;
+  private proceduralGain: GainNode | null = null;
+  private sampleGain: GainNode | null = null;
+  private sampleFilter: BiquadFilterNode | null = null;
+  private loopGain: GainNode | null = null;
+  private idleGain: GainNode | null = null;
+  private loopSource: AudioBufferSourceNode | null = null;
+  private idleSource: AudioBufferSourceNode | null = null;
+  private loadedPack: LoadedEnginePack | null = null;
+  private loadingClass: EngineSampleClass | null = null;
+  private sampleFailedClass: EngineSampleClass | null = null;
+  private sampleGeneration = 0;
   private oscA: OscillatorNode | null = null;
   private oscB: OscillatorNode | null = null;
   private oscC: OscillatorNode | null = null;
@@ -120,6 +145,12 @@ export class AudioController {
   }
 
   update(input: AudioDriveInput, gear: number): void {
+    const sampleClass = engineSampleClassFor({
+      uiClass: input.uiClass,
+      carId: input.carId,
+      sampleClass: input.sampleClass,
+    });
+    this.sampleClass = sampleClass;
     if (
       !this.unlocked ||
       !this.ctx ||
@@ -130,6 +161,7 @@ export class AudioController {
       !this.filter ||
       !this.engineGain
     ) {
+      this.engineLayer = "procedural";
       return;
     }
     const profile = CLASS_SYNTH[input.uiClass];
@@ -138,6 +170,7 @@ export class AudioController {
       previousThrottle: this.lastThrottle,
     });
     const now = this.ctx.currentTime;
+    this.ensureSamples(sampleClass);
     this.oscA.frequency.setTargetAtTime(tone.fundamentalHz, now, 0.03);
     this.oscB.frequency.setTargetAtTime(tone.harmonic2, now, 0.03);
     this.oscC.frequency.setTargetAtTime(tone.harmonic3, now, 0.03);
@@ -154,6 +187,7 @@ export class AudioController {
     const shiftDip = this.shiftCutLeftS > 0 ? 0.42 : 1;
     this.shiftCutLeftS = Math.max(0, this.shiftCutLeftS - 1 / 60);
     this.engineGain.gain.setTargetAtTime(tone.gain * shiftDip, now, 0.035);
+    this.applyEngineLayer(input, shiftDip, now);
 
     if (this.hybridOsc && this.hybridGain) {
       this.hybridOsc.frequency.setTargetAtTime(Math.max(40, tone.hybridHz), now, 0.04);
@@ -209,17 +243,26 @@ export class AudioController {
       this.turboOsc?.stop();
       this.thumpOsc?.stop();
       this.beepOsc?.stop();
+      this.stopSampleVoices();
     } catch {
       // Oscillators may already be stopped.
     }
     void this.ctx?.close();
     this.ctx = null;
     this.unlocked = false;
+    this.engineLayer = "procedural";
+    this.sampleClass = null;
     this.oscA = this.oscB = this.oscC = this.oscD = this.hybridOsc = this.turboOsc = this.thumpOsc = this.beepOsc = null;
     this.master = this.engineGain = this.sfxGain = this.tireGain = this.windGain = this.kerbGain = null;
     this.crackleGain = this.wasteGain = this.hybridGain = this.turboGain = this.thumpGain = this.beepGain = null;
     this.harmB = this.harmC = this.harmD = null;
-    this.filter = this.tireFilter = null;
+    this.filter = this.tireFilter = this.sampleFilter = null;
+    this.proceduralGain = this.sampleGain = this.loopGain = this.idleGain = null;
+    this.loopSource = this.idleSource = null;
+    this.loadedPack = null;
+    this.loadingClass = null;
+    this.sampleFailedClass = null;
+    this.sampleGeneration += 1;
     this.lastThrottle = 0;
     this.shiftCutLeftS = 0;
   }
@@ -262,7 +305,25 @@ export class AudioController {
     this.oscD.connect(this.harmD);
     this.harmD.connect(this.filter);
     this.filter.connect(shaper);
-    shaper.connect(this.engineGain);
+    this.proceduralGain = ctx.createGain();
+    this.proceduralGain.gain.value = 1;
+    shaper.connect(this.proceduralGain);
+    this.proceduralGain.connect(this.engineGain);
+
+    this.sampleFilter = ctx.createBiquadFilter();
+    this.sampleFilter.type = "lowpass";
+    this.sampleFilter.frequency.value = 1200;
+    this.sampleFilter.Q.value = 0.9;
+    this.loopGain = ctx.createGain();
+    this.idleGain = ctx.createGain();
+    this.sampleGain = ctx.createGain();
+    this.loopGain.gain.value = 1;
+    this.idleGain.gain.value = 0;
+    this.sampleGain.gain.value = 0;
+    this.loopGain.connect(this.sampleFilter);
+    this.idleGain.connect(this.sampleFilter);
+    this.sampleFilter.connect(this.sampleGain);
+    this.sampleGain.connect(this.engineGain);
     this.engineGain.connect(this.master);
 
     this.hybridOsc = ctx.createOscillator();
@@ -342,6 +403,101 @@ export class AudioController {
     this.thumpOsc.start();
     this.beepOsc.start();
     this.applyVolumes();
+  }
+
+  private applyEngineLayer(input: AudioDriveInput, shiftDip: number, now: number): void {
+    const samplesReady = this.loadedPack != null && this.loadedPack.sampleClass === this.sampleClass;
+    this.engineLayer = engineLayerMode(samplesReady);
+    if (!this.proceduralGain || !this.sampleGain || !this.sampleFilter || !this.loopGain || !this.idleGain) {
+      return;
+    }
+    if (!samplesReady || !this.loadedPack) {
+      this.proceduralGain.gain.setTargetAtTime(1, now, 0.05);
+      this.sampleGain.gain.setTargetAtTime(0, now, 0.05);
+      return;
+    }
+    const mix = mixEngineSamples(
+      input.rpm,
+      input.idleRpm,
+      input.redlineRpm,
+      input.throttle,
+      this.loadedPack.idle != null,
+      shiftDip,
+    );
+    this.proceduralGain.gain.setTargetAtTime(0, now, 0.06);
+    this.sampleGain.gain.setTargetAtTime(mix.gain, now, 0.04);
+    this.loopGain.gain.setTargetAtTime(mix.loopWeight, now, 0.05);
+    this.idleGain.gain.setTargetAtTime(mix.idleWeight, now, 0.05);
+    this.sampleFilter.type = mix.filterType;
+    this.sampleFilter.frequency.setTargetAtTime(mix.filterHz, now, 0.04);
+    this.sampleFilter.Q.setTargetAtTime(mix.filterQ, now, 0.05);
+    this.loopSource?.playbackRate.setTargetAtTime(mix.playbackRate, now, 0.04);
+    this.idleSource?.playbackRate.setTargetAtTime(0.92 + mix.normalizedRpm * 0.28, now, 0.05);
+  }
+
+  private ensureSamples(sampleClass: EngineSampleClass): void {
+    if (!this.ctx || !this.unlocked) return;
+    if (this.loadedPack?.sampleClass === sampleClass) return;
+    if (this.loadingClass === sampleClass) return;
+    if (this.sampleFailedClass === sampleClass) return;
+    if (this.loadedPack && this.loadedPack.sampleClass !== sampleClass) {
+      this.stopSampleVoices();
+      this.loadedPack = null;
+      this.engineLayer = "procedural";
+    }
+    const fetchFn = defaultFetch();
+    if (!fetchFn) {
+      this.sampleFailedClass = sampleClass;
+      this.engineLayer = "procedural";
+      return;
+    }
+    const generation = ++this.sampleGeneration;
+    this.loadingClass = sampleClass;
+    const ctx = this.ctx;
+    void loadEngineSamplePack(sampleClass, fetchFn, (data) => ctx.decodeAudioData(data.slice(0))).then((pack) => {
+      if (generation !== this.sampleGeneration || this.ctx !== ctx) return;
+      this.loadingClass = null;
+      if (!pack) {
+        this.sampleFailedClass = sampleClass;
+        this.engineLayer = "procedural";
+        this.stopSampleVoices();
+        this.loadedPack = null;
+        return;
+      }
+      this.sampleFailedClass = null;
+      this.loadedPack = pack;
+      this.startSampleVoices(pack);
+    });
+  }
+
+  private startSampleVoices(pack: LoadedEnginePack): void {
+    if (!this.ctx || !this.loopGain || !this.idleGain) return;
+    this.stopSampleVoices();
+    this.loopSource = this.ctx.createBufferSource();
+    this.loopSource.buffer = pack.loop.buffer;
+    this.loopSource.loop = true;
+    this.loopSource.connect(this.loopGain);
+    this.loopSource.start();
+    if (pack.idle) {
+      this.idleSource = this.ctx.createBufferSource();
+      this.idleSource.buffer = pack.idle.buffer;
+      this.idleSource.loop = true;
+      this.idleSource.connect(this.idleGain);
+      this.idleSource.start();
+    }
+  }
+
+  private stopSampleVoices(): void {
+    try {
+      this.loopSource?.stop();
+      this.idleSource?.stop();
+    } catch {
+      // Buffer sources may already be stopped.
+    }
+    this.loopSource?.disconnect();
+    this.idleSource?.disconnect();
+    this.loopSource = null;
+    this.idleSource = null;
   }
 }
 

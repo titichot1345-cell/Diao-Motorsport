@@ -1,6 +1,7 @@
 /**
  * Procedural audio math. Safe to run in Node without an AudioContext.
- * Frequencies and filter curves are **estimated** class tones, not sampled audio.
+ * Frequencies and filter curves are **estimated** class tones used as fallback
+ * and as supporting layers under licensed real engine loops.
  */
 
 import type { UiClassGroup } from "../physics/params";

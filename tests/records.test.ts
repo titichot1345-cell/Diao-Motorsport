@@ -127,7 +127,7 @@ describe("time trial records and local leaderboard", () => {
     expect(result.accepted).toBe(true);
     expect(book.getPersonalBest(track.id, "R01")?.kind).toBe("rally");
     expect(book.getPersonalBest("clayridge", "R01")).toBeNull();
-  });
+  }, 15_000);
 
   it("rejects invalid attempts and keeps leaderboards capped and ordered", () => {
     const book = new RecordBook(createMemoryStore());

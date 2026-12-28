@@ -43,6 +43,10 @@ ODbL-derived `track.json` waypoint databases remain under ODbL 1.0. See `docs/li
 
 All 59 additional estimated circuits (36 from Batch 1 and 23 from Batch 2) from `Diao-Motorsport-Track-Expansion-02` are stored under `public/models/tracks-expansion-02`. Full catalog metadata is in `Catalog.json`, `Catalog.csv`, and `Series_Index.json`. Rally batches A, B and C add 85 playable point-to-point stages (40, 26 and 19, respectively) under the same directory; metadata for the remaining 48 rally stages is retained for later batches. See `docs/licenses/track-expansion-02/Sources.md`.
 
+## Real race-car engine recordings
+
+Licensed Wikimedia Commons engine loops used by the hybrid WebAudio engine are listed in [`CREDITS.md`](CREDITS.md) and [`public/audio/engines/ATTRIBUTION.md`](public/audio/engines/ATTRIBUTION.md). Five Edvvc recordings are CC BY-SA 3.0; the Honda F20C recording by Tyler Riddle is CC BY 3.0.
+
 ## Coordinate transform
 
 WEC-ported centrelines are converted into Diao SI with ADR-0004: `x_m = wec_x`, `y_m = -wec_z`, `heading_rad = wrapPi(π/2 − θ_cw_from_z)`.

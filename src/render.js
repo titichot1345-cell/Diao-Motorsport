@@ -70,6 +70,11 @@ function createScene(g){
    }
    if(i%12===0)block(i,side*11.2,1.12,.18,1.1,.18,0xff723d);
   }
+  if(t.enduro&&i*t.ds>=23&&i*t.ds<119){
+   strip(7.8,10.8,.02,0x505863);
+   strip(7.85,8,.03,0xffb839);
+   if(abs(i*t.ds-75)<1.5)strip(8,10.65,.04,0xfbc451);
+  }
   if(i%3===0)strip(-.055,.055,.012,0x9caab0);
   if(i===0){
    for(let j=0;j<18;j++)strip(-7+j*14/18,-7+(j+1)*14/18,.028,j%2?0xf9f9ef:0x17232a);
@@ -112,7 +117,7 @@ function createScene(g){
   }
   return {root,body,wheels};
  }
- const fleet=g.cars.map(c=>model(c.id)),shadow=g.mode==='time'?model(1,true):null;
+ const fleet=g.cars.map(c=>model(c.id)),shadow=(g.mode==='time'||g.mode==='duel')?model(1,true):null;
  function move(m,c){
   m.root.position.set(c.x,0,c.y);m.root.rotation.y=-PI/2-c.h;
   m.body.position.y=c.z||0;
@@ -126,7 +131,7 @@ function createScene(g){
   }
  }
  function update(){
-  g.cars.forEach((c,i)=>{fleet[i].root.visible=!c.finished||!i;move(fleet[i],c)});
+  g.cars.forEach((c,i)=>{fleet[i].root.visible=!i||(!c.finished&&g.mode!=='qual');move(fleet[i],c)});
   const p=g.cars[0],f=(g.time-p.last)*10,i=Math.floor(f);
   if(shadow){
    shadow.root.visible=!!g.ghost?.[i]&&!p.finished;
@@ -141,6 +146,9 @@ function createScene(g){
   camera.aspect=width/height;camera.fov=width<height?78:61;camera.updateProjectionMatrix();
   camera.position.set(p.x-back*dx,up+(view===2?p.z+1.25*p.pitch:0),p.y-back*dz);
   camera.lookAt(p.x+lead*dx,view===2?.42:.35,p.y+lead*dz);
+  scene.fog.far=260-125*(p.wet||0);
+  scene.background.setHex(p.wet>.2?0x899eae:0xbad7ea);
+  scene.fog.color.copy(scene.background);
   renderer.render(scene,camera);
  }
  return {scene,camera,update,fleet};

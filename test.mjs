@@ -53,3 +53,39 @@ assert.ok(body.pitch>0&&body.wheels[2].load>body.wheels[0].load);
 for(let j=0;j<40;j++)drive(body,{...rest,brake:1},1.12);
 assert.ok(body.pitch<0&&body.wheels[2].load<body.wheels[0].load);
 console.log('PASS: independent kerb contacts, body settling, braking and acceleration load transfer');
+
+for(const id of [0,1]){
+ for(const weather of ['dry','wet','change']){
+  for(const mode of ['qual','race','enduro']){
+   const g=session(id,mode,weather),p=g.cars[0];
+   p.requested=mode==='enduro';
+   let service=0,wetPeak=0,peakWear=0;
+   for(let i=0;i<120*375&&!p.finished;i++){
+    simulate(g,command(g,0,true,false,false,true));
+    wetPeak=Math.max(wetPeak,p.wet);
+    if(p.pit?.wait)service+=dt;
+    peakWear=Math.max(peakWear,p.wheels[0].wear);
+   }
+   assert.equal(p.lap,g.goal,id+' '+weather+' '+mode);
+   assert.equal(wetPeak,weather==='dry'?0:weather==='wet'?1:Math.min(1,(g.time-25)/20));
+   if(mode==='enduro'){
+    assert.ok(!p.dq&&p.stops===1&&service>=4.99&&service<5.03);
+    assert.ok(peakWear>0&&p.fuel<100);
+   }
+   console.log(id,weather,mode,Math.round(g.time),rank(g));
+  }
+ }
+}
+const noPit=session(0,'enduro');
+for(let j=0;j<120*390&&!noPit.cars[0].finished;j++){
+ simulate(noPit,command(noPit,0,true,false,false,true));
+ assert.equal(noPit.cars[0].pit,null);
+}
+assert.ok(noPit.cars[0].dq);
+console.log('PASS: no unrequested pit entry, mandatory stop enforced');
+const change=vm.runInNewContext(fs.readFileSync('src/core.js','utf8')+';shiftGear',{});
+const stick=session(0,'free').cars[0];stick.manual=true;
+assert.ok(change(stick,1));assert.equal(stick.gear,2);
+assert.ok(!change(stick,1));stick.shift=0;stick.u=31;
+assert.ok(!change(stick,-1));stick.u=5;assert.ok(change(stick,-1));
+console.log('PASS: gear shift delay and downshift over-rev protection');

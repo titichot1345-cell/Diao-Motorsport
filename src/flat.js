@@ -53,7 +53,7 @@ function flat(g){
   for(const k of ['x','y','h','steer'])ghost[k]+=(b[k]-a[k])*(sample-i);
   ctx.globalAlpha=.42;vehicleShape(ghost);ctx.globalAlpha=1;
  }
- for(const c of g.cars)if(!c.finished||!c.id)vehicleShape(c);
+ for(const c of g.cars)if(!c.id||(!c.finished&&g.mode!=='qual'))vehicleShape(c);
  ctx.restore();
  drawMap(g);
 }
@@ -65,6 +65,7 @@ function drawMap(g){
   ctx.strokeStyle='#101b24';ctx.lineWidth=20;ctx.stroke();
   ctx.strokeStyle='#d2dbdf';ctx.lineWidth=6;ctx.stroke();
   for(const c of [...g.cars].reverse()){
+   if(g.mode==='qual'&&c.id)continue;
    ctx.fillStyle=colors[c.id];ctx.beginPath();ctx.arc(c.x,c.y,c.id?10:16,0,PI*2);ctx.fill();
   }
   ctx.restore();

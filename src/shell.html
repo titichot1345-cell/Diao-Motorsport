@@ -47,17 +47,35 @@ p{color:#bdc9cb;font-size:14px;line-height:1.6;margin:9px 0}
 #stats{line-height:1.25;pointer-events:none}
 @media(max-width:370px){#controls button{width:15vw;font-size:15px}#slider{width:33vw}}
 @media(max-height:490px){#stats{top:20%;padding:5px}}
+select{color:#eef3f6;background:#17232a;font:700 14px system-ui;border:1px solid #40515b;border-radius:8px;padding:9px;min-width:0;flex:1}
+button:disabled{opacity:.52}
+#cupTable{white-space:pre-line;font-size:14px;color:#fff2d2}
+#conditions{position:absolute;right:3%;top:19%;font:700 12px system-ui;background:#0b141be5;padding:4px 8px;border-radius:6px}
+#replay{position:fixed;bottom:5%;left:4%;right:4%;padding:12px;background:#0b141be8;border-radius:12px}
+#seek{width:100%;margin:12px 0;touch-action:none}
+#stamp{font:700 13px monospace}
+#dialog{max-height:92vh;overflow:auto}
+#next{margin-bottom:9px}
+#hud #pit{color:#ffd66c}
+#sessions{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#sessions button{padding:6px 2px;font-size:14px}
+@media(max-width:620px){#conditions{top:13%;font-size:11px}#timing{padding:5px}#hud .row button{padding:4px;font-size:11px}#note{font-size:13px}}
+@media(max-height:490px){#conditions{top:18%;font-size:10px}#note{font-size:13px;top:25%}#layout{height:110px}}
+#shifts{position:absolute;bottom:calc(4% + clamp(63px,18vh,115px) + 8px);right:3%;display:flex;gap:6px}
+#shifts button{width:54px;height:42px;font:700 22px Arial;padding:4px}
+@media(max-width:620px){#shifts{bottom:calc(5% + 125px)}#shifts button{width:38px}#conditions{top:16%}}
+@media(max-width:370px){#shifts{bottom:calc(7% + 210px)}}
 </style>
 <canvas id="view3" hidden></canvas><canvas id="world"></canvas>
 <div id="home" class="screen"><main>
-<header><h1><em>///</em> DIAO <span style="font-weight:400">MOTORSPORT</span></h1><small>3D · 03</small></header>
+<header><h1><em>///</em> DIAO <span style="font-weight:400">MOTORSPORT</span></h1><small>3D · 04</small></header>
 <section><article>
 <div class="split"><strong id="track"></strong><small id="length"></small></div>
 <svg viewBox="-226 -42 480 262" id="layout"><path id="route" fill="none" stroke="#d6e6e8" stroke-width="11" stroke-linejoin="round"/><path d="M0 -14V14" stroke="#ff6939" stroke-width="9"/><path d="M17 -9L34 -2L17 5Z" fill="#ff6939"/></svg>
 <div class="row"><button data-track="0">01 วงกว้าง</button><button data-track="1">02 โค้ง S</button></div>
-</article><div>
+<label for="weather">สภาพสนาม</label><div class="row"><select id="weather"><option value="dry">ทางแห้ง</option><option value="wet">ทางเปียก</option><option value="change">แห้ง → เปียก → แห้ง</option></select><button id="limit">ตามจอ</button></div><div class="row" style="margin-top:6px"><button id="auto">เกียร์ออโต้</button><button id="sequential">เกียร์ + / −</button></div><p id="cupTable" hidden></p></article><div>
 <label>01 / SESSION</label>
-<div class="row"><button data-mode="free">ฝึกขับ</button><button data-mode="time">จับเวลา</button><button data-mode="race">แข่งขัน</button></div>
+<div id="sessions"><button data-mode="free">ฝึกขับ</button><button data-mode="time">จับเวลา</button><button data-mode="race">แข่งขัน</button><button data-mode="qual">คัดอันดับ</button><button data-mode="cup">ชิงแชมป์</button><button data-mode="enduro">ระยะยาว</button><button data-mode="duel" style="grid-column:1/-1">ผลัดกันขับ 2 คน · เครื่องเดียว</button></div>
 <p id="desc"></p>
 <label>02 / STEERING</label>
 <div class="row"><button id="assist">ช่วยเลี้ยว</button><button id="manual">เลี้ยวเอง</button></div>
@@ -65,22 +83,22 @@ p{color:#bdc9cb;font-size:14px;line-height:1.6;margin:9px 0}
 <div class="row"><button id="sound">เสียง</button><button id="info">ข้อมูลรถ</button></div>
 </div></section>
 <footer><p id="record"></p><button class="go" id="start">เริ่มขับ　 ↗</button></footer>
-<p>W เร่ง · S เบรก · A / D เลี้ยว · X ถอย · R ตั้งรถ · P พัก 　|　 มือถือแนะนำแนวนอน · Three.js</p>
+<p>W เร่ง · S เบรก · A / D เลี้ยว · X ถอย · Q/E เกียร์ · I พิต · R ตั้งรถ · P พัก 　|　 มือถือแนะนำแนวนอน · Three.js</p>
 </main></div>
 <div id="hud" hidden>
 <div class="data" id="timing"></div>
-<div class="row"><button id="cam">กล้อง</button><button id="reset">ตั้งรถ</button><button id="pause">Ⅱ พัก</button></div>
-<div id="note" hidden></div><div id="stats" hidden></div>
+<div class="row"><button id="pit" hidden>PIT</button><button id="cam">กล้อง</button><button id="reset">ตั้งรถ</button><button id="pause">Ⅱ พัก</button></div>
+<div id="conditions"></div><div id="note" hidden></div><div id="stats" hidden></div>
 <div id="dash"></div>
-<div id="controls"><div id="slider" hidden><span>◀</span><i id="thumb"></i><span>▶</span></div><div id="arrowsPad" class="row"><button data-key="left" aria-label="ซ้าย">◀</button><button data-key="right" aria-label="ขวา">▶</button></div>
+<div id="shifts"><button id="lower">−</button><button id="higher">+</button></div><div id="controls"><div id="slider" hidden><span>◀</span><i id="thumb"></i><span>▶</span></div><div id="arrowsPad" class="row"><button data-key="left" aria-label="ซ้าย">◀</button><button data-key="right" aria-label="ขวา">▶</button></div>
 <div class="row"><button data-key="reverse">ถอย</button><button data-key="brake">เบรก</button><button data-key="gas">เร่ง</button></div></div>
 </div>
 <div id="cover" class="screen" hidden><div id="dialog">
 <small id="status"></small><h2 id="title"></h2><p id="result"></p>
-<button class="go" id="resume">ขับต่อ</button>
-<div class="row"><button id="retry">เริ่มใหม่</button><button id="back">เมนูหลัก</button></div>
+<button class="go" id="next" hidden></button><button class="go" id="resume">ขับต่อ</button>
+<div class="row" style="margin-bottom:8px"><button id="watch">ดูย้อนหลัง</button><button id="csv">ข้อมูล CSV</button></div><div class="row"><button id="retry">เริ่มใหม่</button><button id="back">เมนูหลัก</button></div>
 </div></div>
-<script>
+<div id="replay" hidden><div class="split"><strong id="stamp"></strong><button id="exitReplay">ปิดรีเพลย์</button></div><input id="seek" type="range" min="0" step=".01" aria-label="เวลารีเพลย์"><div class="row"><button id="play">Ⅱ</button><button id="replayCam">สลับกล้อง</button></div></div><script>
 'use strict';
 /* GAME */
 </script></html>

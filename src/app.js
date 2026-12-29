@@ -4,13 +4,15 @@ let analog=false,axis=0,finger=null;
 const names=['North Loop','Switchback'],keys=new Set(),touch=new Map();
 const active=k=>keys.has(k)||[...touch.values()].includes(k);
 const fmt=t=>{const n=Math.round(t*100);return Math.floor(n/6000)+':'+(n%6000/100).toFixed(2).padStart(5,'0')};
-const key=()=>'diao03-'+course+'-'+mode+'-'+Number(assist);
+const key=()=>'diao04-'+Number(sequential)+'-'+weather+'-'+(grid?.join('')||'default')+'-'+course+'-'+mode+'-'+Number(assist);
 function record(){
  try{const n=Number(localStorage.getItem(key()));if(n>0&&Number.isFinite(n))return n}catch{}
  return Infinity;
 }
 function menu(){
  clear();disposeWorld();state='menu';mute();$('home').hidden=false;$('hud').hidden=$('cover').hidden=true;
+ grid=null;duel=null;
+ if(mode==='cup')course=min(season.length,routes.length-1);
  const t=circuit(course);
  $('track').textContent=names[course];$('length').textContent=Math.round(t.length)+' m';
  $('route').setAttribute('d','M'+t.line.map(a=>a.x+','+a.y).join('L')+'Z');
@@ -19,8 +21,9 @@ function menu(){
  for(const [id,on] of Object.entries({manual:!assist,assist,sound:audioOn,info:details,drag:analog,arrows:!analog}))$(id).classList.toggle('on',on);
  $('sound').textContent='เสียง '+(audioOn?'เปิด':'ปิด');
  $('info').textContent='ข้อมูลรถ '+(details?'เปิด':'ปิด');
- $('desc').textContent={race:'แข่ง 3 รอบกับ AI 3 คัน · เริ่มจากอันดับ 4',time:'จับเวลา 2 รอบ · รอบสองแข่งกับเงารอบแรก',free:'ซ้อมได้ไม่จำกัด · เปิดข้อมูลรถเพื่อดูแรงกดล้อ'}[mode];
+ $('desc').textContent={qual:'จับเวลา 1 รอบเทียบ AI แยกวิ่ง แล้วใช้ผลจัดกริดแข่งจริง',cup:'แข่ง 2 สนาม สนามละ 3 รอบ · ตั้งรถแล้วต้องแข่งใหม่',enduro:'5 รอบ ต้องกด PIT ก่อนจบรอบ 4 เพื่อเข้าพิตหนึ่งครั้งช่วงต้นรอบถัดไป มิฉะนั้นถูกตัดสิทธิ์',duel:'คนละ 1 รอบ ผลัดกันเล่น ผู้เล่นสองเห็นรถเงาของผู้เล่นแรก',race:'แข่ง 3 รอบกับ AI 3 คัน · เริ่มจากอันดับ 4',time:'จับเวลา 2 รอบ · รอบสองแข่งกับเงารอบแรก',free:'ซ้อมได้ไม่จำกัด · เปิดข้อมูลรถเพื่อดูแรงกดล้อ'}[mode];
  $('hint').textContent=assist?'กดเร่งค้างให้รถตามแนวโค้งและช่วยเบรก กดซ้ายหรือขวาเพื่อเลือกไลน์แซง':'ควบคุมเองทั้งหมด แตะเลี้ยวสั้น ๆ และเบรกก่อนเข้าโค้ง';
+ weekendMenu();
  if(analog)$('hint').textContent='ลากแถบซ้ายเพื่อปรับมุม ปล่อยนิ้วเพื่อคืนกลาง'+(assist?' · ระบบช่วยเข้าโค้ง':'');
  $('record').textContent=mode==='free'?'ทดสอบอิสระ':(mode==='time'?'รอบเร็วสุด ':'เวลารวมดีสุด ')+(isFinite(record())?fmt(record()):'—');
 }
@@ -66,7 +69,9 @@ function clear(){
  for(const b of document.querySelectorAll('[data-key]'))b.classList.remove('pressed');
 }
 function start(){
- clear();disposeWorld();game=session(course,mode);game.path=[];game.frame=0;state='play';acc=0;last=null;engine();
+ clear();disposeWorld();if(mode==='cup'&&season.length===routes.length){season=[];course=0;saveCup()}
+ game=session(course,mode,weather,grid);configureRun();if(mode==='duel'&&duel)game.ghost=duel.path;
+ game.path=[];game.frame=0;state='play';acc=0;last=null;engine();
  slider.hidden=!analog;$('arrowsPad').hidden=analog;
  $('home').hidden=$('cover').hidden=true;$('hud').hidden=false;$('stats').hidden=!details;
  render(game);hud();
@@ -77,7 +82,7 @@ function finish(done){
  const p=game.cars[0],position=rank(game);
  $('cover').hidden=false;$('resume').hidden=done;
  $('status').textContent=names[course]+' / '+mode.toUpperCase();
- $('title').textContent=done?(mode==='time'?'จบการจับเวลา':'เข้าเส้นชัยอันดับ '+position+' / 4'):'พักการขับ';
+ $('title').textContent=done?(mode==='time'||mode==='duel'||mode==='qual'?'จบการจับเวลา':'เข้าเส้นชัยอันดับ '+position+' / 4'):'พักการขับ';
  const rows=['เวลารวม '+fmt(game.time),...p.times.map((v,i)=>'รอบ '+(i+1)+'   '+fmt(v))];
  if(mode==='time'){
   p.times.forEach((time,i)=>{
@@ -85,7 +90,8 @@ function finish(done){
    rows.push('L'+(i+1)+' · '+a.map((s,j)=>'S'+(j+1)+' '+(s-(a[j-1]||0)).toFixed(2)).join(' / '));
   });
  }
- if(done){
+ finishWeekend(p,rows,done);
+ if(done&&!p.dq&&mode!=='duel'&&mode!=='cup'){
   const value=mode==='time'?min(...p.times):game.time;
   if(game.invalid)rows.push('ใช้การตั้งรถ จึงไม่บันทึกสถิติ');
   else if(value<record()){
@@ -98,8 +104,10 @@ function finish(done){
 function reset(){
  if(state!=='play'||game.count>0)return;
  const c=game.cars[0],i=c.index;
+ if(c.pit)return;
+ const tyres=c.wheels.map(w=>({temp:w.temp,wear:w.wear}));
  Object.assign(c,pose(game.t,i),suspension(),{shift:0,rpm:950,progress:i*game.t.ds,u:0,v:0,r:0,steer:0,gear:1,offset:0,hit:0,ax:0,ay:0});
- game.invalid=true;clear();
+ c.wheels.forEach((w,i)=>Object.assign(w,tyres[i]));game.invalid=true;clear();
 }
 $('start').onclick=$('retry').onclick=start;$('back').onclick=menu;
 $('cam').onclick=()=>changeView();$('pause').onclick=()=>finish(false);
@@ -110,6 +118,8 @@ window.addEventListener('keydown',e=>{
  if(e.code==='KeyP'||e.code==='Escape'){if(state==='pause')$('resume').click();else finish(false);return}
  if(state!=='play')return;
  if(e.code==='KeyR')reset();
+ if(e.code==='KeyI')requestPit();
+ if(e.code==='KeyQ'||e.code==='KeyE')shiftGear(game.cars[0],e.code==='KeyE'?1:-1);
  if(mapping[e.code]){e.preventDefault();keys.add(mapping[e.code])}
 });
 window.addEventListener('keyup',e=>keys.delete(mapping[e.code]));
@@ -125,9 +135,11 @@ for(const b of document.querySelectorAll('[data-key]')){
 window.addEventListener('blur',()=>finish(false));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)finish(false)});
 function tick(){
- const cmd=command(game,axis||(Number(active('right'))-Number(active('left'))),active('gas'),active('brake'),active('reverse'),assist);
+ const pad=padInput();
+ const cmd=command(game,axis||pad?.turn||(Number(active('right'))-Number(active('left'))),active('gas')||pad?.gas,active('brake')||pad?.brake,active('reverse')||pad?.reverse,assist);
  const p=game.cars[0],lap=p.lap;
- if(mode==='time'&&game.count<=0&&game.frame++%12===0&&game.path.length<6000){
+ capture();
+ if((mode==='time'||mode==='duel')&&game.count<=0&&game.frame++%12===0&&game.path.length<6000){
   game.path.push({x:p.x,y:p.y,h:p.h,steer:p.steer,z:p.z,pitch:p.pitch,roll:p.roll,progress:p.progress,id:1});
  }
  simulate(game,cmd);
@@ -139,11 +151,12 @@ function tick(){
 }
 function hud(){
  const p=game.cars[0],t=game.t;
- $('timing').innerHTML=(mode==='race'?'P'+rank(game)+'/4 · ':'')+(mode==='free'?'FREE':'LAP '+min(p.lap+1,game.goal)+'/'+game.goal)+'<br>'+fmt(p.finished?p.times.at(-1):game.time-p.last)+(mode==='free'?'':' · S'+p.gate);
+ $('timing').innerHTML=(game.cars.length>1&&mode!=='qual'?'P'+rank(game)+'/4 · ':'')+(mode==='free'?'FREE':'LAP '+min(p.lap+1,game.goal)+'/'+game.goal)+'<br>'+fmt(p.finished?p.times.at(-1):game.time-p.last)+(mode==='free'?'':' · S'+p.gate);
  $('dash').innerHTML='<strong>'+Math.round(hypot(p.u,p.v)*3.6)+'</strong> km/h<br>'+(p.gear||'R')+' · '+Math.round(p.rpm)+' rpm';
- const note=game.count>0?Math.ceil(game.count):game.time<.8?'GO!':p.hit?'ชน':abs(p.offset)>7?'หลุดทาง':cos(p.h-t.at(p.index).h)<0?'ย้อนทาง':!assist&&p.u>t.at(p.index+4).limit?'เบรก':'';
+ const raceNote=sessionStatus(p);
+ const note=game.count>0?Math.ceil(game.count):game.time<.8?'GO!':raceNote|| (p.hit?'ชน':abs(p.offset)>7?'หลุดทาง':cos(p.h-t.at(p.index).h)<0?'ย้อนทาง':!assist&&p.u>t.at(p.index+4).limit?'เบรก':'');
  $('note').hidden=!note;$('note').textContent=note;
- if(details)$('stats').textContent='STEER '+(p.steer*180/PI).toFixed(1)+'°\nAX '+(p.ax/9.81).toFixed(2)+' g\nAY '+(p.ay/9.81).toFixed(2)+' g\nPITCH '+(p.pitch*180/PI).toFixed(1)+'°\nROLL '+(p.roll*180/PI).toFixed(1)+'°\nZ '+Math.round(p.z*1000)+' mm\n'+p.wheels.map((w,i)=>['FL','FR','RL','RR'][i]+' '+Math.round(w.load)+' N '+Math.round(w.travel*1000)+' mm').join('\n');
+ if(details)$('stats').textContent='STEER '+(p.steer*180/PI).toFixed(1)+'°\nAX '+(p.ax/9.81).toFixed(2)+' g\nAY '+(p.ay/9.81).toFixed(2)+' g\nPITCH '+(p.pitch*180/PI).toFixed(1)+'°\nROLL '+(p.roll*180/PI).toFixed(1)+'°\nZ '+Math.round(p.z*1000)+' mm\n'+p.wheels.map((w,i)=>['FL','FR','RL','RR'][i]+' '+Math.round(w.load)+' N '+Math.round(w.travel*1000)+' mm '+Math.round(w.temp)+'°').join('\n');
  if(gain&&audioOn&&state==='play'){
   motor.frequency.setTargetAtTime(40+p.rpm/35,audio.currentTime,.04);
   gain.gain.value=active('gas')?.045:.018;
@@ -155,8 +168,26 @@ function frame(now){
   if(last!==null)acc+=min(.1,(now-last)/1000);
   last=now;
   while(acc+1e-12>=dt&&state==='play'){tick();acc-=dt}
-  render(game);hud();
- }
+  if(!limited||now-lastPaint>=32||state!=='play'){lastPaint=now;render(game);hud()}
+ }else if(state==='replay')replayFrame(now);
  requestAnimationFrame(frame);
 }
 
+
+$('weather').onchange=e=>{weather=e.target.value;menu()};
+$('limit').onclick=()=>{limited=!limited;menu()};
+$('pit').onclick=requestPit;
+$('watch').onclick=()=>{
+ previousState=state;state='replay';$('cover').hidden=$('hud').hidden=true;$('replay').hidden=false;
+ $('seek').max=game.samples.length-1;cursor=0;playing=true;playTime=performance.now();
+};
+$('exitReplay').onclick=closeReplay;
+$('replayCam').onclick=changeView;
+$('play').onclick=()=>{if(cursor>=game.samples.length-1)cursor=0;playing=!playing};
+$('seek').oninput=e=>{cursor=+e.target.value;playing=false};
+$('csv').onclick=csvExport;
+
+$('auto').onclick=()=>{sequential=false;menu()};
+$('sequential').onclick=()=>{sequential=true;menu()};
+$('higher').onclick=()=>shiftGear(game.cars[0],1);
+$('lower').onclick=()=>shiftGear(game.cars[0],-1);

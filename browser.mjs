@@ -61,6 +61,35 @@ function check(){
    if(m==='time')verify(seen,'ghost');
    $('back').click();
   }
+  function complete(){
+   press('gas',20);
+   for(let j=0;j<45000&&state==='play';j++)tick();
+   verify(state==='done','new mode finish '+mode);
+   render(game);verify(!failed,'3D '+mode);
+  }
+  $('sequential').click();choose('free');$('start').click();
+  $('higher').click();verify(game.cars[0].gear===2,'manual gear');
+  $('pause').click();$('back').click();$('auto').click();
+  choose('qual');$('start').click();complete();
+  const q=order(game);$('next').click();
+  verify(mode==='race'&&rank(game)===q.indexOf(0)+1,'qualifying grid');
+  $('pause').click();$('back').click();
+  choose('duel');$('start').click();complete();$('next').click();
+  verify(game.ghost?.length>0,'handoff ghost');complete();
+  $('back').click();choose('cup');$('start').click();complete();
+  verify(season.length===1&&scores().includes('คะแนน'),'cup scores');
+  $('next').click();verify(course===1,'cup course');
+  $('start').click();complete();verify(season.length===2,'cup finish');
+  $('back').click();choose('enduro');$('weather').value='change';$('weather').onchange({target:$('weather')});
+  $('start').click();$('pit').click();verify(game.cars[0].requested,'pit requested');
+  press('gas',9);
+  for(let j=0;j<1200;j++)tick();
+  $('pause').click();const before=JSON.stringify(game.cars);
+  $('watch').click();replayFrame(performance.now());$('seek').value=25;$('seek').oninput({target:$('seek')});
+  replayFrame(performance.now());$('exitReplay').click();
+  verify(!failed&&before===JSON.stringify(game.cars)&&state==='pause','replay restore');
+  $('resume').click();complete();
+  verify(game.cars[0].stops===1&&!game.cars[0].dq,'pit finish');
   document.body.dataset.pass='ok';
  }catch(error){document.body.dataset.failure=error.stack}
 }

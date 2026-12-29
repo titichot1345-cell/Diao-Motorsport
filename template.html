@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="th"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>DIAO Motorsport • Race Weekend</title>
+<style>
+*{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#080e18;color:#f6fafc;font:15px system-ui,sans-serif;user-select:none;overflow:hidden}
+canvas,#menu,#cover,#hud{position:fixed;inset:0;width:100%;height:100%}
+[hidden]{display:none!important}
+#menu{overflow:auto;background:linear-gradient(90deg,#080e18f7 0%,#080e18de 34%,transparent 72%);padding:4vh 5vw}
+.logo{font:italic 1000 24px Arial;letter-spacing:-1px}.logo b,em{color:#cfff3c}small{font:bold 11px monospace;letter-spacing:1.5px;color:#b5c1ce}
+h1,h2,p{margin:0}h1{font:italic 1000 clamp(35px,5vw,70px)/1 Arial;letter-spacing:-2px;margin:3vh 0 2vh}
+#panel{width:min(440px,48vw)}nav,#cars,.row{display:flex;gap:6px;flex-wrap:wrap}
+button{border:1px solid #ffffff35;color:inherit;background:#101928db;border-radius:7px;padding:9px 13px;cursor:pointer;font:bold 14px system-ui}
+button:hover,button:focus-visible{border-color:white}
+button.on{color:#d6ff5a;border-color:#d6ff5a;background:#233029}
+#events{display:grid;gap:6px;margin:14px 0}
+#events button{display:flex;align-items:center;text-align:left;gap:14px;width:100%;padding:10px 15px}
+#events strong{font:italic 900 18px Arial;flex:1}#events i{font:bold 12px monospace;color:#9baab6}
+#detail{font-size:14px;line-height:1.55;margin:10px 0;color:#e1e9f0}
+.go{background:#cfff3c;color:#111920;border:0;font-size:17px;padding:12px 24px}
+#start{width:100%;display:flex;justify-content:space-between}
+#tips{font-size:12px;margin:12px 0;color:#c1ccda}
+#hud{pointer-events:none;padding:14px;display:flex;justify-content:space-between;align-items:start}
+#hud button,#pad button{pointer-events:auto;touch-action:none}
+.readout,#speed{background:#06101ee0;border-radius:9px;padding:10px 14px;font:700 clamp(13px,2vw,20px) monospace;line-height:1.55}
+#speed{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);text-align:center;min-width:114px}
+#speed b{font:italic 900 32px Arial}#bar{height:4px;background:#55e6fe;margin-top:4px}
+#msg{position:absolute;top:24%;width:100%;left:0;text-align:center;font:italic 900 clamp(24px,5vw,68px) system-ui;text-shadow:0 2px 9px #000}
+#pad{position:absolute;bottom:4%;left:3%;right:3%;display:flex;justify-content:space-between}
+#pad button{height:clamp(54px,12vh,90px);min-width:clamp(48px,9vw,100px);font-size:20px;background:#101723bb}
+#pad .pressed{background:#cfff3c;color:#080e18}
+#pad #boost{position:absolute;bottom:110%;right:0;height:40px;font-size:14px}
+#cover{display:grid;place-items:center;background:#030919b5;overflow:auto}
+#box{padding:28px;background:#101827;border:1px solid #49505b;border-radius:16px;width:min(92%,420px)}
+h2{font:italic 900 34px Arial;margin:12px 0}#summary{margin:14px 0 22px;line-height:1.8;white-space:pre-line}
+@media(max-width:680px) and (orientation:portrait){
+#menu{background:linear-gradient(0deg,#080e18 45%,#080e18ac 65%,transparent 85%);padding:18px 4vw}
+#panel{width:100%;margin-top:29vh}h1{display:none}nav button{flex:1;padding:8px 4px}
+#events button{padding:8px 10px}#events strong{font-size:16px}
+#speed{bottom:16%}#hud{padding:7px}.readout{padding:8px;font-size:12px}#pad button{min-width:60px}
+}
+@media(max-height:550px){#menu{padding:10px 3vw}h1,#tips{display:none}nav{margin-top:7px}button{padding:5px 9px}#events{margin:7px 0;gap:3px}#events button{padding:5px 10px}#events strong{font-size:15px}#detail{margin:5px 0;font-size:12px}#start{padding:7px 12px}#speed{padding:4px 9px;bottom:2%}#speed b{font-size:21px}}
+</style>
+<canvas id="view"></canvas><canvas id="track3d" hidden></canvas>
+<section id="menu"><div class="logo"><b>///</b> DIAO <small>MOTORSPORT</small></div>
+<div id="panel"><h1>RACE <em>WEEKEND</em></h1><nav id="tabs"></nav><div id="events"></div><div id="cars"></div><p id="detail"></p>
+<div class="row" style="margin:8px 0"><button id="full">3D · Three.js</button><button id="flat">2.5D · เบาเครื่อง</button></div><small id="notice" role="status"></small><button class="go" id="start">เริ่มแข่ง <span>START　↗</span></button>
+<p id="tips">WASD / ลูกศร · C กล้อง · Shift บูสต์ WEC · P พักเกม<br>มือถือใช้ปุ่มบนจอ แนะนำให้เล่นแนวนอน</p></div></section>
+<section id="hud" hidden><div class="readout" id="pos"></div><div class="readout" id="time"></div><button id="camera">กล้อง</button><button id="pause">Ⅱ พัก</button>
+<div id="msg"></div><div id="speed"><b id="km"></b> km/h<div id="bar"></div></div>
+<div id="pad"><div><button data-key="left">◀</button> <button data-key="right">▶</button></div>
+<button id="boost" data-key="boost">⚡ BOOST</button>
+<div><button data-key="brake">เบรก</button> <button data-key="gas">เร่ง</button></div></div></section>
+<section id="cover" hidden><div id="box"><small id="track"></small><h2 id="title"></h2><p id="summary"></p><div class="row"><button class="go" id="resume">ขับต่อ</button><button id="restart">เริ่มใหม่</button><button id="back">เลือกสนาม</button></div></div></section>
+<script id="three">/*THREE_LIBRARY*/</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('view'),ctx=canvas.getContext('2d');
+/*RACE_SCENE*/
+let use3D=true,renderer=null,stage=null,look=0;
+function quality(enabled){
+ use3D=enabled;
+ $('full').className=enabled?'on':'';
+ $('flat').className=enabled?'':'on';
+}
+$('full').onclick=()=>quality(true);
+$('flat').onclick=()=>quality(false);
+quality(true);
+function shutdown(){
+ if(stage){stage.dispose();stage=null}
+ $('track3d').hidden=true;canvas.hidden=false;
+}
+function loadStage(){
+ shutdown();look=0;
+ if(use3D){
+  try{
+   if(!renderer){
+    renderer=new THREE.WebGLRenderer({canvas:$('track3d'),antialias:true,alpha:false});
+    $('track3d').addEventListener('webglcontextlost',e=>{
+     e.preventDefault();shutdown();quality(false);$('camera').hidden=true;
+     $('notice').textContent='WebGL หยุดทำงาน เปลี่ยนเป็น 2.5D';
+     if(mode==='race')overlay(false);
+    });
+   }
+   stage=raceWorld(THREE,eventId,car,rivals);
+   resize();stage.sync(player,rivals,w/h,look);
+   renderer.render(stage.world,stage.camera);
+   canvas.hidden=true;$('track3d').hidden=false;$('notice').textContent='';
+  }catch(error){
+   console.warn(error);shutdown();quality(false);
+   $('notice').textContent='เครื่องนี้เริ่ม WebGL ไม่ได้ จึงใช้ 2.5D';
+  }
+ }
+ $('camera').hidden=!stage;
+}
+$('camera').onclick=()=>{look=1-look};
+const tracks=[
+ ['Harbour Street','GT3',2040,2,1.15,'สนามเมืองแคบ กำแพงชิดขอบทาง'],
+ ['Summit GP','F1',2860,3,1,'ทางตรงความเร็วสูง สลับโค้งต่อเนื่อง'],
+ ['Cape Circuit','GT3',2460,2,1.05,'สนามริมทะเล โค้งยาวและพื้นหญ้า'],
+ ['Midnight 24','WEC',3940,3,.82,'แข่งกลางคืน ใช้บูสต์ไฮบริดบนทางตรง'],
+ ['Union Grand Prix','Mixed',3100,3,.95,'แข่งร่วมกัน 3 คลาส เลือกรถของคุณ']
+];
+const spec={GT3:[286,10,22,'#21e9dd'],F1:[348,14,29,'#ff5138'],WEC:[324,12,25,'#ffd340']};
+const classes=Object.keys(spec),clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+let mode='menu',eventId=0,car='GT3',filter='ALL',w,h,player,rivals,count,elapsed,lastLap,best,laps,energy,rank,hit,oldBest;
+const keys=new Set(),touch=new Map(),held=k=>keys.has(k)||[...touch.values()].includes(k);
+function resize(){
+ w=innerWidth;h=innerHeight;const r=Math.min(devicePixelRatio||1,1.6);
+ if(renderer){renderer.setPixelRatio(Math.min(r,1.35));renderer.setSize(w,h,false)}
+ canvas.width=w*r;canvas.height=h*r;ctx.setTransform(r,0,0,r,0,0);
+}
+onresize=resize;resize();
+function button(parent,label,active,act){
+ const b=document.createElement('button');b.innerHTML=label;b.className=active?'on':'';b.onclick=act;$(parent).append(b);
+}
+function menu(){
+ shutdown();
+ mode='menu';$('menu').hidden=false;$('hud').hidden=$('cover').hidden=true;
+ for(const id of ['tabs','events','cars'])$(id).replaceChildren();
+ for(const t of ['ALL',...classes,'Mixed'])button('tabs',t==='ALL'?'ทั้งหมด':t,t===filter,()=>{
+   filter=t;select(t==='ALL'?0:tracks.findIndex(a=>a[1]===t));
+ });
+ tracks.forEach(([name,type],i)=>{
+   if(filter==='ALL'||filter===type)button('events','<i>0'+(i+1)+'</i><strong>'+name+'</strong>'+type,i===eventId,()=>select(i));
+ });
+ const [,type,length,n,,tip]=tracks[eventId];
+ if(type==='Mixed')for(const c of classes)button('cars',c,c===car,()=>{car=c;menu()});
+ $('detail').textContent=tip+' · '+(length/1000).toFixed(2)+' กม. × '+n+' รอบ · '+spec[car][0]+' km/h';
+}
+function select(i){eventId=i;car=tracks[i][1]==='Mixed'?'GT3':tracks[i][1];menu()}
+function curve(s){
+ if(stage)return stage.course.bend(s);
+ const a=2*Math.PI*s/tracks[eventId][2],k=eventId;
+ return tracks[k][4]*(.58*Math.sin((4+k)*a)+.45*Math.sin((7+k)*a)+.21*Math.sin((11+2*k)*a));
+}
+const fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0');
+const recordKey=()=> 'diao-v1-'+(stage?'3d-':'')+eventId+'-'+car;
+function clearKeys(){keys.clear();touch.clear();document.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'))}
+function start(){
+ clearKeys();mode='race';$('menu').hidden=$('cover').hidden=true;$('hud').hidden=false;
+ $('boost').hidden=$('bar').hidden=car!=='WEC';
+ player={s:0,x:0,v:0};count=3;elapsed=lastLap=laps=hit=0;best=Infinity;energy=1;rank=8;oldBest=Infinity;
+
+ rivals=Array.from({length:7},(_,i)=>({s:9+9*i,x:i%2?.42:-.42,v:0,type:eventId===4?classes[i%3]:car,i}));
+ loadStage();
+ try{oldBest=Number(localStorage.getItem(recordKey()))||Infinity}catch{}
+}
+function overlay(done){
+ clearKeys();mode=done?'done':'pause';$('cover').hidden=false;$('resume').hidden=done;
+ $('track').textContent=tracks[eventId][0]+' / '+car;
+ $('title').textContent=done?'FINISH  P'+rank+' / 8':'PAUSED';
+ let text='เวลารวม '+fmt(elapsed)+'  ·  ครบรอบ '+laps+' / '+tracks[eventId][3];
+ if(isFinite(best))text+='\nรอบเร็วที่สุด '+fmt(best);
+ if(done){
+  if(elapsed<oldBest){try{localStorage.setItem(recordKey(),elapsed)}catch{}text+='\nทำเวลารวมดีที่สุดครั้งใหม่'}
+  else text+='\nสถิติเดิม '+fmt(oldBest);
+ }
+ $('summary').textContent=text;
+}
+function step(dt){
+ if(mode!=='race')return;
+ if(count>0){count=Math.max(0,count-dt);return}
+ elapsed+=dt;hit=Math.max(0,hit-dt);
+ const p=player,[limit,acc,brake]=spec[car],bend=curve(p.s);
+ const boost=car==='WEC'&&held('boost')&&held('gas')&&energy>0&&!held('brake');
+ energy=clamp(energy+dt*(boost?-.16:held('brake')?.09:.008),0,1);
+ const cap=limit/3.6,off=Math.abs(p.x)>.9;
+ let power=held('brake')?-brake:held('gas')?acc*(1-.61*(p.v/cap)**2):-2.6;
+ if(boost)power+=9;
+ if(off)power-=14;
+ if(Math.abs(bend)*(p.v/cap)**2>.65)power-=8;
+ if(p.v>cap&&!boost)power=Math.min(-4,power);
+ p.v=clamp(p.v+power*dt,0,cap+(boost?8:Math.max(0,p.v-cap)));
+ const steer=Number(held('right'))-Number(held('left'));
+ p.x+=dt*(steer*Math.min(1,p.v/9)*(1.65+.4*p.v/cap)-bend*3.28*(p.v/cap)**2);
+ const edge=eventId===0?.94:stage?1.17:1.24;
+ if(Math.abs(p.x)>edge){p.x=Math.sign(p.x)*edge;if(hit===0){p.v*=.69;hit=.55}}
+ p.s+=p.v*dt;
+ const length=tracks[eventId][2],finish=length*tracks[eventId][3];
+ for(const a of rivals){
+  const [v,drive]=spec[a.type],target=v/3.6*(.78+.019*a.i-.30*Math.abs(curve(a.s+56)));
+  a.v+=clamp(target-a.v,-20*dt,drive*(.71+.025*a.i)*dt);
+  a.s+=a.v*dt;
+  a.x=(a.i%2?.45:-.45)+.17*Math.sin(a.s/135+a.i);
+  const gap=((a.s-p.s+length/2)%length+length)%length-length/2;
+  if(Math.abs(gap)<4.5&&Math.abs(a.x-p.x)<.26&&hit===0){
+   p.x=clamp(a.x+(p.x<a.x?-.29:.29),-edge,edge);
+   if(gap>0)p.v*=.85;hit=.35;
+  }
+ }
+ rank=1+rivals.filter(a=>a.s>p.s).length;
+ if(p.s>=(laps+1)*length){
+  best=Math.min(best,elapsed-lastLap);lastLap=elapsed;laps++;
+  if(p.s>=finish)overlay(true);
+ }
+}
+const palettes=[
+ ['#69bfde','#ffdea8','#52667c','#666d75','#b4bccc'],
+ ['#58a6db','#fff1bf','#887864','#548346','#89994f'],
+ ['#58c3e0','#e1f7fc','#398699','#3388ae','#568e40'],
+ ['#070f29','#734674','#131933','#15252d','#182833'],
+ ['#80446c','#ffab70','#44345a','#805544','#877141']
+];
+function rect(x,y,b,d,c){ctx.fillStyle=c;ctx.fillRect(x,y,b,d)}
+function poly(c,...v){
+ ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(v[0],v[1]);
+ for(let i=2;i<v.length;i+=2)ctx.lineTo(v[i],v[i+1]);
+ ctx.closePath();ctx.fill();
+}
+function oval(x,y,a,b,c){
+ ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,a,b,0,0,Math.PI*2);ctx.fill()
+}
+function vehicle(x,y,size,type,color,turn=0){
+ ctx.save();ctx.translate(x,y);ctx.scale(size/200,size/200);ctx.rotate(turn*.035);
+ const dark='#0b101b',metal='#313c4b',light='#e8fbff',f=type==='F1',proto=type==='WEC';
+ oval(0,-4,111,14,'#05091399');
+ for(const sign of [-1,1]){
+  ctx.save();ctx.scale(sign,1);
+  rect(61,-60,36,59,dark);rect(65,-58,26,52,'#1a202b');
+  for(let i=0;i<3;i++)rect(69+i*8,-56,2,48,dark);
+  if(f){rect(20,-32,55,7,metal);poly(dark,18,-52,69,-30,69,-25,18,-43)}
+  ctx.restore()
+ }
+ if(f){
+  poly(color,-61,-32,-43,-58,-22,-63,-14,-89,14,-89,22,-63,43,-58,61,-32,34,-11,-34,-11);
+  rect(-8,-86,16,24,dark);rect(-66,-17,132,11,dark);rect(-23,-54,46,43,metal);
+  rect(-9,-39,18,17,dark);rect(-6,-35,12,10,'#ff3939');
+ }else{
+  const top=proto?-74:-97;
+  poly(color,-93,-25,-96,-54,-69,-61,-46,top,46,top,69,-61,96,-54,93,-25);
+  poly('#10212f',-58,-62,-42,top+6,42,top+6,58,-62);
+  poly('#38576a',-50,-66,-40,top+8,33,top+8,-17,-66);
+  rect(-41,top,12,top===-97?4:3,light);
+  for(const s of [-1,1]){
+   ctx.save();ctx.scale(s,1);
+   rect(65,-69,21,7,dark);rect(74,-73,14,8,color);
+   poly(color,0,-53,67,-68,96,-63,99,-26,91,-11,0,-15);
+   poly('#0003',0,-37,93,-46,91,-20,0,-17);
+   poly(dark,3,-47,94,-57,90,-38,3,-31);
+   poly('#ff2635',27,-45,90,-53,86,-44,28,-39);
+   rect(45,-46,38,2,'#ffb0ab');
+   poly(dark,0,-24,95,-33,92,-10,0,-8);
+   for(let i=1;i<5;i++)rect(14*i,-23,3,16,metal);
+   oval(73,-21,9,7,metal);oval(73,-21,6,5,dark);
+   ctx.restore()
+  }
+  rect(-21,-39,42,10,light);rect(-18,-36,36,4,dark);
+  if(proto){rect(-5,-88,10,39,dark);rect(-88,-54,176,4,'#ff3135')}
+ }
+ const wing=f?62:101;
+ for(const s of [-1,1])rect(s*36-3,-74,6,37,dark);
+ rect(-wing,-81,2*wing,13,dark);rect(-wing,-81,2*wing,3,color);
+ for(const s of [-1,1])rect(s*wing-3,-85,6,22,color);
+ ctx.font='italic 900 10px Arial';ctx.fillStyle=light;ctx.textAlign='center';ctx.fillText('D I A O',0,-70);
+ ctx.restore();
+}
+function scene(){
+ if(stage){
+  stage.sync(player,rivals,w/h,look);renderer.render(stage.world,stage.camera);
+  updateHUD(player);return;
+ }
+ const preview=mode==='menu',p=preview?{s:60,x:0,v:0}:player;
+ const small=w<=680&&h>w,cy=preview&&small?h*.16:h*.38;
+ const cx=preview&&!small?w*.74:w*.5;
+ const size=Math.min(w*(preview?(small?.78:.37):.185),h*(preview?(small?.3:.66):.25));
+ const base=preview?(small?h*.32:h*.72):h*.80;
+ const width=Math.min(w*.6,h*.94);
+ const [sky,low,hill,land,grass]=palettes[eventId],night=eventId===3;
+ const grad=ctx.createLinearGradient(0,0,0,cy);grad.addColorStop(0,sky);grad.addColorStop(1,low);
+ rect(0,0,w,cy+2,grad);oval(w*.78,cy*.51,h*.044,h*.044,night?'#f8f9ff':'#fff3ca');
+ for(let j=0;j<24;j++){
+  const x=j*w/21-w*.05,y=cy*(.76+.13*Math.sin(j*19));
+  if(eventId===0||eventId===4){
+   rect(x,y,w/18,cy-y+1,hill);
+   for(let n=1;n<5;n++)rect(x+4,y+5*n,w/35,2,'#ffefad88');
+  }else poly(hill,x-w/10,cy+2,x,y,x+w/9,cy+2);
+ }
+ rect(0,cy,w,h,land);
+ const points=[],length=tracks[eventId][2];
+ let bend=0,dx=0;
+ let previous=0;
+ for(let d=0;d<=356;d=d===0?4-p.s%4:d+4){
+  const delta=(d-previous)/4;
+  dx+=curve(p.s+d)*.0058*delta;bend+=dx*delta;previous=d;
+  const k=12/(12+d);
+  points.push({x:cx+width*k*(bend-p.x),y:cy+(base-cy)*k,r:width*k,d});
+
+ }
+ function strip(a,b,left,right,c){
+  poly(c,a.x+a.r*left,a.y+1,a.x+a.r*right,a.y+1,b.x+b.r*right,b.y-1,b.x+b.r*left,b.y-1);
+ }
+ const cars=preview?[]:rivals.map(a=>({...a,d:((a.s-p.s)%length+length)%length})).filter(a=>a.d<352).sort((a,b)=>b.d-a.d);
+ const n=points[0];
+ rect(0,base,w,h-base,grass);rect(n.x-width,base,width*2,h-base,night?'#242837':'#424957');
+ for(let i=points.length-2;i>=0;i--){
+  const a=points[i],b=points[i+1],s=p.s+(a.d+b.d)/2,band=Math.floor(s/12)%2;
+  if(eventId!==2)rect(0,b.y,w,a.y-b.y+1,band?grass:land);
+  strip(a,b,-1,1,night?(band?'#262c3a':'#242837'):(band?'#444b56':'#424957'));
+  if(!preview&&s%length<4){
+   for(let j=0;j<20;j++)strip(a,b,-1+j*.1,-.9+j*.1,j%2?'#f7fafc':'#131b26');
+   if(a.r>16){
+    rect(a.x-a.r*1.12,a.y-a.r*.71,a.r*2.24,a.r*.16,'#0a1422');
+    for(const t of [-1,1])rect(a.x+t*a.r*1.1,a.y-a.r*.6,a.r*.04,a.r*.6,'#192432');
+    ctx.fillStyle='#cfff3c';ctx.textAlign='center';ctx.font='italic 900 '+a.r*.116+'px Arial';ctx.fillText('DIAO   /   MOTORSPORT',a.x,a.y-a.r*.59);
+   }
+  }
+  for(const side of [-1,1]){
+   strip(a,b,side*.957,side*1.055,Math.floor(s/4)%2?'#ef4939':'#f6f6ed');
+   strip(a,b,side*.94,side*.954,'#fff');
+   if(band)strip(a,b,side*.49,side*.5,'#fff6');
+   const x=a.x+side*a.r*1.28;
+   if(eventId===0||night){
+    const m=eventId===0?1.065:1.22;
+    poly(band?'#697688':'#495465',a.x+side*m*a.r,a.y,b.x+side*m*b.r,b.y,b.x+side*m*b.r,b.y-b.r*.19,a.x+side*m*a.r,a.y-a.r*.19);
+   }
+   if(Math.floor(s/4)%7===0){
+    const r=a.r;
+    if(night||eventId===0){
+     rect(x,a.y-r*.84,r*.018,r*.84,'#182536');oval(x,a.y-r*.84,r*.055,r*.025,'#fffddd');
+    }else if(eventId!==2||side===1){
+     rect(x,a.y-r*.34,r*.04,r*.34,'#463f33');
+     poly('#183f36',x-r*.13,a.y-r*.14,x,a.y-r*.69,x+r*.16,a.y-r*.14);
+    }
+   }
+  }
+  while(cars.length&&cars[0].d>=a.d){
+   const c=cars.shift(),t=(c.d-a.d)/(b.d-a.d);
+   vehicle(a.x+(b.x-a.x)*t+(a.r+(b.r-a.r)*t)*c.x,a.y+(b.y-a.y)*t,(a.r+(b.r-a.r)*t)*.28,c.type,['#ffad20','#ef4337','#00a7fa','#eeeeee','#bd78ff','#a4de32','#fe6891'][c.i]);
+  }
+ }
+ vehicle(cx,base,size,car,spec[car][3],preview?0:Number(held('right'))-Number(held('left')));
+ if(!preview)updateHUD(p);
+}
+function updateHUD(p){
+ $('km').textContent=Math.round(p.v*3.6);
+ $('pos').innerHTML=car+'　P'+rank+'/8<br>LAP '+Math.min(laps+1,tracks[eventId][3])+'/'+tracks[eventId][3];
+ $('time').innerHTML=fmt(elapsed)+'<br>BEST '+(isFinite(best)?fmt(best):'--:--.--');
+ $('bar').style.width=energy*100+'%';
+ $('msg').textContent=count>0?Math.ceil(count):elapsed<.75?'GO!':hit?'ระวังชน':Math.abs(p.x)>.9?'ออกนอกทาง':Math.abs(curve(p.s+60))>.78&&p.v>43?'เบรก '+(curve(p.s+60)>0?'↱':'↰'):'';
+}
+$('start').onclick=$('restart').onclick=start;
+$('pause').onclick=()=>overlay(false);
+$('resume').onclick=()=>{mode='race';$('cover').hidden=true};
+$('back').onclick=menu;
+const map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ShiftLeft:'boost',ShiftRight:'boost'};
+onkeydown=e=>{
+ if(mode==='menu')return;
+ if(e.code==='KeyC'&&!e.repeat&&stage)look=1-look;
+ if((e.code==='KeyP'||e.code==='Escape')&&!e.repeat){
+  if(mode==='race')overlay(false);else if(mode==='pause')$('resume').click();
+ }
+ if(map[e.code]&&mode==='race'){e.preventDefault();keys.add(map[e.code])}
+};
+onkeyup=e=>keys.delete(map[e.code]);
+for(const b of document.querySelectorAll('[data-key]')){
+ b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);touch.set(e.pointerId,b.dataset.key);b.classList.add('pressed')};
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{touch.delete(e.pointerId);b.classList.remove('pressed')};
+}
+onblur=()=>{if(mode==='race')overlay(false)};
+document.onvisibilitychange=()=>{if(document.hidden&&mode==='race')overlay(false)};
+let prev=0,acc=0;
+function frame(now){
+ acc+=Math.min(.1,(now-prev)/1000);prev=now;
+ while(acc>=1/120){step(1/120);acc-=1/120}
+ scene();requestAnimationFrame(frame);
+}
+menu();requestAnimationFrame(frame);
+</script></html>

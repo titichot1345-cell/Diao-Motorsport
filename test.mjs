@@ -43,3 +43,29 @@ for(const [i,type] of [[0,'GT3'],[1,'F1'],[2,'GT3'],[3,'WEC'],[4,'GT3'],[4,'F1']
  items.restart.click();assert.equal(run('player.s'),0);items.pause.click();items.back.click();assert.equal(run('mode'),'menu');
 }
 }
+
+const records=new Map();
+world.localStorage={getItem:k=>records.get(k),setItem:(k,v)=>records.set(k,v)};
+items.solo.click();
+assert.equal(run('fmt(59.999)'),'1:00.00');
+for(const dim of ['flat','full']){
+ items[dim].click();items.start.click();
+ assert.equal(run('rivals.length'),0);
+ assert.equal(run('reference'),null);
+ run('count=0;scene()');
+ for(let j=1;j<=9;j++){
+  run('player.s=tracks[eventId][2]*'+j+'/3+0.01;elapsed='+j+'*10;step(1/120);scene()');
+  assert.equal(run('splits.length'),j%3);
+  if(j===4)assert.match(run('splitLabel'),/S1 -0.01/);
+ }
+ assert.equal(run('mode'),'done');
+ assert.equal(run('history.length'),3);
+ assert.equal(items.title.textContent,'TIME TRIAL');
+ items.restart.click();
+ assert.equal(run('reference.length'),3);
+ assert.equal(run('history.length'),0);
+ items.pause.click();items.back.click();
+}
+assert.equal(records.size,2);
+items.grid.click();items.start.click();
+assert.equal(run('rivals.length'),7);

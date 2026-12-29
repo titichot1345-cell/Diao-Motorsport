@@ -29,6 +29,10 @@ function exercise(){
    if(mode!=='menu')throw Error('Menu not restored');
    report.textContent+=' '+i+'='+colors.size;
   }
+  $('solo').click();$('start').click();
+  if(!stage||rivals.length)throw Error('Solo grid');
+  count=0;player.s=tracks[eventId][2]/3+1;step(1/120);scene();
+  if(!$('pos').textContent.includes('S1 ')||!$('time').textContent.includes('PB '))throw Error('Trial HUD');
   report.dataset.status='passed';
  }catch(error){report.textContent+=' '+error.stack;report.dataset.status='failed'}
 }

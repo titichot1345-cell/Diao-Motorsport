@@ -1,7 +1,0 @@
---- a/.agents/skills/systematic-debugging/SKILL.md
-+++ b/.agents/skills/systematic-debugging/SKILL.md
-@@ -1,3 +1,3 @@
- ---
--name: Systematic Debugging
-+name: systematic-debugging
- description: Four-phase debugging framework that ensures root cause investigation before attempting fixes. Never jump to solutions.

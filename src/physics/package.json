@@ -1,5 +1,0 @@
-{
-  "type": "module",
-  "private": true,
-  "description": "Marks src/physics as ES modules for Node without changing the root package.json"
-}

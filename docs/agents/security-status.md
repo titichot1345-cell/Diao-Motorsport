@@ -1,5 +1,0 @@
-# Security review 2026-12-27
-
-Blocked. Fresh local run on the Phase 0 preparation branch (toolchain agent): `npm --prefix .ci audit` reported 0 vulnerabilities in the CI lock. `npm run test:security` reported 13 affected entries in the legacy `.tools` npm lock (2 low, 11 moderate; total 13) including the SpannerCG-related dependency chain. Python closure audit: 56 packages, 0 known findings, 0 skipped. The security gate exits nonzero until legacy lock advisories are resolved or formally accepted under review. SpannerCG remains isolated from automation. Do not call this gate a pass. Recheck upstream fixes before any release.
-
-Separate CI lock has zero reported findings in this run. Scans do not cover unknown issues, every upstream script, the host environment or browser binaries. Playwright/Chromium is used for browser smoke tests only.

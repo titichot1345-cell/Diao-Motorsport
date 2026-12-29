@@ -26,6 +26,7 @@ async function check(){
   a.eval('game.count=0');
   await wait(()=>b.eval('game.cars.every(c=>c.u>1)'),'both moving');
   if(Math.abs(b.eval('game.cars[0].progress')-a.eval('game.cars[1].progress'))>10)throw Error('sync');
+  await wait(()=>[a,b].every(w=>w.eval('Number.isFinite(pingMs)')),'network RTT');
   a.eval('game.cars[1].finished=game.time');
   await wait(()=>b.eval("state==='done'")&&a.eval("state==='done'"),'end');
   if(!b.document.getElementById('title').textContent.startsWith('ชนะ')||!a.document.getElementById('title').textContent.startsWith('แพ้'))throw Error('result');

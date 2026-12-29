@@ -58,7 +58,13 @@ function check(){
     tick();if(j%1800===0){render(game);hud();verify(!failed&&world,"renderer");if(game.ghost&&world.scene.children.at(-1).visible)seen=true}
    }
    verify(state==='done'&&Number.isFinite(record()),'finish '+m);
-   if(m==='time')verify(seen,'ghost');
+   if(m==='time'){
+    verify(seen&&game.cars[0].times.length===3,'ghost');
+    const best=game.fastest;
+    $('retry').click();
+    verify(game.ghost?.length>0&&game.fastest===best,'personal ghost restore');
+    $('pause').click();
+   }
    $('back').click();
   }
   function complete(){
@@ -85,11 +91,17 @@ function check(){
   press('gas',9);
   for(let j=0;j<1200;j++)tick();
   $('pause').click();const before=JSON.stringify(game.cars);
-  $('watch').click();replayFrame(performance.now());$('seek').value=25;$('seek').oninput({target:$('seek')});
+  $('watch').click();$('rate').click();verify(replayRate===.5,'slow motion');
+  replayFrame(performance.now());$('seek').value=25;$('seek').oninput({target:$('seek')});
   replayFrame(performance.now());$('exitReplay').click();
   verify(!failed&&before===JSON.stringify(game.cars)&&state==='pause','replay restore');
   $('resume').click();complete();
   verify(game.cars[0].stops===1&&!game.cars[0].dq,'pit finish');
+  $('back').click();
+  $('distance').value=stopDistance(.8);$('fitStop').click();
+  $('start').click();verify(mode==='free'&&Math.abs(calibration.brakeScale-.8)<.01,'brake fit');
+  $('pause').click();$('back').click();$('defaultFit').click();
+  choose('race');$('start').click();verify(calibration.brakeScale===1,'race isolation');
   document.body.dataset.pass='ok';
  }catch(error){document.body.dataset.failure=error.stack}
 }

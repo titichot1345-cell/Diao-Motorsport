@@ -14,13 +14,15 @@ $('trace').onchange=async e=>{
  }catch(err){$('fit').textContent=err.message}
 };
 $('applyFit').onclick=()=>{
- practiceLaunch=proposal.launch;mode='free';sequential=false;weather='dry';menu();
+ $('rubber').value='street';practiceLaunch=proposal.launch;mode='free';sequential=false;weather='dry';menu();
  $('applyFit').hidden=true;$('fit').textContent+='\nใช้แล้วเฉพาะฝึกขับจนกว่าจะปิดหน้า';
 };
 $('defaultFit').onclick=()=>{
+ practiceBrake=1;$('distance').value='';$('stopping').textContent='';
  practiceLaunch=.762;$('trace').value='';$('applyFit').hidden=true;$('fit').textContent='คืนค่าอ้างอิงแล้ว';
 };
 
+let pingMs=null,pingSent=0;
 let peer,pipe,host=false,previous,ready=false,remoteInput,lastReceived,deadline;
 const netNote=s=>$('network').textContent=s;
 function sendNet(packet){
@@ -59,7 +61,7 @@ async function signal(action){
  let pc;
  try{
   const type=action==='answer'?'offer':'answer';
-  const sdp=action==='invite'?'':atob($('code').value.trim().replace(/^D5-/,''));
+  const sdp=action==='invite'?'':atob($('code').value.trim().replace(/^D7-/,''));
   if(action!=='invite'&&!sdp.startsWith('v=0'))throw Error();
   if(action==='connect'){
    if(!host||!peer||peer.signalingState!=='have-local-offer')throw Error();
@@ -72,9 +74,9 @@ async function signal(action){
   pc=peer=new RTCPeerConnection({iceServers:$('stun').checked?[{urls:'stun:stun.l.google.com:19302'}]:[]});
   netNote('กำลังสร้างรหัส…');
   pc.onconnectionstatechange=()=>{if(peer===pc&&pc.connectionState==='failed')lost()};
-  if(host)channel(pc.createDataChannel('diao05'));
+  if(host)channel(pc.createDataChannel('diao07'));
   else{
-   pc.ondatachannel=e=>{if(peer===pc&&e.channel.label==='diao05'&&!pipe)channel(e.channel);else e.channel.close()};
+   pc.ondatachannel=e=>{if(peer===pc&&e.channel.label==='diao07'&&!pipe)channel(e.channel);else e.channel.close()};
    await pc.setRemoteDescription({type,sdp});
   }
   await pc.setLocalDescription(host?await pc.createOffer():await pc.createAnswer());
@@ -83,7 +85,7 @@ async function signal(action){
    pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete'){clearTimeout(id);resolve()}};
   });
   if(peer!==pc||pipe?.readyState==='open')return;
-  $('code').value='D5-'+btoa(pc.localDescription.sdp);
+  $('code').value='D7-'+btoa(pc.localDescription.sdp);
   netNote(host?'ส่งรหัสให้เพื่อน แล้ววางคำตอบแทนรหัสนี้':'ส่งรหัสนี้กลับให้เจ้าห้อง แล้วรอเชื่อมต่อ');
  }catch{
   if(pc&&peer!==pc)return;
@@ -100,13 +102,13 @@ $('copyNet').onclick=async()=>{
 function launchNet(track,sky){
  previous=[mode,course,weather,assist,sequential];
  mode='online';course=track;weather=sky;assist=true;sequential=false;grid=null;
- remoteInput=[0,0,0,0];lastReceived=performance.now();ready=!host;
+ pingMs=null;pingSent=0;remoteInput=[0,0,0,0];lastReceived=performance.now();ready=!host;
  start();
 }
 $('goNet').onclick=()=>{
  if(host&&state==='menu'&&sendNet(['race',course,weather]))launchNet(course,weather);
 };
-const vehicleFields='x y h z pitch roll u v r steer gear rpm ax ay offset progress index wet lap gate last finished hit damage'.split(' ');
+const vehicleFields='x y h z pitch roll u v r steer gear rpm ax ay offset progress index wet lap gate last finished hit damage draft'.split(' ');
 const tyreFields='load travel temp road spin'.split(' ');
 const values=(o,fields)=>fields.map(k=>+o[k]);
 function snapshot(){
@@ -126,6 +128,8 @@ function receiveNet([kind,a,b,d,left,right]){
   launchNet(a,b);sendNet(['ready']);return;
  }
  if(mode!=='online'||state!=='play')return;
+ if(kind==='ping'&&Number.isFinite(a)){sendNet(['pong',a]);return}
+ if(kind==='pong'&&a===pingSent){pingMs=Math.round(performance.now()-a);return}
  lastReceived=performance.now();
  if(host){
   if(kind==='ready')ready=true;
@@ -140,6 +144,7 @@ function onlineTick(controls){
  const age=performance.now()-lastReceived;
  if(age>10000)return lost();
  if(!ready)return;
+ if(!pingSent||performance.now()-pingSent>1500){pingSent=performance.now();sendNet(['ping',pingSent])}
  const step=game.frame++;
  if(!host){if(step%4===0)sendNet(['input',controls]);return}
  game.remoteCmd=command(game,...(age>800?[0,0,1,0]:remoteInput),true,game.cars[1]);

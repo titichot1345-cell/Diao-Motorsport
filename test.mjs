@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 const run=vm.runInNewContext(fs.readFileSync('src/core.js','utf8')+`
-({vehicle,circuit,drive,command,session,simulate,rank,dt,contact,straight,fitTrace})`,{});
+({vehicle,circuit,drive,command,session,simulate,rank,dt,contact,straight,fitTrace,tyreGrip,wake,stopDistance,fitStop,pitStep})`,{});
 const {drive,command,session,simulate,rank,dt,contact}=run;
 function sample(turn,seconds,reverse=false){
  const g=session(0,'free'),p=g.cars[0];p.h=0;
@@ -129,4 +129,18 @@ console.log('PASS: gear shift delay and downshift over-rev protection');
  }
  assert.ok(match.cars.some(c=>c.finished)&&match.cars.every(c=>c.lap>=1));
  console.log('PASS two-driver physics');
+}
+{
+ const {tyreGrip,wake,stopDistance,fitStop,pitStep}=run;
+ assert.ok(tyreGrip('rain',1)>tyreGrip('slick',1)&&tyreGrip('rain',0)<tyreGrip('slick',0));
+ const g=session(0,'enduro'),[a,b]=g.cars;
+ a.u=b.u=30;a.offset=b.offset=0;b.progress=9;
+ assert.ok(wake(g.t,a,g.cars)>.7);b.offset=4;assert.equal(wake(g.t,a,g.cars),0);
+ a.pit={s:75,wait:1,done:false};b.pit={s:69,wait:0,done:false};
+ pitStep(g,b);assert.equal(b.pit.s,69);assert.equal(b.u,0);
+ a.nextTyre='rain';a.pit.wait=dt;pitStep(g,a);assert.equal(a.compound,'rain');
+ const distance=stopDistance(.8);assert.ok(distance>stopDistance(1));
+ assert.ok(Math.abs(stopDistance(fitStop(distance))-distance)<.01);
+ assert.throws(()=>fitStop(10));
+ console.log('PASS wake, tyres, pit queue, synthetic braking distance',distance);
 }

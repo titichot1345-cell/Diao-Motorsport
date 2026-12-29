@@ -71,10 +71,26 @@ details p{margin:8px 0;line-height:1.5;white-space:pre-line}
 details .row{flex-wrap:wrap;margin:8px 0}
 textarea,input[type=file]{max-width:100%;user-select:text;-webkit-user-select:text}
 textarea{width:100%;font-size:16px;background:#14212a;border:1px solid #647984;color:white;padding:8px}
+#home{background:linear-gradient(135deg,#0c1721,#152637 70%,#10202c)}
+#home article{background:#0a1520;border:1px solid #314150}
+#home header small{color:#ff885c}
+#layout{background:repeating-linear-gradient(0deg,transparent 0 23px,#ffffff06 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,#ffffff06 23px 24px)}
+#home details{margin:6px 0}
+#hud #timing{border-left:3px solid #ff6232}
+#dash{border-bottom:3px solid #ff6232}
+#dash i{height:4px;display:block;margin-top:3px;background:#ff6232}
+#progress{position:absolute;bottom:0;left:0;height:4px;background:#ff6232;pointer-events:none}
+#delta{position:absolute;left:3%;top:16%;font:700 12px monospace;background:#101b24de;padding:4px 6px;border-radius:5px;pointer-events:none}
+#plot{position:relative;display:block;width:100%;height:58px;margin:4px 0;pointer-events:none}
+#traceKey{font:11px monospace;color:#c5d4de}
+#service{width:100%;margin:0 0 10px}
+#settings7 select{width:30%;font-size:13px}
+@media(max-height:490px){#delta{top:21%;left:auto;right:3%;margin-top:16px}#plot{height:39px}}
+@media(max-width:620px){#delta{top:12%}#conditions{top:19%;max-width:90%;text-align:right}#stats{font-size:10px;top:29%}}
 </style>
 <canvas id="view3" hidden></canvas><canvas id="world"></canvas>
 <div id="home" class="screen"><main>
-<header><h1><em>///</em> DIAO <span style="font-weight:400">MOTORSPORT</span></h1><small>3D · 05</small></header>
+<header><h1><em>///</em> DIAO <span style="font-weight:400">MOTORSPORT</span></h1><small>3D · 07</small></header>
 <section><article>
 <div class="split"><strong id="track"></strong><small id="length"></small></div>
 <svg viewBox="-226 -42 480 262" id="layout"><path id="route" fill="none" stroke="#d6e6e8" stroke-width="11" stroke-linejoin="round"/><path d="M0 -14V14" stroke="#ff6939" stroke-width="9"/><path d="M17 -9L34 -2L17 5Z" fill="#ff6939"/></svg>
@@ -88,7 +104,13 @@ textarea{width:100%;font-size:16px;background:#14212a;border:1px solid #647984;c
 <div class="row" style="margin-top:6px"><button id="arrows">ปุ่มซ้ายขวา</button><button id="drag">ลากเลี้ยว</button></div><p id="hint"></p>
 <div class="row"><button id="sound">เสียง</button><button id="info">ข้อมูลรถ</button></div>
 </div></section>
-<details id="lobby"><summary>01　ออนไลน์ 1 ต่อ 1　·　2 รอบ</summary>
+<details id="settings7"><summary>ตั้งรถและกลยุทธ์การแข่งขัน</summary>
+<label>ยางออกตัว / ยางเมื่อเข้าพิต / ระดับ AI</label>
+<div class="row"><select id="rubber" aria-label="ยางออกตัว"><option value="street">ถนน</option><option value="slick">สลิก</option><option value="rain">ฝน</option></select>
+<select id="boxTyre" aria-label="ยางพิต"><option value="street">ถนน</option><option value="slick">สลิก</option><option value="rain">ฝน</option></select>
+<select id="pace" aria-label="ความเร็วคู่แข่ง"><option value=".86">ฝึก</option><option value="1" selected>ปกติ</option><option value="1.045">เร็ว</option></select></div>
+<p>สลิกเกาะดีบนพื้นแห้ง ยางฝนเกาะดีเมื่อเปียกแต่สึกเร็วบนพื้นแห้ง เปลี่ยนแผนได้ตอนพักก่อนเข้าพิต โหมดออนไลน์ใช้ยางถนนทั้งคู่</p>
+</details><details id="lobby"><summary>01　ออนไลน์ 1 ต่อ 1　·　2 รอบ</summary>
 <p>เจ้าห้องเลือกสนามและอากาศ แล้วสร้างรหัสส่งให้เพื่อนทางแชทส่วนตัว เพื่อนวางรหัสและกดตอบรับ ส่งรหัสใหม่กลับให้เจ้าห้องวางแล้วกดเชื่อมต่อ</p>
 <p>ใช้เกียร์ออโต้และช่วยเลี้ยวทั้งคู่ ระหว่างแข่งการสลับแอปจะจบเกม</p>
 <label><input type="checkbox" id="stun"> ข้ามเครือข่าย ใช้ Google STUN ทั้งสองเครื่อง</label>
@@ -101,6 +123,9 @@ textarea{width:100%;font-size:16px;background:#14212a;border:1px solid #647984;c
 <p>ทางตรงแห้ง ออกตัวจากหยุดนิ่ง เร่งเต็มจนถึง 100 กม./ชม. ข้อมูลอยู่ในเครื่องเท่านั้น ใช้ CSV สองคอลัมน์ time_s,speed_kmh เริ่มที่ 0,0 ระยะห่างไม่เกิน 0.5 วินาที</p>
 <input id="trace" type="file" accept=".csv,text/csv">
 <p id="fit" role="status">ค่าอ้างอิง Toyota UK · 0–62 mph 6.9 s · 134 mph</p>
+<label for="distance">ระยะเบรก 100–0 กม./ชม. จากข้อมูลทดสอบทางแห้ง (เมตร ไม่รวมเวลาตอบสนอง)</label>
+<div class="row"><input id="distance" type="number" inputmode="decimal" style="width:40%;padding:10px;font-size:16px;user-select:text" placeholder="เมตร"><button id="fitStop">เทียบเบรกในฝึกขับ</button></div>
+<p id="stopping" role="status"></p>
 <div class="row"><button id="applyFit" hidden>ใช้ค่าตอนฝึกขับ</button><button id="defaultFit">คืนค่าโรงงาน</button></div></details>
 <footer><p id="record"></p><button class="go" id="start">เริ่มขับ　 ↗</button></footer>
 <p>W เร่ง · S เบรก · A / D เลี้ยว · X ถอย · Q/E เกียร์ · I พิต · R ตั้งรถ · P พัก 　|　 มือถือแนะนำแนวนอน · Three.js</p>
@@ -109,16 +134,17 @@ textarea{width:100%;font-size:16px;background:#14212a;border:1px solid #647984;c
 <div class="data" id="timing"></div>
 <div class="row"><button id="pit" hidden>PIT</button><button id="cam">กล้อง</button><button id="reset">ตั้งรถ</button><button id="pause">Ⅱ พัก</button></div>
 <div id="conditions"></div><div id="note" hidden></div><div id="stats" hidden></div>
-<div id="dash"></div>
+<div id="dash"></div><div id="delta" hidden></div><div id="progress"></div>
 <div id="shifts"><button id="lower">−</button><button id="higher">+</button></div><div id="controls"><div id="slider" hidden><span>◀</span><i id="thumb"></i><span>▶</span></div><div id="arrowsPad" class="row"><button data-key="left" aria-label="ซ้าย">◀</button><button data-key="right" aria-label="ขวา">▶</button></div>
 <div class="row"><button data-key="reverse">ถอย</button><button data-key="brake">เบรก</button><button data-key="gas">เร่ง</button></div></div>
 </div>
 <div id="cover" class="screen" hidden><div id="dialog">
 <small id="status"></small><h2 id="title"></h2><p id="result"></p>
+<select id="service" aria-label="เลือกยางชุดถัดไป" hidden><option value="street">พิต · ยางถนน</option><option value="rain">พิต · ยางฝน</option><option value="slick">พิต · ยางสลิก</option></select>
 <button class="go" id="next" hidden></button><button class="go" id="resume">ขับต่อ</button>
 <div class="row" style="margin-bottom:8px"><button id="watch">ดูย้อนหลัง</button><button id="csv">ข้อมูล CSV</button></div><div class="row"><button id="retry">เริ่มใหม่</button><button id="back">เมนูหลัก</button></div>
 </div></div>
-<div id="replay" hidden><div class="split"><strong id="stamp"></strong><button id="exitReplay">ปิดรีเพลย์</button></div><input id="seek" type="range" min="0" step=".01" aria-label="เวลารีเพลย์"><div class="row"><button id="play">Ⅱ</button><button id="replayCam">สลับกล้อง</button></div></div><script>
+<div id="replay" hidden><div class="split"><strong id="stamp"></strong><button id="exitReplay">ปิดรีเพลย์</button></div><div id="traceKey"><span style="color:#6fd6ff">ความเร็ว</span> · <span style="color:#73eda2">เร่ง</span> · <span style="color:#ff775c">เบรก</span></div><canvas id="plot" width="720" height="88"></canvas><input id="seek" type="range" min="0" step=".01" aria-label="เวลารีเพลย์"><div class="row"><button id="play">Ⅱ</button><button id="rate">1×</button><button id="replayCam">สลับกล้อง</button></div></div><script>
 'use strict';
 /* GAME */
 </script></html>

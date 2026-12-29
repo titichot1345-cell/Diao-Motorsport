@@ -69,7 +69,7 @@ function rotateBody(c,M,tx,ty,tz){
  c.h+=atan2(sin(yaw-c.h),cos(yaw-c.h));
  c.pitch=Math.asin(clamp(-R[6],-1,1));c.roll=-atan2(R[7],R[8]);
 }
-let calibration={efficiency:.9,drag:.492,launch:.762};
+let calibration={efficiency:.9,drag:.492,launch:.762,brakeScale:1};
 
 function suspension(){
  return {q:null,z:0,vz:0,pitch:0,pitchRate:0,roll:0,rollRate:0,
@@ -80,7 +80,7 @@ function vehicle(t,id){
  return {...pose(t,index,id?(id%2?2.4:-2.4):0),index,id,
   u:0,v:0,r:0,steer:0,gear:1,rpm:950,ax:0,ay:0,offset:0,progress:index*t.ds,
   ...suspension(),
-  fuel:100,damage:0,stops:0,pit:null,requested:false,wet:0,lap:0,gate:1,splits:[],times:[],last:0,finished:0,hit:0,shift:0,penalty:0};
+  compound:"street",draft:0,fuel:100,damage:0,stops:0,pit:null,requested:false,wet:0,lap:0,gate:1,splits:[],times:[],last:0,finished:0,hit:0,shift:0,penalty:0};
 }
 function locate(t,c){
  let best=Infinity,index=c.index;
@@ -104,22 +104,52 @@ function guide(t,c,side=0){
  const a=atan2(target.y-c.y,target.x-c.x)-c.h;
  return clamp(Math.atan(2*wheelbase*sin(a)/dist),-.51,.51);
 }
+// Draft depends on track distance, lateral overlap and relative heading.
+function wake(t,c,cars){
+ let k=0;
+ if(c.u<12||c.pit)return 0;
+ for(const a of cars){
+  if(a===c||a.finished||a.pit||a.u<12||cos(a.h-c.h)<.88)continue;
+  const d=wrap(a.progress-c.progress,t.length);
+  if(d<4||d>=32)continue;
+  k=max(k,(32-d)/28*max(0,1-abs(a.offset-c.offset)/2.5));
+ }
+ return k;
+}
 function bot(t,c,others){
- let side=c.id?(c.id%2?1.5:-1.5):0,limit=t.at(c.index+2).limit*(.987-.020*c.id);
+ let side=c.id%2?1.5:-1.5,limit=t.at(c.index+2).limit*(.987-.020*c.id)*(t.pace||1);
+ c.passTime=max(0,(c.passTime||0)-dt);
+ let ahead=null,distance=20;
  for(const a of others){
   if(a===c||a.finished||a.pit)continue;
   const gap=wrap(a.progress-c.progress,t.length);
-  if(gap>0&&gap<14&&abs(a.offset-c.offset)<3){
-   side=c.id%2?2.8:-2.8;
-   if(gap<7)limit=min(limit,max(4,a.u-2));
-  }
+  if(gap>0&&gap<distance&&abs(a.offset-c.offset)<2.5){ahead=a;distance=gap}
  }
+ if(ahead){
+  if(!c.passTime&&distance<16){
+   const lanes=[-3.6,3.6].filter(x=>abs(x-ahead.offset)>2.6&&others.every(o=>{
+    if(o===c||o.finished||o.pit)return true;
+    const gap=wrap(o.progress-c.progress+t.length/2,t.length)-t.length/2;
+    return gap< -8||gap>22||abs(o.offset-x)>2.4;
+   }));
+   if(lanes.length){
+    c.passLane=lanes.sort((a,b)=>abs(a-c.offset)-abs(b-c.offset))[0];c.passTime=1.65;
+   }
+  }
+  if(distance<7+max(0,c.u-ahead.u)*.55)limit=min(limit,max(4,ahead.u-2));
+ }
+ if(c.passTime)side=c.passLane;
  if(abs(c.offset)>6)limit=min(limit,10);
  return {angle:guide(t,c,side),gas:clamp((limit-c.u)*.7,0,1),brake:clamp((c.u-limit)*.48,0,1)};
 }
+function tyreGrip(compound,wet){
+ if(compound==='slick')return 1.055-.46*wet;
+ if(compound==='rain')return .91-.055*wet;
+ return 1-.23*wet;
+}
 const ratios=[3.168,3.538,2.06,1.405,1,.713,.582],finalDrive=3.909;
 function drive(c,cmd,mu,t=null){
- const {gas,brake}=cmd;
+ const {gas,brake}=cmd;c.throttle=+gas;c.pedal=+brake;
  c.steer+=clamp(cmd.angle-c.steer,-1.9*dt,1.9*dt);
  c.hit=max(0,c.hit-dt); c.shift=max(0,c.shift-dt);
  if(abs(c.u)<.28&&gas)c.gear=cmd.reverse?0:max(1,c.gear);
@@ -141,7 +171,7 @@ function drive(c,cmd,mu,t=null){
  const roadHeading=t?t.at(c.index).h:c.h,ct=cos(roadHeading),st=sin(roadHeading);
  const wx=-c.rollRate,wy=c.pitchRate,wz=c.r;
  const ox=R[0]*wx+R[1]*wy+R[2]*wz,oy=R[3]*wx+R[4]*wy+R[5]*wz,oz=R[6]*wx+R[7]*wy+R[8]*wz;
- const drag=calibration.drag*c.u*speed;
+ const drag=calibration.drag*c.u*speed*(1-.20*c.draft);
  const rolling=Math.sign(c.u)*mass*(mu<.7?1.25:.16);
  for(let i=0;i<4;i++){
   const w=c.wheels[i],front=i<2,arm=(front?1:-1)*wheelbase/2,side=(i%2?1:-1)*(front?.76:.775);
@@ -163,11 +193,11 @@ function drive(c,cmd,mu,t=null){
   w.slip=atan2(vy*cs-vx*sn,max(3,abs(vx*cs+vy*sn)));
   const heat=abs(w.slip)*speed*5+braking*speed*.45+gas*speed*.06;
   w.temp=clamp(w.temp+dt*(heat-(w.temp-43+12*c.wet)*.094),20,145);
-  if(t?.enduro)w.wear=min(1,w.wear+dt*speed*(1+abs(w.slip)*5)/6200);
+  if(t?.enduro)w.wear=min(1,w.wear+dt*speed*(1+abs(w.slip)*5)/6200*(c.compound==="rain"&&c.wet<.3?2:c.compound==="slick"?1.35:1));
   const heatLoss=max(0,abs(w.temp-78)-27)*.001;
-  const grip=w.load*w.mu*(1-.23*c.wet-w.wear*.125-heatLoss);
+  const grip=w.load*w.mu*(tyreGrip(c.compound,c.wet)-w.wear*.125-heatLoss);
   w.spin+=(vx*cs+vy*sn)*dt/radius;
-  const bx=braking? -Math.sign(c.u)*braking*mass*11*(front?.29:.21):front?0:power*.5;
+  const bx=braking? -Math.sign(c.u)*braking*mass*11*calibration.brakeScale*(front?.29:.21):front?0:power*.5;
   const traction=grip*clamp(.97-abs(w.slip)*4,.26,.97);
   const x=clamp(bx,-traction,traction);
   w.limited=abs(bx)>traction+.1;
@@ -259,7 +289,7 @@ function session(id,mode,weather='dry',grid=null){
  }
  for(const c of cars)c.wet=weather==='wet'?1:0;
  return {t,cars,mode,weather,time:0,count:mode==='free'?0:3,vsc:0,cooldown:0,
-  goal:({online:2,race:3,time:2,free:Infinity,cup:3,enduro:5,qual:1,duel:1})[mode]};
+  goal:({online:2,race:3,time:3,free:Infinity,cup:3,enduro:5,qual:1,duel:1})[mode]};
 }
 // A pit request is consumed only at the forward entry gate on the following lap.
 function pitStep(g,c){
@@ -271,10 +301,21 @@ function pitStep(g,c){
   c.requested=false;c.pit={s:local,start:c.offset,wait:0,done:false};
  }
  const pit=c.pit;
+ // Queue behind a car already using the service lane. Merge only into a clear gap.
+ if(g.cars.some(a=>{
+  if(a===c||a.finished)return false;
+  if(a.pit){
+   const gap=a.pit.s-pit.s;
+   return gap>=0&&gap<7&&(gap>0||a.id<c.id);
+  }
+  const delta=wrap(a.progress-(c.lap*L+119)+L/2,L)-L/2;
+  return pit.s>=88&&pit.s<89&&delta> -max(14,a.u*2.6)&&delta<8;
+ })){c.u=0;return true}
+
  if(pit.wait>0){
   pit.wait=max(0,pit.wait-dt);
   if(!pit.wait){
-   pit.done=true;c.stops++;c.fuel=100;c.damage=0;
+   pit.done=true;c.stops++;c.compound=c.nextTyre||c.compound;c.fuel=100;c.damage=0;
    for(const w of c.wheels){w.wear=0;w.temp=70}
   }
   return true;
@@ -306,12 +347,16 @@ function simulate(g,command){
  for(const c of cars){
   if(c.finished)continue;
   c.wet=wet;
+  c.draft=g.mode==='qual'?0:wake(t,c,cars);
+  if(c.id&&t.enduro&&!c.pit)c.nextTyre=wet>.55?'rain':'slick';
   if(t.enduro&&pitStep(g,c))continue;
   const cmd=c.id&&g.mode==="online"?{...g.remoteCmd}:c.id?bot(t,c,g.mode==='qual'?[c]:cars):{...command};
   if(c.id||cmd.assisted){
    const limit=t.at(c.index+2).limit*(1-.21*wet-.06*c.wheels[0].wear);
    if(wet||t.enduro)controlSpeed(c,cmd,limit*.95);
   }
+  if((cmd.assisted||c.id)&&c.compound==='slick'&&wet>.25)
+   controlSpeed(c,cmd,t.at(c.index+2).limit*(1-.37*wet));
   if(g.vsc)controlSpeed(c,cmd,16.67);
   drive(c,cmd,abs(c.offset)>7.8?.5:1.12,t);
  }
@@ -402,4 +447,25 @@ function fitTrace(csv){
   },0)/samples.length);
  }
  return {observed,launch,sim:run.crossing,before:error(straight(100,.762).speed),after:error(run.speed)};
+}
+
+// Dry flat-road braking from 100 km/h, with no driver reaction delay.
+function stopDistance(scale){
+ const c=vehicle(circuit(0),0),old=calibration.brakeScale;
+ c.u=100/3.6;c.gear=3;c.h=0;
+ try{
+  calibration.brakeScale=scale;
+  for(let i=0;i<1600&&c.u>.02;i++)drive(c,{gas:0,brake:1,angle:0},1.12);
+  return c.x;
+ }finally{calibration.brakeScale=old}
+}
+function fitStop(metres){
+ let lo=.55,hi=1.2;
+ if(!Number.isFinite(metres)||metres<stopDistance(hi)||metres>stopDistance(lo))
+  throw Error('ระยะที่รองรับ '+stopDistance(hi).toFixed(2)+' – '+stopDistance(lo).toFixed(2)+' ม.');
+ for(let n=0;n<14;n++){
+  const mid=(lo+hi)/2;
+  if(stopDistance(mid)>metres)lo=mid;else hi=mid;
+ }
+ return (lo+hi)/2;
 }

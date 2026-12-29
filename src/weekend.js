@@ -3,11 +3,11 @@ let sequential=false,weather='dry',grid=null,duel=null,season=[],limited=false,l
 const points=[12,8,5,3],driver=id=>id?'AI '+id:'คุณ';
 const isOrder=row=>Array.isArray(row)&&row.length===4&&[0,1,2,3].every(i=>row.includes(i));
 try{
- const data=JSON.parse(localStorage.getItem('diao05-cup'));
+ const data=JSON.parse(localStorage.getItem('diao07-cup'));
  if(Array.isArray(data)&&data.length<=routes.length&&data.every(isOrder))season=data;
 }catch{}
 function saveCup(){
- try{localStorage.setItem('diao05-cup',JSON.stringify(season));return true}catch{return false}
+ try{localStorage.setItem('diao07-cup',JSON.stringify(season));return true}catch{return false}
 }
 function scores(){
  const rows=points.map((_,id)=>({id,total:season.reduce((sum,r)=>sum+points[r.indexOf(id)],0)}));
@@ -109,20 +109,20 @@ function capture(){
  if(game.count>0||game.steps++%12)return;
  const p=game.cars[0];
  const cars=game.cars.map(c=>[c.x,c.y,c.h,c.steer,c.progress,c.pitch,c.roll,c.z,c.u,c.v,c.finished]);
- const row=[game.time,p.lap+1,p.x,p.y,p.u,p.v,p.rpm,p.gear,p.steer,p.ax,p.ay,p.fuel,p.damage,p.wet,...p.wheels.flatMap(w=>[w.load,w.temp,w.wear]),p.z,p.vz,p.h,p.pitch,p.roll,p.r,p.pitchRate,p.rollRate,...p.wheels.map(w=>w.travel)];
+ const row=[game.time,p.lap+1,p.x,p.y,p.u,p.v,p.rpm,p.gear,p.steer,p.ax,p.ay,p.fuel,p.damage,p.wet,...p.wheels.flatMap(w=>[w.load,w.temp,w.wear]),p.z,p.vz,p.h,p.pitch,p.roll,p.r,p.pitchRate,p.rollRate,...p.wheels.map(w=>w.travel),p.throttle||0,p.pedal||0,p.draft||0,hypot(p.u,p.v)*3.6,p.compound==="slick"?1:p.compound==="rain"?2:0];
  if(game.samples.length>=6000)game.samples.splice(0,100);
  game.samples.push({cars,row});
 }
 function csvExport(){
  const cols='s,lap,x_m,y_m,u_ms,v_ms,rpm,gear,steer_rad,ax_ms2,ay_ms2,fuel_pct,damage_pct,wet_fraction,'+
-  ['FL','FR','RL','RR'].map(w=>w+'_N,'+w+'_C,'+w+'_wear').join(',')+',z_m,vz_ms,yaw_rad,pitch_rad,roll_rad,body_r_rad_s,pitch_rate_body_rad_s,roll_rate_body_rad_s,FL_travel_m,FR_travel_m,RL_travel_m,RR_travel_m';
+  ['FL','FR','RL','RR'].map(w=>w+'_N,'+w+'_C,'+w+'_wear').join(',')+',z_m,vz_ms,yaw_rad,pitch_rad,roll_rad,body_r_rad_s,pitch_rate_body_rad_s,roll_rate_body_rad_s,FL_travel_m,FR_travel_m,RL_travel_m,RR_travel_m,throttle,brake,wake,speed_kmh,tyre_0street_1slick_2rain';
  const content=cols+'\n'+game.samples.map(s=>s.row.map(n=>n.toFixed(5)).join(',')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/csv'}));
  a.download='DIAO-'+course+'-'+mode+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 }
 let previousState,playing=false,cursor=0,playTime=0;
 function replayFrame(now){
- if(playing)cursor+=min(200,now-playTime)/100;
+ if(playing)cursor+=replayRate*min(200,now-playTime)/100;
  playTime=now;
  const samples=game.samples;
  if(cursor>=samples.length-1){cursor=samples.length-1;playing=false}
@@ -136,7 +136,7 @@ function replayFrame(now){
  });
  render(game);
  game.cars=old;game.ghost=ghost;
- $('seek').value=cursor;$('play').textContent=playing?'Ⅱ':'▶';
+ drawTrace(game.samples,cursor);$('seek').value=cursor;$('play').textContent=playing?'Ⅱ':'▶';
  $('stamp').textContent=fmt(a.row[0])+' · '+Math.round(abs(a.row[4])*3.6)+' km/h';
 }
 function closeReplay(){

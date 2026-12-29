@@ -58,9 +58,20 @@ function flat(g){
  drawMap(g);
 }
 function drawMap(g){
+ const player=g.cars[0];
+ if(player.wet>.15&&view!==3){
+  ctx.save();ctx.strokeStyle='#cae7ff66';ctx.lineWidth=1;ctx.beginPath();
+  for(let i=0;i<player.wet*55;i++){
+   const x=wrap(i*143.8-g.time*43,width),y=wrap(i*91.7+g.time*(350+abs(player.u)*7),height);
+   ctx.moveTo(x,y);ctx.lineTo(x-3,y+11);
+  }
+  ctx.stroke();ctx.restore();
+ }
  const t=g.t;
- if(width>560){
-  ctx.save();ctx.translate(width/2,15);ctx.scale(.28,.28);
+ {
+  const small=width<655;
+  const factor=small?min(.23,width/1760):min(.28,height/1600);
+  ctx.save();ctx.translate(small?width*.48:width/2,small?65:15);ctx.scale(factor,factor);
   ctx.beginPath();t.line.forEach(a=>ctx.lineTo(a.x,a.y));ctx.closePath();
   ctx.strokeStyle='#101b24';ctx.lineWidth=20;ctx.stroke();
   ctx.strokeStyle='#d2dbdf';ctx.lineWidth=6;ctx.stroke();

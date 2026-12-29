@@ -81,6 +81,11 @@ function createScene(g){
     quad(edge(a,side*11,0),edge(a,side*17,-a.alt-.04),edge(b,side*17,-b.alt-.04),edge(b,side*11,0),0x567663);
    }
   }
+  if(i%5===0&&abs(t.at(i+8).curve)>.018){
+   const side=t.at(i+8).curve>0?-1:1;
+   block(i,side*10.9,1.37,1.2,1.05,.08,0x18222d);
+   for(let j=-2;j<=2;j++)block(i,side*10.9+side*(abs(j)-1)*.165,1.37+j*.16,.31,.17,.1,0xffac38);
+  }
   if(i%3===0)strip(-.055,.055,.012,0x9caab0);
   if(i===0){
    for(let j=0;j<18;j++)strip(-7+j*14/18,-7+(j+1)*14/18,.028,j%2?0xf9f9ef:0x17232a);
@@ -110,10 +115,14 @@ function createScene(g){
   piece(body,0,1.26,.14,.24,.018,1.6,0xf3f2ea);
   piece(body,0,.71,-1.49,.24,.02,1.05,0xf3f2ea);
   piece(body,0,1.03,1.92,1.97,.085,.33,0x19242d);
+  const brakes=[];
+  const brakeLight=ghost?material(0x891c20,true):new T.MeshBasicMaterial({color:0xff3020});
+  const idleLight=material(0x891c20,ghost);
+  if(!ghost)piece(body,0,.88,1.09,.33,.055,.04,0x891c20).material=brakeLight;
   for(const side of [-1,1]){
    piece(body,side*.56,.86,1.9,.065,.34,.15,0x1c2933);
    piece(body,side*.58,.51,-2.06,.52,.14,.05,0xf7ffff);
-   piece(body,side*.58,.54,2.06,.55,.12,.06,0xff2719);
+   brakes.push(piece(body,side*.58,.54,2.06,.55,.12,.06,0x891c20));
    for(const axle of [-1,1]){
     const pivot=new T.Group(),wheel=new T.Mesh(tyre,material(0x151c22,ghost));
     pivot.position.set(side*(axle<0?.76:.775),radius,axle*wheelbase/2);pivot.add(wheel);body.add(pivot);
@@ -123,10 +132,12 @@ function createScene(g){
   }
   // Body pivots at the CG, not at the road.
   body.children.forEach(part=>part.position.y-=.49);
-  return {root,body,wheels};
+  return {root,body,wheels,brakes,brakeLight,idleLight};
  }
  const fleet=g.cars.map(c=>model(c.id)),shadow=(g.mode==='time'||g.mode==='duel')?model(1,true):null;
  function move(m,c){
+  for(const light of m.brakes)light.material=c.ax< -2||c.pedal>.1?m.brakeLight:m.idleLight;
+  if(!m.idleLight.transparent)m.brakeLight.color.setHex(c.ax< -2||c.pedal>.1?0xff4120:0x891c20);
   m.root.position.set(c.x,0,c.y);m.root.rotation.y=-PI/2-c.h;
   m.body.position.y=.49+(c.z||0);
   m.body.rotation.order="XZY";

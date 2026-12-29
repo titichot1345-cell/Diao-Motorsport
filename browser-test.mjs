@@ -51,7 +51,7 @@ try{
  const path=join(tmp,'race.html');
  writeFileSync(path,readFileSync('index.html','utf8')+'<script>('+exercise.toString()+')()</script>');
  for(const size of ['860,480','390,844']){
-  const r=spawnSync(process.env.CHROME||'google-chrome',['--headless','--use-angle=swiftshader','--enable-unsafe-swiftshader','--window-size='+size,'--user-data-dir='+join(tmp,'profile'),'--dump-dom',pathToFileURL(path).href],{encoding:'utf8',timeout:90000,maxBuffer:6000000});
+  const r=spawnSync(process.env.CHROME||'google-chrome',['--headless','--use-angle=swiftshader','--enable-unsafe-swiftshader','--window-size='+size,'--user-data-dir='+join(tmp,'profile-'+size),'--dump-dom',pathToFileURL(path).href],{encoding:'utf8',timeout:90000,maxBuffer:6000000});
   const result=r.stdout?.match(/<pre data-status="(.*?)">([\s\S]*?)<\/pre>/);
   console.log(size,result?.[2]);
   if(result?.[1]!=='passed')throw Error(String(r.error||r.stderr?.slice(-1200)||'Missing WebGL result'));

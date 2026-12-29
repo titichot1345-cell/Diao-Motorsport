@@ -1,21 +1,27 @@
-# DIAO Motorsport
+# DIAO Motorsport · Race Weekend
 
-รวม 13 โครงการจากนักพัฒนาภายนอก แบ่งตามหมวดหลัก เกมแนะนำ 5 เกมรวมอยู่ในจำนวนนี้แล้ว
+เกมแข่งรถอาร์เคดภาพ 2.5D สำหรับผู้เล่นคนเดียว แข่งกับรถ AI 7 คันในเกมเดียว เลือกหมวดจากเมนูแล้วกด **เริ่มแข่ง** ได้ทันที
 
-เลือก **เปิดเกม** ในตาราง หรือดาวน์โหลด [index.html](index.html) แล้วเปิดด้วยเบราว์เซอร์เพื่อเลือกตามหมวด การเล่นต้องเชื่อมต่ออินเทอร์เน็ต ลิงก์เกมมาจาก README ของแต่ละโครงการ
+ดาวน์โหลด [index.html](https://github.com/titichot1345-cell/Diao-Motorsport/raw/refs/heads/main/index.html) แล้วเปิดไฟล์ในเบราว์เซอร์ ใช้งานออฟไลน์ได้ ไม่ต้องติดตั้งแพ็กเกจ
 
-| เกม | หมวด | รายละเอียด | ลิงก์ |
-|---|---|---|---|
-| ⭐ [Macau GP](https://github.com/awa486-nekorin/Macau-GP) | GT3 | สนามถนนมาเก๊า · รถ GT3 18 คัน · รองรับจอสัมผัส | [เปิดเกม](https://kasonkong.github.io/Macau-GP/) |
-| ⭐ [APEX FORMULA](https://github.com/bridge-mind/apex-formula) | Formula 1 | แข่งกับ AI สูงสุด 19 คัน · คีย์บอร์ดหรือจอย · WebGL2 | [เปิดเกม](https://bridge-mind.github.io/apex-formula/) |
-| ⭐ [Solstice Racing · Kestrel Head](https://github.com/SamG-Coder/solstice-racing) | GT3 | ขับรถ GT3 บนเกาะ · ต้องใช้เบราว์เซอร์ที่รองรับ WebGPU | [เปิดเกม](https://samg-coder.github.io/solstice-racing/) |
-| ⭐ [SARTHE 24 EVO](https://github.com/s87ngsr5f5-dotcom/sarthe24-evo) | Endurance | สนามเลอม็อง · รถต้นแบบไฮบริด · กด Shift เพื่อใช้บูสต์ | [เปิดเกม](https://s87ngsr5f5-dotcom.github.io/sarthe24-evo/) |
-| ⭐ [Apex Grand Prix](https://github.com/WS-Games/apex-grand-prix) | GT3 | แข่งหลายคลาสทั้ง GT3 และรถสูตร · รองรับ Android | [เปิดเกม](https://ws-games.github.io/apex-grand-prix/) |
-| [Apex GT3 Racing](https://github.com/anlor1002-alt/apex-gt3-racing) | GT3 | แข่งระยะไกลด้วย Godot 4 | ดูใน GitHub |
-| [GT3 Racing Game](https://github.com/Singham64/GT3RacingGame) | GT3 | แข่ง GT3 มุมมองจากด้านบน | ดูใน GitHub |
-| [Vibe GP](https://github.com/bhouston/vibe-gp) | Formula 1 | รถสูตรบนสนามฤดูกาล 2026 · WebGPU หรือ WebGL2 | [เปิดเกม](https://vibe-gp.ben3d.ca/) |
-| [APEX GP](https://github.com/jolbol1/apex-gp) | Formula 1 | รถสูตร 20 คัน · สนามสร้างด้วยโค้ด | ดูใน GitHub |
-| [APEX GP 3D](https://github.com/rogertang2024/apex-gp-3d) | Formula 1 | เกมรถสูตร 3 มิติด้วย Three.js และ TypeScript | ดูใน GitHub |
-| [WEC Race Simulator](https://github.com/vsr-yashwanth/WEC-Race-Simulator) | Endurance | จำลองกลยุทธ์การแข่งขันหลายคลาสผ่าน Terminal ด้วย Python | ดูใน GitHub |
-| [WEC Racing Game](https://github.com/JakeAttard/WEC-Racing-Game) | Endurance | โครงการของ JakeAttard · ยังไม่ยืนยันวิธีเล่น | ดูใน GitHub |
-| [WEC Racing Game 2](https://github.com/JakeAttard/WEC-Racing-Game2) | Endurance | โครงการที่สองของ JakeAttard · ยังไม่ยืนยันวิธีเล่น | ดูใน GitHub |
+| รายการ | ประเภทรถ | ระยะต่อรอบ | รอบ |
+|---|---|---:|---:|
+| Harbour Street | GT3 | 2.04 กม. | 2 |
+| Summit GP | F1 | 2.86 กม. | 3 |
+| Cape Circuit | GT3 | 2.46 กม. | 2 |
+| Midnight 24 | WEC | 3.94 กม. | 3 |
+| Union Grand Prix | GT3 / F1 / WEC | 3.10 กม. | 3 |
+
+ใช้ลูกศรหรือ WASD ควบคุมรถ กด Shift พร้อมเร่งเพื่อใช้บูสต์ของรถ WEC เบรกเพื่อเก็บพลังงานกลับ กด P หรือ Esc เพื่อพัก บนโทรศัพท์ใช้ปุ่มบนจอในแนวนอน ระบบบันทึกเวลารวมดีที่สุดแยกตามสนามและคลาสเมื่อเบราว์เซอร์อนุญาต
+
+สนามสมมติและค่ารถออกแบบเพื่อการเล่น ระบบจำลองใช้เวลา 1/120 วินาทีต่อขั้น ทดสอบด้วย `node test.mjs` ซึ่งจำลองการเลือกเมนูและการขับจนจบทั้ง 7 แบบด้วย DOM และ Canvas จำลอง
+
+## แนวทางการออกแบบ
+
+- [Macau GP](https://github.com/awa486-nekorin/Macau-GP) สนามเมืองแคบ
+- [APEX FORMULA](https://github.com/bridge-mind/apex-formula) รถสูตรและการจับเวลาต่อรอบ
+- [Solstice Racing](https://github.com/SamG-Coder/solstice-racing) สนามชายฝั่ง
+- [SARTHE 24 EVO](https://github.com/s87ngsr5f5-dotcom/sarthe24-evo) บูสต์ไฮบริด
+- [Apex Grand Prix](https://github.com/WS-Games/apex-grand-prix) การเลือกประเภทรถและการแข่งขันหลายคลาส
+
+โค้ด ภาพรถ และสนามสร้างขึ้นใหม่ทั้งหมด

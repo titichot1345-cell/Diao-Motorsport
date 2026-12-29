@@ -1,0 +1,30 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const code=fs.readFileSync(new URL('index.html',import.meta.url),'utf8').split('<script>')[1].split('</script>')[0];
+const items={},ctx=new Proxy({createLinearGradient(){return {addColorStop(){}}}},{get:(t,k)=>t[k]||(()=>{})});
+function el(){return {style:{},children:[],append(b){this.children.push(b)},click(){this.onclick()},replaceChildren(){this.children=[]},getContext:()=>ctx}}
+const world={document:{getElementById:id=>items[id]??=el(),createElement:el,querySelectorAll:()=>[]},innerWidth:820,innerHeight:390,devicePixelRatio:1,requestAnimationFrame(){},localStorage:{getItem(){},setItem(){}},onresize:null,onkeydown:null,onkeyup:null,onblur:null};
+vm.createContext(world);
+const run=s=>vm.runInContext(s,world);
+run(code);run('scene()');
+assert.equal(items.events.children.length,5);
+for(const [i,n] of [5,2,1,1,1].entries()){
+ items.tabs.children[i].click();assert.equal(items.events.children.length,n);
+}
+items.tabs.children[0].click();
+for(const [i,type] of [[0,'GT3'],[1,'F1'],[2,'GT3'],[3,'WEC'],[4,'GT3'],[4,'F1'],[4,'WEC']]){
+ items.events.children[i].click();
+ if(i===4)items.cars.children[['GT3','F1','WEC'].indexOf(type)].click();
+ items.start.click();assert.equal(run('car'),type);
+ run('step(1/120);scene()');assert.equal(run('player.s'),0);
+ run('count=0;player.v=22;keys.add("left");step(1/120)');assert.ok(run('player.x<0'));
+ run('player.x=0;keys.clear();keys.add("right");step(1/120)');assert.ok(run('player.x>0'));
+ items.pause.click();const s=run('player.s');run('step(1/120)');assert.equal(run('player.s'),s);
+ items.resume.click();
+ run('keys.add("gas");keys.add("boost");step(1/120)');assert.equal(run('energy<1'),type==='WEC');
+ run('keys.clear();keys.add("gas");for(let tick=0;tick<72000&&mode==="race";tick++){keys.delete("left");keys.delete("right");if(Math.abs(player.x)>.008)keys.add(player.x>0?"left":"right");step(1/120);if(tick%1200===0)scene()}');
+ assert.equal(run('mode'),'done');assert.ok(run('laps===tracks[eventId][3]&&Number.isFinite(best)&&rank>=1&&rank<=8'));
+ console.log(i,type,run('[elapsed,rank]'));
+ items.restart.click();assert.equal(run('player.s'),0);items.pause.click();items.back.click();assert.equal(run('mode'),'menu');
+}

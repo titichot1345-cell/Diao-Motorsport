@@ -11,16 +11,16 @@ async function check(){
    if(fn())return;
    await new Promise(r=>setTimeout(r,40));
   }
-  throw Error(msg+' '+a.$('network').textContent+' / '+b.$('network').textContent);
+  throw Error(msg+' '+a.document.getElementById('network').textContent+' / '+b.document.getElementById('network').textContent);
  };
  try{
   await a.signal('invite');
-  b.$('code').value=a.$('code').value;
+  b.document.getElementById('code').value=a.document.getElementById('code').value;
   await b.signal('answer');
-  a.$('code').value=b.$('code').value;
+  a.document.getElementById('code').value=b.document.getElementById('code').value;
   await a.signal('connect');
-  await wait(()=>!a.$('goNet').hidden,'handshake');
-  a.$('goNet').click();
+  await wait(()=>!a.document.getElementById('goNet').hidden,'handshake');
+  a.document.getElementById('goNet').click();
   await wait(()=>a.eval('ready')&&b.eval("state==='play'"),'ready');
   for(const w of [a,b])w.eval("keys.add('gas')");
   a.eval('game.count=0');
@@ -28,8 +28,8 @@ async function check(){
   if(Math.abs(b.eval('game.cars[0].progress')-a.eval('game.cars[1].progress'))>10)throw Error('sync');
   a.eval('game.cars[1].finished=game.time');
   await wait(()=>b.eval("state==='done'")&&a.eval("state==='done'"),'end');
-  if(!b.$('title').textContent.startsWith('ชนะ')||!a.$('title').textContent.startsWith('แพ้'))throw Error('result');
-  for(const w of [a,b])w.$('back').click();
+  if(!b.document.getElementById('title').textContent.startsWith('ชนะ')||!a.document.getElementById('title').textContent.startsWith('แพ้'))throw Error('result');
+  for(const w of [a,b])w.document.getElementById('back').click();
   await fetch('/pass',{method:'POST'});
  }catch(e){await fetch('/fail',{method:'POST',body:String(e.stack)})}
 }

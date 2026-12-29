@@ -94,3 +94,33 @@ for(const dim of ['flat','full']){
   items.pause.click();items.back.click();
  }
 }
+
+// Championship. Pause, restart, finish all five tracks and restore after each.
+for(const dim of ['flat','full']){
+ items[dim].click();items.cup.click();
+ for(let i=0;i<5;i++){
+  assert.equal(run('eventId'),i);
+  if(i===4)items.cars.children[2].click();
+  items.start.click();
+  assert.equal(run('car'),['GT3','F1','GT3','WEC','WEC'][i]);
+  items.pause.click();items.restart.click();
+  assert.equal(run('season.length'),i);
+  run('count=0;keys.add("gas");for(let n=0;n<60000&&mode==="race";n++){keys.delete("left");keys.delete("right");if(Math.abs(player.x)>.008)keys.add(player.x>0?"left":"right");step(1/120)}');
+  assert.equal(run('mode'),'done');
+  assert.ok(items.restart.hidden);
+  assert.equal(items.next.hidden,i===4);
+  run('finishRound();season=loadSeason()');
+  assert.equal(run('season.length'),i+1);
+  assert.equal(run('standings().reduce((s,r)=>s+r.total,0)'),98*(i+1));
+  assert.equal(run('season.at(-1).indexOf(0)+1'),run('rank'));
+  items[i===1||i===4?'back':'next'].click();
+ }
+ assert.match(items.start.innerHTML,/ฤดูกาลใหม่/);
+ items.start.click();assert.equal(run('eventId+season.length'),0);
+ items.pause.click();items.back.click();
+}
+records.set('diao-cup-v1','[[0,0,0,0,0,0,0,0]]');
+assert.equal(run('loadSeason().length'),0);
+run('season=[[0,1,2,3,4,5,6,7],[1,0,2,3,4,5,6,7]]');
+assert.equal(run('standings()[0].id'),1);
+items.grid.click();assert.ok(items.table.hidden);

@@ -36,6 +36,13 @@ function exercise(){
   reference=[1,2,3];trace=Array.from({length:31},(_,i)=>[i*600,0]).flat();
   elapsed=2;player.s=0;scene();
   if(!stage.world.getObjectByName('PB Ghost').visible||!$('time').textContent.includes('ตาม 120'))throw Error('Ghost playback');
+  $('pause').click();$('back').click();$('cup').click();
+  if($('table').hidden||$('table').querySelectorAll('.scores div').length!==8)throw Error('Cup menu');
+  $('start').click();count=0;laps=1;player.s=2*tracks[0][2]-.1;player.v=40;
+  step(1/120);scene();
+  if(mode!=='done'||$('next').hidden||$('results').hidden||season.length!==1)throw Error('Cup results');
+  $('next').click();
+  if(mode!=='menu'||eventId!==1||car!=='F1')throw Error('Cup progression');
   report.dataset.status='passed';
  }catch(error){report.textContent+=' '+error.stack;report.dataset.status='failed'}
 }

@@ -41,10 +41,15 @@ h2{font:italic 900 34px Arial;margin:12px 0}#summary{margin:14px 0 22px;line-hei
 #speed{bottom:16%}#hud{padding:7px}.readout{padding:8px;font-size:12px}#pad button{min-width:60px}
 }
 @media(max-height:550px){.logo{display:none}#box{padding:12px}#summary{line-height:1.4;margin:8px 0}#hud{padding:7px}.readout{padding:5px 8px}#menu{padding:10px 3vw}h1,#tips{display:none}nav{margin-top:7px}button{padding:5px 9px}#events{margin:7px 0;gap:3px}#events button{padding:5px 10px}#events strong{font-size:15px}#detail{margin:5px 0;font-size:12px}#start{padding:7px 12px}#speed{padding:4px 9px;bottom:2%}#speed b{font-size:21px}}
+#table,#results{margin:8px 0;padding:10px;background:#07111de8;border-radius:9px;font-size:13px}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:3px 14px;margin-top:6px;font:700 14px monospace}
+.scores div{display:flex;justify-content:space-between;padding:4px;background:#ffffff0a}
+.mine{color:#cfff3c}
+#box{max-height:96vh;overflow:auto}
 </style>
 <canvas id="view"></canvas><canvas id="track3d" hidden></canvas>
 <section id="menu"><div class="logo"><b>///</b> DIAO <small>MOTORSPORT</small></div>
-<div id="panel"><h1>RACE <em>WEEKEND</em></h1><div class="row" style="margin-bottom:7px"><button id="grid" class="on">แข่งกับ AI</button><button id="solo">Time Trial · จับเวลา</button><button id="ghost" hidden>เงา ✓</button></div><nav id="tabs"></nav><div id="events"></div><div id="cars"></div><p id="detail"></p>
+<div id="panel"><h1>RACE <em>WEEKEND</em></h1><div class="row" style="margin-bottom:7px"><button id="grid" class="on">แข่งกับ AI</button><button id="solo">Time Trial · จับเวลา</button><button id="cup">ชิงแชมป์</button><button id="ghost" hidden>เงา ✓</button></div><div id="table" hidden></div><nav id="tabs"></nav><div id="events"></div><div id="cars"></div><p id="detail"></p>
 <div class="row" style="margin:8px 0"><button id="full">3D · Three.js</button><button id="flat">2.5D · เบาเครื่อง</button></div><small id="notice" role="status"></small><button class="go" id="start">เริ่มแข่ง <span>START　↗</span></button>
 <p id="tips">WASD / ลูกศร · C กล้อง · Shift บูสต์ WEC · P พักเกม<br>มือถือใช้ปุ่มบนจอ แนะนำให้เล่นแนวนอน</p></div></section>
 <section id="hud" hidden><div class="readout" id="pos"></div><div class="readout" id="time"></div><button id="camera">กล้อง</button><button id="pause">Ⅱ พัก</button>
@@ -52,7 +57,7 @@ h2{font:italic 900 34px Arial;margin:12px 0}#summary{margin:14px 0 22px;line-hei
 <div id="pad"><div><button data-key="left">◀</button> <button data-key="right">▶</button></div>
 <button id="boost" data-key="boost">⚡ BOOST</button>
 <div><button data-key="brake">เบรก</button> <button data-key="gas">เร่ง</button></div></div></section>
-<section id="cover" hidden><div id="box"><small id="track"></small><h2 id="title"></h2><p id="summary"></p><div class="row"><button class="go" id="resume">ขับต่อ</button><button id="restart">เริ่มใหม่</button><button id="back">เลือกสนาม</button></div></div></section>
+<section id="cover" hidden><div id="box"><small id="track"></small><h2 id="title"></h2><p id="summary"></p><div id="results" hidden></div><div class="row"><button class="go" id="resume">ขับต่อ</button><button class="go" id="next" hidden>สนามถัดไป</button><button id="restart">เริ่มใหม่</button><button id="back">เลือกสนาม</button></div></div></section>
 <script id="three">/*THREE_LIBRARY*/</script>
 <script>
 'use strict';
@@ -115,9 +120,57 @@ onresize=resize;resize();
 function button(parent,label,active,act){
  const b=document.createElement('button');b.innerHTML=label;b.className=active?'on':'';b.onclick=act;$(parent).append(b);
 }
+const cupKey='diao-cup-v1',points=[25,18,15,12,10,8,6,4];
+let cup=false,season=loadSeason(),savedCup=true;
+function loadSeason(){
+ try{
+  const rounds=JSON.parse(localStorage.getItem(cupKey));
+  if(Array.isArray(rounds)&&rounds.length<=tracks.length&&rounds.every(row=>
+   Array.isArray(row)&&row.length===8&&new Set(row).size===8&&
+   row.every(id=>Number.isInteger(id)&&id>=0&&id<8)))return rounds;
+ }catch{}
+ return [];
+}
+function standings(){
+ const rows=points.map((_,id)=>({id,total:0,places:Array(8).fill(0)}));
+ for(const order of season)order.forEach((id,i)=>{
+  rows[id].total+=points[i];rows[id].places[i]++;
+ });
+ return rows.sort((a,b)=>{
+  if(a.total!==b.total)return b.total-a.total;
+  for(let i=0;i<8;i++)if(a.places[i]!==b.places[i])return b.places[i]-a.places[i];
+  return season.length?season.at(-1).indexOf(a.id)-season.at(-1).indexOf(b.id):a.id-b.id;
+ });
+}
+function scoreboard(id){
+ const rows=standings(),place=rows.findIndex(row=>!row.id)+1;
+ $(id).innerHTML='<strong>คะแนนสะสม · '+season.length+'/'+tracks.length+' สนาม</strong>'+
+  '<div class="scores">'+rows.map(({id,total},i)=>
+   '<div class="'+(id?'':'mine')+'"><span>'+(i+1)+' '+(id?'AI 0'+id:'YOU')+'</span><b>'+total+'</b></div>'
+  ).join('')+'</div>'+(savedCup?'':'บันทึกได้เฉพาะครั้งนี้');
+ return place;
+}
+function roundMenu(){
+ filter='ALL';
+ select(Math.min(season.length,tracks.length-1));
+}
+$('cup').onclick=()=>chooseMode(false,true);
+$('next').onclick=()=>{if(cup&&mode==='done'&&season.length<tracks.length)roundMenu()};
+function finishRound(){
+ if(season.length!==eventId)return;
+ // Keep the order of cars already across the line. Rank the rest by distance.
+ const order=rivals.slice().sort((a,b)=>(a.finished??Infinity)-(b.finished??Infinity)||b.s-a.s).map(a=>a.i+1);
+ order.splice(rank-1,0,0);
+ season.push(order);
+ try{localStorage.setItem(cupKey,JSON.stringify(season));savedCup=true}catch{savedCup=false}
+}
 function menu(){
  shutdown();
  mode='menu';$('menu').hidden=false;$('hud').hidden=$('cover').hidden=true;
+ $('tabs').hidden=$('events').hidden=cup;
+ $('table').hidden=!cup;
+ const complete=cup&&season.length===tracks.length;
+ $('start').innerHTML=complete?'เริ่มฤดูกาลใหม่':cup?'แข่งสนามที่ '+(season.length+1)+' / '+tracks.length+'　↗':'เริ่มแข่ง <span>START　↗</span>';
  for(const id of ['tabs','events','cars'])$(id).replaceChildren();
  for(const t of ['ALL',...classes,'Mixed'])button('tabs',t==='ALL'?'ทั้งหมด':t,t===filter,()=>{
    filter=t;select(t==='ALL'?0:tracks.findIndex(a=>a[1]===t));
@@ -126,8 +179,13 @@ function menu(){
    if(filter==='ALL'||filter===type)button('events','<i>0'+(i+1)+'</i><strong>'+name+'</strong>'+type,i===eventId,()=>select(i));
  });
  const [,type,length,n,,tip]=tracks[eventId];
- if(type==='Mixed')for(const c of classes)button('cars',c,c===car,()=>{car=c;menu()});
+ if(type==='Mixed'&&!complete)for(const c of classes)button('cars',c,c===car,()=>{car=c;menu()});
  $('detail').textContent=tip+' · '+(length/1000).toFixed(2)+' กม. × '+n+' รอบ · '+spec[car][0]+' km/h'+(solo?' · ขับเดี่ยว เก็บรอบที่เร็วที่สุด':'');
+ if(cup){
+  const place=scoreboard('table');
+  $('detail').textContent=complete?'จบฤดูกาล · อันดับ '+place+' จาก 8':
+   tracks[eventId][0]+' · '+car+' · '+n+' รอบ · '+(season.length?'สะสมคะแนนต่อ':'แข่ง 5 สนาม เก็บคะแนนตามอันดับ');
+ }
 }
 function select(i){eventId=i;car=tracks[i][1]==='Mixed'?'GT3':tracks[i][1];menu()}
 function curve(s){
@@ -140,11 +198,14 @@ function fmt(t){
  return Math.floor(cs/6000)+':'+(cs%6000/100).toFixed(2).padStart(5,'0');
 }
 let solo=false,splits,reference,history,splitLabel,trialKey;
-function chooseMode(value){
+function chooseMode(value,isCup=false){
+ cup=isCup;
+ $('cup').className=cup?'on':'';
  solo=value;
  $('ghost').hidden=!solo;
  $('solo').className=solo?'on':'';
- $('grid').className=solo?'':'on';
+ $('grid').className=solo||cup?'':'on';
+ if(cup)return roundMenu();
  menu();
 }
 $('solo').onclick=()=>chooseMode(true);
@@ -242,6 +303,18 @@ function overlay(done){
   if(elapsed<oldBest){try{localStorage.setItem(recordKey(),elapsed)}catch{}text+='\nทำเวลารวมดีที่สุดครั้งใหม่'}
   else text+='\nสถิติเดิม '+fmt(oldBest);
  }
+ $('results').hidden=!cup;
+ $('next').hidden=!cup||!done||eventId===tracks.length-1;
+ $('restart').hidden=cup&&done;
+ if(cup){
+  if(done)finishRound();
+  const place=scoreboard('results');
+  $('track').textContent='CUP '+(eventId+1)+'/'+tracks.length+' · '+$('track').textContent;
+  if(done){
+   text+='\nสนามนี้ P'+rank+' · +'+points[rank-1]+' คะแนน';
+   if(season.length===tracks.length)$('title').textContent=place===1?'CHAMPION':'CUP · P'+place;
+  }
+ }
  $('summary').textContent=text;
 }
 function step(dt){
@@ -268,6 +341,7 @@ function step(dt){
   const [v,drive]=spec[a.type],target=v/3.6*(.78+.019*a.i-.30*Math.abs(curve(a.s+56)));
   a.v+=clamp(target-a.v,-20*dt,drive*(.71+.025*a.i)*dt);
   a.s+=a.v*dt;
+  if(cup&&a.s>=finish&&a.finished===undefined)a.finished=elapsed-(a.s-finish)/a.v;
   a.x=(a.i%2?.45:-.45)+.17*Math.sin(a.s/135+a.i);
   const gap=((a.s-p.s+length/2)%length+length)%length-length/2;
   if(Math.abs(gap)<4.5&&Math.abs(a.x-p.x)<.26&&hit===0){
@@ -275,7 +349,8 @@ function step(dt){
    if(gap>0)p.v*=.85;hit=.35;
   }
  }
- rank=1+rivals.filter(a=>a.s>p.s).length;
+ const crossing=cup&&p.s>=finish?elapsed-(p.s-finish)/p.v:null;
+ rank=1+rivals.filter(a=>crossing===null?a.s>p.s:a.finished<crossing).length;
  if(solo)sampleTrace(length);
  const line=(laps+1)*length;
  if(solo&&p.s>=(splits.length===2?line:(laps+(splits.length+1)/3)*length))checkpoint();
@@ -441,10 +516,17 @@ function updateHUD(p,ghost){
  $('bar').style.width=energy*100+'%';
  $('msg').textContent=count>0?Math.ceil(count):elapsed<.75?'GO!':hit?'ระวังชน':Math.abs(p.x)>.9?'ออกนอกทาง':Math.abs(curve(p.s+60))>.78&&p.v>43?'เบรก '+(curve(p.s+60)>0?'↱':'↰'):'';
 }
-$('start').onclick=$('restart').onclick=start;
+$('start').onclick=()=>{
+ if(cup&&season.length===tracks.length){
+  season=[];roundMenu();
+  try{localStorage.setItem(cupKey,'[]');savedCup=true}catch{savedCup=false}
+ }
+ start();
+};
+$('restart').onclick=start;
 $('pause').onclick=()=>overlay(false);
 $('resume').onclick=()=>{mode='race';$('cover').hidden=true};
-$('back').onclick=menu;
+$('back').onclick=()=>cup?roundMenu():menu();
 const map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ShiftLeft:'boost',ShiftRight:'boost'};
 onkeydown=e=>{
  if(mode==='menu')return;

@@ -43,3 +43,54 @@ for(const [i,type] of [[0,'GT3'],[1,'F1'],[2,'GT3'],[3,'WEC'],[4,'GT3'],[4,'F1']
  items.restart.click();assert.equal(run('player.s'),0);items.pause.click();items.back.click();assert.equal(run('mode'),'menu');
 }
 }
+
+const records=new Map();
+world.localStorage={getItem:k=>records.get(k),setItem:(k,v)=>records.set(k,v)};
+items.solo.click();
+assert.equal(run('fmt(59.999)'),'1:00.00');
+for(const dim of ['flat','full']){
+ items[dim].click();items.start.click();
+ assert.equal(run('rivals.length'),0);
+ assert.equal(run('reference'),null);
+ run('count=0;scene()');
+ for(let j=1;j<=9;j++){
+  run('player.s=tracks[eventId][2]*'+j+'/3+0.01;elapsed='+j+'*10;step(1/120);scene()');
+  assert.equal(run('splits.length'),j%3);
+  if(j===4)assert.match(run('splitLabel'),/S1 -0.01/);
+ }
+ assert.equal(run('mode'),'done');
+ assert.equal(run('history.length'),3);
+ assert.equal(items.title.textContent,'TIME TRIAL');
+ items.restart.click();
+ assert.equal(run('reference.length'),3);
+ assert.equal(run('history.length'),0);
+ items.pause.click();items.back.click();
+}
+assert.equal(records.size,2);
+items.grid.click();items.start.click();
+assert.equal(run('rivals.length'),7);
+
+// Drive a complete lap, replay it after a restart, and check old and damaged saves.
+items.pause.click();items.back.click();items.solo.click();items.events.children[0].click();
+for(const dim of ['flat','full']){
+ items[dim].click();items.start.click();
+ run('count=0;keys.add("gas");for(let n=0;n<60000&&!laps;n++){keys.delete("left");keys.delete("right");if(Math.abs(player.x)>.008)keys.add(player.x>0?"left":"right");step(1/120)}');
+ assert.ok(run('laps===1&&trace&&recording.length===2'));
+ const key=run('trialKey'),save=JSON.parse(records.get(key));
+ items.restart.click();
+ assert.equal(run('trace.length'),save.path.length);
+ run('count=0;for(let i=0;i<360;i++)step(1/120);scene()');
+ assert.equal(run('ghostAt(3).d'),save.path[60]/100);
+ assert.ok(run('ghostAt(3).d>10&&player.s===0&&hit===0&&rivals.length===0'));
+ assert.match(items.time.innerHTML,/ตาม/);
+ if(dim==='full')assert.ok(run('stage.world.getObjectByName("PB Ghost").visible'));
+ items.pause.click();run('step(1/120)');assert.equal(run('lapTicks'),360);
+ items.back.click();items.ghost.click();items.start.click();
+ assert.equal(run('ghostAt(1)'),null);
+ items.pause.click();items.back.click();items.ghost.click();
+ for(const data of [save.times,{times:save.times,path:[0,-9000]}]){
+  records.set(key,JSON.stringify(data));items.start.click();
+  assert.equal(run('trace'),null);assert.equal(run('oldBest'),save.times[2]);
+  items.pause.click();items.back.click();
+ }
+}

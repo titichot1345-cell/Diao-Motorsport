@@ -40,11 +40,11 @@ h2{font:italic 900 34px Arial;margin:12px 0}#summary{margin:14px 0 22px;line-hei
 #events button{padding:8px 10px}#events strong{font-size:16px}
 #speed{bottom:16%}#hud{padding:7px}.readout{padding:8px;font-size:12px}#pad button{min-width:60px}
 }
-@media(max-height:550px){#menu{padding:10px 3vw}h1,#tips{display:none}nav{margin-top:7px}button{padding:5px 9px}#events{margin:7px 0;gap:3px}#events button{padding:5px 10px}#events strong{font-size:15px}#detail{margin:5px 0;font-size:12px}#start{padding:7px 12px}#speed{padding:4px 9px;bottom:2%}#speed b{font-size:21px}}
+@media(max-height:550px){.logo{display:none}#box{padding:12px}#summary{line-height:1.4;margin:8px 0}#hud{padding:7px}.readout{padding:5px 8px}#menu{padding:10px 3vw}h1,#tips{display:none}nav{margin-top:7px}button{padding:5px 9px}#events{margin:7px 0;gap:3px}#events button{padding:5px 10px}#events strong{font-size:15px}#detail{margin:5px 0;font-size:12px}#start{padding:7px 12px}#speed{padding:4px 9px;bottom:2%}#speed b{font-size:21px}}
 </style>
 <canvas id="view"></canvas><canvas id="track3d" hidden></canvas>
 <section id="menu"><div class="logo"><b>///</b> DIAO <small>MOTORSPORT</small></div>
-<div id="panel"><h1>RACE <em>WEEKEND</em></h1><nav id="tabs"></nav><div id="events"></div><div id="cars"></div><p id="detail"></p>
+<div id="panel"><h1>RACE <em>WEEKEND</em></h1><div class="row" style="margin-bottom:7px"><button id="grid" class="on">แข่งกับ AI</button><button id="solo">Time Trial · จับเวลา</button><button id="ghost" hidden>เงา ✓</button></div><nav id="tabs"></nav><div id="events"></div><div id="cars"></div><p id="detail"></p>
 <div class="row" style="margin:8px 0"><button id="full">3D · Three.js</button><button id="flat">2.5D · เบาเครื่อง</button></div><small id="notice" role="status"></small><button class="go" id="start">เริ่มแข่ง <span>START　↗</span></button>
 <p id="tips">WASD / ลูกศร · C กล้อง · Shift บูสต์ WEC · P พักเกม<br>มือถือใช้ปุ่มบนจอ แนะนำให้เล่นแนวนอน</p></div></section>
 <section id="hud" hidden><div class="readout" id="pos"></div><div class="readout" id="time"></div><button id="camera">กล้อง</button><button id="pause">Ⅱ พัก</button>
@@ -78,7 +78,7 @@ function loadStage(){
    if(!renderer){
     renderer=new THREE.WebGLRenderer({canvas:$('track3d'),antialias:true,alpha:false});
     $('track3d').addEventListener('webglcontextlost',e=>{
-     e.preventDefault();shutdown();quality(false);$('camera').hidden=true;
+     e.preventDefault();if(solo&&stage)trialKey=null;shutdown();quality(false);$('camera').hidden=true;
      $('notice').textContent='WebGL หยุดทำงาน เปลี่ยนเป็น 2.5D';
      if(mode==='race')overlay(false);
     });
@@ -127,7 +127,7 @@ function menu(){
  });
  const [,type,length,n,,tip]=tracks[eventId];
  if(type==='Mixed')for(const c of classes)button('cars',c,c===car,()=>{car=c;menu()});
- $('detail').textContent=tip+' · '+(length/1000).toFixed(2)+' กม. × '+n+' รอบ · '+spec[car][0]+' km/h';
+ $('detail').textContent=tip+' · '+(length/1000).toFixed(2)+' กม. × '+n+' รอบ · '+spec[car][0]+' km/h'+(solo?' · ขับเดี่ยว เก็บรอบที่เร็วที่สุด':'');
 }
 function select(i){eventId=i;car=tracks[i][1]==='Mixed'?'GT3':tracks[i][1];menu()}
 function curve(s){
@@ -135,7 +135,85 @@ function curve(s){
  const a=2*Math.PI*s/tracks[eventId][2],k=eventId;
  return tracks[k][4]*(.58*Math.sin((4+k)*a)+.45*Math.sin((7+k)*a)+.21*Math.sin((11+2*k)*a));
 }
-const fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0');
+function fmt(t){
+ const cs=Math.round(t*100);
+ return Math.floor(cs/6000)+':'+(cs%6000/100).toFixed(2).padStart(5,'0');
+}
+let solo=false,splits,reference,history,splitLabel,trialKey;
+function chooseMode(value){
+ solo=value;
+ $('ghost').hidden=!solo;
+ $('solo').className=solo?'on':'';
+ $('grid').className=solo?'':'on';
+ menu();
+}
+$('solo').onclick=()=>chooseMode(true);
+$('grid').onclick=()=>chooseMode(false);
+// One pair every 12 physics ticks, in centimetres and thousandths of lane width.
+let showGhost=true,trace,recording,lapTicks;
+$('ghost').onclick=()=>{
+ showGhost=!showGhost;
+ $('ghost').textContent=showGhost?'เงา ✓':'เงา ปิด';
+};
+function resetTrace(){
+ lapTicks=0;
+ recording=[0,Math.round(player.x*1000)];
+}
+function sampleTrace(length){
+ if(++lapTicks%12===0&&lapTicks<=72000){
+  recording.push(Math.round(clamp(player.s-laps*length,0,length)*100),Math.round(player.x*1000));
+ }
+}
+function validTrace(path,time){
+ const length=tracks[eventId][2]*100;
+ return Array.isArray(path)&&time<=600&&path.length===2*(Math.ceil(Math.round(time*120)/12)+1)
+  &&path[0]===0&&path[path.length-2]===length
+  &&path.every((v,i)=>Number.isInteger(v)&&(i%2?Math.abs(v)<=1250:v>=0&&v<=length&&(!i||v>=path[i-2])));
+}
+function ghostAt(t){
+ if(!solo||!showGhost||!trace||!trialKey||mode==='done')return null;
+ const length=tracks[eventId][2],i=Math.min(Math.floor(t*10),trace.length/2-2);
+ const fraction=clamp((t-i/10)/(Math.min(reference[2],(i+1)/10)-i/10),0,1);
+ const mix=k=>trace[k]+(trace[k+2]-trace[k])*fraction;
+ const s=laps*length+mix(i*2)/100;
+ return {s,x:mix(i*2+1)/1000,d:s-player.s,type:car,ghost:true};
+}
+function beginTrial(){
+ trace=null;resetTrace();
+ splits=[];history=[];reference=null;splitLabel='';
+ trialKey='diao-trial-v1-'+(stage?'3d-':'2d-')+eventId+'-'+car;
+ try{
+  const saved=JSON.parse(localStorage.getItem(trialKey));
+  const data=Array.isArray(saved)?saved:saved?.times;
+  if(Array.isArray(data)&&data.length===3&&data.every((v,i)=>Number.isFinite(v)&&v>(data[i-1]||0)))reference=data;
+  if(reference&&validTrace(saved.path,reference[2]))trace=saved.path;
+ }catch{}
+ oldBest=reference?reference[2]:Infinity;
+}
+function checkpoint(){
+ const time=elapsed-lastLap,i=splits.length;
+ splits.push(time);
+ splitLabel='S'+(i+1)+' '+fmt(time-(splits[i-1]||0));
+ if(reference){
+  const delta=Math.round((time-reference[i])*100)/100;
+  splitLabel='S'+(i+1)+' '+(delta>0?'+':'')+delta.toFixed(2);
+ }
+ if(i<2)return;
+ history.push(time);
+ if(!reference||time<reference[2]){
+  reference=splits;
+  const end=[tracks[eventId][2]*100,Math.round(player.x*1000)];
+  if(lapTicks%12)recording.push(...end);
+  else recording.splice(-2,2,...end);
+  trace=validTrace(recording,time)?recording:null;
+  if(trialKey)try{
+   localStorage.setItem(trialKey,JSON.stringify({times:reference,path:trace}));
+  }catch{
+   try{localStorage.setItem(trialKey,JSON.stringify(reference))}catch{}
+  }
+ }
+ resetTrace();splits=[];
+}
 const recordKey=()=> 'diao-v1-'+(stage?'3d-':'')+eventId+'-'+car;
 function clearKeys(){keys.clear();touch.clear();document.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'))}
 function start(){
@@ -143,8 +221,9 @@ function start(){
  $('boost').hidden=$('bar').hidden=car!=='WEC';
  player={s:0,x:0,v:0};count=3;elapsed=lastLap=laps=hit=0;best=Infinity;energy=1;rank=8;oldBest=Infinity;
 
- rivals=Array.from({length:7},(_,i)=>({s:9+9*i,x:i%2?.42:-.42,v:0,type:eventId===4?classes[i%3]:car,i}));
+ rivals=solo?[]:Array.from({length:7},(_,i)=>({s:9+9*i,x:i%2?.42:-.42,v:0,type:eventId===4?classes[i%3]:car,i}));
  loadStage();
+ if(solo){beginTrial();return}
  try{oldBest=Number(localStorage.getItem(recordKey()))||Infinity}catch{}
 }
 function overlay(done){
@@ -153,7 +232,13 @@ function overlay(done){
  $('title').textContent=done?'FINISH  P'+rank+' / 8':'PAUSED';
  let text='เวลารวม '+fmt(elapsed)+'  ·  ครบรอบ '+laps+' / '+tracks[eventId][3];
  if(isFinite(best))text+='\nรอบเร็วที่สุด '+fmt(best);
- if(done){
+ if(solo){
+  $('title').textContent=done?'TIME TRIAL':'PAUSED';
+  history.forEach((t,i)=>text+='\nLAP '+(i+1)+'   '+fmt(t)+(t===best?' ★':''));
+  if(!trialKey)text+='\nเปลี่ยนโหมดภาพแล้ว เริ่มใหม่เพื่อบันทึกสถิติ';
+  else if(best<oldBest)text+='\nทำเวลาต่อรอบดีที่สุดครั้งใหม่';
+  else if(reference)text+='\nสถิติต่อรอบ '+fmt(reference[2]);
+ }else if(done){
   if(elapsed<oldBest){try{localStorage.setItem(recordKey(),elapsed)}catch{}text+='\nทำเวลารวมดีที่สุดครั้งใหม่'}
   else text+='\nสถิติเดิม '+fmt(oldBest);
  }
@@ -191,7 +276,10 @@ function step(dt){
   }
  }
  rank=1+rivals.filter(a=>a.s>p.s).length;
- if(p.s>=(laps+1)*length){
+ if(solo)sampleTrace(length);
+ const line=(laps+1)*length;
+ if(solo&&p.s>=(splits.length===2?line:(laps+(splits.length+1)/3)*length))checkpoint();
+ if(p.s>=line){
   best=Math.min(best,elapsed-lastLap);lastLap=elapsed;laps++;
   if(p.s>=finish)overlay(true);
  }
@@ -257,9 +345,10 @@ function vehicle(x,y,size,type,color,turn=0){
  ctx.restore();
 }
 function scene(){
+ const ghost=mode==='menu'?null:ghostAt(elapsed-lastLap);
  if(stage){
-  stage.sync(player,rivals,w/h,look);renderer.render(stage.world,stage.camera);
-  updateHUD(player);return;
+  stage.sync(player,rivals,w/h,look,ghost);renderer.render(stage.world,stage.camera);
+  updateHUD(player,ghost);return;
  }
  const preview=mode==='menu',p=preview?{s:60,x:0,v:0}:player;
  const small=w<=680&&h>w,cy=preview&&small?h*.16:h*.38;
@@ -292,6 +381,7 @@ function scene(){
   poly(c,a.x+a.r*left,a.y+1,a.x+a.r*right,a.y+1,b.x+b.r*right,b.y-1,b.x+b.r*left,b.y-1);
  }
  const cars=preview?[]:rivals.map(a=>({...a,d:((a.s-p.s)%length+length)%length})).filter(a=>a.d<352).sort((a,b)=>b.d-a.d);
+ if(ghost&&ghost.d>0&&ghost.d<352)cars.push(ghost);
  const n=points[0];
  rect(0,base,w,h-base,grass);rect(n.x-width,base,width*2,h-base,night?'#242837':'#424957');
  for(let i=points.length-2;i>=0;i--){
@@ -327,16 +417,27 @@ function scene(){
   }
   while(cars.length&&cars[0].d>=a.d){
    const c=cars.shift(),t=(c.d-a.d)/(b.d-a.d);
-   vehicle(a.x+(b.x-a.x)*t+(a.r+(b.r-a.r)*t)*c.x,a.y+(b.y-a.y)*t,(a.r+(b.r-a.r)*t)*.28,c.type,['#ffad20','#ef4337','#00a7fa','#eeeeee','#bd78ff','#a4de32','#fe6891'][c.i]);
+   if(c.ghost){ctx.save();ctx.globalAlpha=.48}
+   vehicle(a.x+(b.x-a.x)*t+(a.r+(b.r-a.r)*t)*c.x,a.y+(b.y-a.y)*t,(a.r+(b.r-a.r)*t)*.28,c.type,c.ghost?'#55edff':['#ffad20','#ef4337','#00a7fa','#eeeeee','#bd78ff','#a4de32','#fe6891'][c.i]);
+   if(c.ghost)ctx.restore();
   }
  }
  vehicle(cx,base,size,car,spec[car][3],preview?0:Number(held('right'))-Number(held('left')));
- if(!preview)updateHUD(p);
+ if(!preview)updateHUD(p,ghost);
 }
-function updateHUD(p){
+function updateHUD(p,ghost){
  $('km').textContent=Math.round(p.v*3.6);
- $('pos').innerHTML=car+'　P'+rank+'/8<br>LAP '+Math.min(laps+1,tracks[eventId][3])+'/'+tracks[eventId][3];
+ $('pos').innerHTML=(solo?car+' TT':car+'　P'+rank+'/8')+'<br>LAP '+Math.min(laps+1,tracks[eventId][3])+'/'+tracks[eventId][3];
  $('time').innerHTML=fmt(elapsed)+'<br>BEST '+(isFinite(best)?fmt(best):'--:--.--');
+ if(solo){
+  const target=reference?fmt(reference[2]):'--:--.--';
+  $('time').innerHTML=fmt(elapsed-lastLap)+'<br>PB '+target;
+  if(ghost){
+   const gap=Math.round(ghost.d);
+   $('time').innerHTML+='<br><span style="color:#63efff">'+(gap>0?'ตาม ':gap<0?'นำ ':'เสมอ ')+Math.abs(gap)+' ม.</span>';
+  }
+  $('pos').innerHTML+='<br>'+(splitLabel||'S1 —');
+ }
  $('bar').style.width=energy*100+'%';
  $('msg').textContent=count>0?Math.ceil(count):elapsed<.75?'GO!':hit?'ระวังชน':Math.abs(p.x)>.9?'ออกนอกทาง':Math.abs(curve(p.s+60))>.78&&p.v>43?'เบรก '+(curve(p.s+60)>0?'↱':'↰'):'';
 }

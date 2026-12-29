@@ -133,7 +133,20 @@ function raceWorld(T,id,kind,grid){
   world.add(root);return root;
  }
  const vehicles=[racer(kind,spec[kind][3]),...grid.map(a=>racer(a.type,palette[a.i]))];
- function sync(p,ai,aspect,look){
+ const shadow=grid.length?null:racer(kind,'#55edff');
+ if(shadow){
+  const tint=new T.MeshBasicMaterial({color:0x55edff,transparent:true,opacity:.24,depthWrite:false});
+  shadow.children.forEach(mesh=>mesh.material=tint);
+  shadow.name='PB Ghost';
+ }
+ function sync(p,ai,aspect,look,ghost){
+  if(shadow){
+   shadow.visible=!!ghost&&ghost.d>0&&ghost.d<352;
+   if(shadow.visible){
+    const pose=course.pose(ghost.s,ghost.x*half);
+    shadow.position.copy(pose.p);shadow.rotation.y=pose.yaw;
+   }
+  }
   let here;
   vehicles.forEach((o,i)=>{
    const state=i?ai[i-1]:p,pose=course.pose(state.s,state.x*half);

@@ -1,0 +1,78 @@
+<!doctype html><html lang="th"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DIAO Motorsport · 01</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#10161a;color:#f6f5ed;font:15px system-ui,sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+canvas,#hud,.screen{position:fixed;inset:0;width:100%;height:100%}
+canvas,#hud,button{touch-action:none}
+.screen{overflow:auto;padding:5vh max(5vw,env(safe-area-inset-left));background:#0d151cee;display:flex}
+main{margin:auto;width:min(880px,100%)}
+header,.row,.split,footer{display:flex;align-items:center;gap:8px}
+header,.split,footer{justify-content:space-between}
+header{padding-bottom:15px;border-bottom:1px solid #36414a}
+h1,h2,p{margin:0}h1{font:italic 1000 32px Arial;letter-spacing:-2px}em{color:#ff6434}
+small,label{font:700 11px monospace;color:#b2c2c9;letter-spacing:1.3px}
+label{display:block;margin:14px 0 8px}
+button{cursor:pointer;background:#1c2931;color:#eaf0f0;border:1px solid #40515b;border-radius:8px;padding:11px;font:700 15px system-ui;min-height:42px}
+button.on{border-color:#ff7345;background:#44281f;color:#ff9063}
+button:active,.pressed{background:#fbf8eb!important;color:#121a20!important}
+.row button{flex:1}
+section{display:grid;grid-template-columns:1fr 1fr;gap:5%;margin:16px 0}
+article{background:#17232a;border-radius:12px;padding:16px}
+#layout{width:100%;height:clamp(110px,24vh,225px);display:block}
+p{color:#bdc9cb;font-size:14px;line-height:1.6;margin:9px 0}
+.go{background:#ff6939;color:#14191b;border:0;font-weight:900;min-width:42%;font-size:18px}
+#hud{padding: max(9px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:start}
+.data,#dash,#note{background:#0b141be8;padding:9px 12px;font:700 14px/1.45 monospace;border-radius:8px}
+#dash,#note{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
+#dash{bottom:5%;min-width:124px}#dash strong{font:italic 900 30px Arial}#note{top:24%;font:700 17px system-ui;color:#fff5cc;white-space:nowrap}
+#controls{position:absolute;bottom:4%;left:3%;right:3%;display:flex;justify-content:space-between;align-items:end}
+#controls button{width:clamp(54px,10vw,94px);height:clamp(63px,18vh,115px);font-size:19px;background:#101b24e8}
+#controls [data-key=gas]{background:#ff6939;color:#101720;border-color:#ff6939}
+#controls [data-key=reverse]{height:44px;font-size:14px}
+#controls .row{align-items:end}
+#stats{position:absolute;left:12px;top:24%;font:12px/1.5 monospace;white-space:pre;background:#101a20ec;padding:10px;border-radius:7px}
+#dialog{margin:auto;width:min(435px,100%);padding:22px;background:#16242e;border-radius:14px}
+#result{white-space:pre-line;font-variant-numeric:tabular-nums}
+#resume{width:100%;margin-bottom:10px}
+@media(max-width:620px){section{grid-template-columns:1fr;gap:0}#dash{bottom:calc(7% + 115px)}#controls .row{gap:4px}#hud .row{gap:3px}#hud button:not([data-key]){padding:6px;font-size:12px}.data{font-size:12px}footer{flex-wrap:wrap}.go{flex:1}#stats{top:31%}}
+@media(max-height:490px){.screen{padding:10px 4vw}header{padding-bottom:5px}section{margin:5px 0;gap:3%}label{margin:5px 0}button{padding:6px;min-height:36px}p{margin:3px 0;font-size:12px}article{padding:10px}#dash{padding:5px;min-width:90px;bottom:4%}#dash strong{font-size:22px}#stats{font-size:10px}h1{font-size:24px}}
+</style>
+<canvas id="world"></canvas>
+<div id="home" class="screen"><main>
+<header><h1><em>///</em> DIAO <span style="font-weight:400">MOTORSPORT</span></h1><small>TEST 01</small></header>
+<section><article>
+<div class="split"><strong id="track"></strong><small id="length"></small></div>
+<svg viewBox="-226 -42 480 262" id="layout"><path id="route" fill="none" stroke="#d6e6e8" stroke-width="11" stroke-linejoin="round"/><path d="M0 -14V14" stroke="#ff6939" stroke-width="9"/><path d="M17 -9L34 -2L17 5Z" fill="#ff6939"/></svg>
+<div class="row"><button data-track="0">01 วงกว้าง</button><button data-track="1">02 โค้ง S</button></div>
+</article><div>
+<label>01 / SESSION</label>
+<div class="row"><button data-mode="free">ฝึกขับ</button><button data-mode="time">จับเวลา</button><button data-mode="race">แข่งขัน</button></div>
+<p id="desc"></p>
+<label>02 / STEERING</label>
+<div class="row"><button id="assist">ช่วยเลี้ยว</button><button id="manual">เลี้ยวเอง</button></div>
+<p id="hint"></p>
+<div class="row"><button id="sound">เสียง</button><button id="info">ข้อมูลรถ</button></div>
+</div></section>
+<footer><p id="record"></p><button class="go" id="start">เริ่มขับ　 ↗</button></footer>
+<p>W เร่ง · S เบรก · A / D เลี้ยว · X ถอย · R ตั้งรถ · P พัก 　|　 มือถือแนะนำแนวนอน</p>
+</main></div>
+<div id="hud" hidden>
+<div class="data" id="timing"></div>
+<div class="row"><button id="cam">กล้อง</button><button id="reset">ตั้งรถ</button><button id="pause">Ⅱ พัก</button></div>
+<div id="note" hidden></div><div id="stats" hidden></div>
+<div id="dash"></div>
+<div id="controls"><div class="row"><button data-key="left" aria-label="ซ้าย">◀</button><button data-key="right" aria-label="ขวา">▶</button></div>
+<div class="row"><button data-key="reverse">ถอย</button><button data-key="brake">เบรก</button><button data-key="gas">เร่ง</button></div></div>
+</div>
+<div id="cover" class="screen" hidden><div id="dialog">
+<small id="status"></small><h2 id="title"></h2><p id="result"></p>
+<button class="go" id="resume">ขับต่อ</button>
+<div class="row"><button id="retry">เริ่มใหม่</button><button id="back">เมนูหลัก</button></div>
+</div></div>
+<script>
+'use strict';
+/* GAME */
+</script></html>

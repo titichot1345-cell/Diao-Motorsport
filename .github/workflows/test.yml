@@ -1,0 +1,17 @@
+name: Driving and browser tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node build.mjs
+      - run: node test.mjs
+      - run: node browser.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DIAO-Drive
+          path: index.html

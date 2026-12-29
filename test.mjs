@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const run=vm.runInNewContext(fs.readFileSync('src/core.js','utf8')+`
+({vehicle,circuit,drive,command,session,simulate,rank,dt,contact})`,{});
+const {drive,command,session,simulate,rank,dt,contact}=run;
+function sample(turn,seconds,reverse=false){
+ const g=session(0,'free'),p=g.cars[0];p.h=0;
+ for(let i=0;i<seconds/dt;i++)drive(p,command(g,turn,!reverse,false,reverse,false),1.12);
+ return p;
+}
+const a=sample(-1,1),b=sample(1,1);
+assert.ok(a.y<0&&b.y>0&&Math.abs(a.y+b.y)<1e-6);
+assert.ok(sample(1,1,true).h<0);
+const c=sample(0,5);
+assert.ok(c.gear>1&&c.u>20);
+for(let i=0;i<1200;i++)drive(c,{brake:1,gas:0,angle:0},1.12);
+assert.equal(c.u,0);
+const d=sample(0,0),e=sample(0,0);e.x=2;d.u=10;contact(d,e);
+assert.ok(e.u>0&&d.u<10);
+for(const id of [0,1]){
+ for(const mode of ['race','time']){
+  const g=session(id,mode),p=g.cars[0];
+  assert.equal(rank(g),g.cars.length);
+  simulate(g,command(g,0,true,false,false,true));assert.equal(p.u,0);
+  for(let i=0;i<120*210&&!p.finished;i++){
+   simulate(g,command(g,0,true,false,false,true));
+  }
+  assert.equal(p.lap,g.goal);
+  assert.equal(p.splits.length,g.goal*3);
+  assert.ok(g.cars.every(a=>Number.isFinite(a.x)&&a.lap>=g.goal-1));
+  console.log('Finish',id,mode,g.time,rank(g));
+ }
+ const g=session(id,'race');
+ for(let i=0;i<120*190&&!g.cars[0].finished;i++)simulate(g,command(g,1,true,false,false,true));
+ assert.ok(g.cars[0].finished&&rank(g)<4);
+}

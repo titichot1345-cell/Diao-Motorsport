@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DIAO · ทดสอบการขับ</title>
+<style>
+*{box-sizing:border-box;user-select:none;touch-action:none}
+body{margin:0;background:#101b24;color:#edf6fa;font:14px system-ui;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+header,footer{position:fixed;left:4%;right:4%;display:flex;justify-content:space-between;align-items:center}
+header{top:4%;align-items:start}footer{bottom:5%}
+div{display:flex;gap:7px}small{font:bold 11px monospace;letter-spacing:1px;color:#aed0dc}
+strong{font:700 clamp(30px,5vw,56px) monospace;letter-spacing:-2px}
+em{font:700 18px monospace;color:#bafd59}
+aside{text-align:right;font-variant-numeric:tabular-nums}
+b{display:inline-block;min-width:62px;color:#bafd59}
+button{font:700 16px system-ui;background:#192d3bed;color:white;border:1px solid #567181;border-radius:12px;width:clamp(51px,11vw,85px);height:clamp(56px,11vh,85px)}
+#reset{font-size:13px;margin-top:8px;width:100px;height:34px}
+[data-control=gas]{background:#bafd59;color:#101b24}
+[data-control=brake]{color:#ffa691;border-color:#ff9075}
+button.active,button:active{background:#fff;color:#101b24;transform:translateY(3px)}
+p{position:fixed;bottom:4%;width:100%;text-align:center;pointer-events:none;font-size:12px;color:#aed0dc}
+@media(max-width:950px){p{display:none}}
+@media(max-width:400px){button{width:16vw}div{gap:4px}}
+</style>
+<canvas></canvas>
+<header><section><small>DIAO / TEST 01</small><br><em id="gear">N</em> <strong id="speed">0.0</strong> km/h<br>ช่องละ 1 เมตร</section>
+<aside>มุมล้อหน้า <b id="angle"></b><br>เบรกจนหยุด <b id="stop"></b><br><button id="reset">ตั้งต้น · R</button></aside></header>
+<footer><div><button data-control="left" aria-label="เลี้ยวซ้าย">◀</button><button data-control="right" aria-label="เลี้ยวขวา">▶</button></div>
+<div><button data-control="reverse">ถอย</button><button data-control="brake">เบรก</button><button data-control="gas">เร่ง</button></div></footer>
+<p>W เร่ง　 S เบรก　 A / D เลี้ยว　 X ถอย　 R ตั้งต้น</p>
+<script>
+// Rear axle origin. Metres, seconds and radians. North is zero, clockwise positive.
+const config = Object.freeze({
+  wheelbase: 2.6, steeringLimit: Math.PI / 6, steeringRate: 1.6,
+  drive: 4, brake: 8, coast: 0.8, topSpeed: 12, reverseSpeed: 4
+});
+const tick = 1 / 120;
+function initial() {
+  return { x:0, y:0, heading:0, speed:0, steer:0, distance:0, stop:null, braking:null };
+}
+function approach(value, goal, amount) {
+  return value + Math.max(-amount, Math.min(amount, goal-value));
+}
+function step(v, input, p=config) {
+  const turn = Number(input.has('right')) - Number(input.has('left'));
+  v.steer = approach(v.steer, turn*p.steeringLimit, p.steeringRate*tick);
+  const brake = input.has('brake');
+  const drive = Number(input.has('gas')) - Number(input.has('reverse'));
+  const opposing = drive*v.speed < 0;
+  const goal = brake || opposing || !drive ? 0 : drive>0 ? p.topSpeed : -p.reverseSpeed;
+  const rate = brake || opposing ? p.brake : drive ? p.drive : p.coast;
+  if (!brake) v.braking=null;
+  if (brake && v.speed && v.braking===null) v.braking=v.distance;
+  const next = approach(v.speed,goal,rate*tick);
+  const movingTime = next===0 ? Math.min(tick,Math.abs(v.speed)/rate) : tick;
+  const ds = (v.speed+next)*movingTime/2;
+  const yaw = ds*Math.tan(v.steer)/p.wheelbase;
+  v.x += ds*Math.sin(v.heading+yaw/2);
+  v.y += ds*Math.cos(v.heading+yaw/2);
+  v.heading += yaw;
+  v.speed = next;
+  v.distance += Math.abs(ds);
+  if (!next && v.braking!==null) {
+    v.stop=v.distance-v.braking;
+    v.braking=null;
+  }
+}
+function clock(update) {
+  let remainder=0;
+  return seconds=>{
+    remainder+=Math.min(0.1,seconds);
+    while(remainder+1e-12>=tick) { update(); remainder-=tick; }
+  };
+}
+
+function controls(reset) {
+  const held=new Set(), pointers=new Map(), keys=new Set();
+  const mapping={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',
+    KeyW:'gas',ArrowUp:'gas',KeyS:'brake',ArrowDown:'brake',KeyX:'reverse'};
+  const buttons=document.querySelectorAll('[data-control]');
+  function sync(){
+    held.clear();
+    for(const code of keys) held.add(mapping[code]);
+    for(const action of pointers.values()) held.add(action);
+    for(const b of buttons) b.classList.toggle('active',held.has(b.dataset.control));
+  }
+  function clear(){ keys.clear(); pointers.clear(); sync(); }
+  function restart(){ clear(); reset(); }
+  document.querySelector('#reset').onclick=restart;
+  window.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+    if(e.code==='KeyR')restart();
+    if(mapping[e.code]){e.preventDefault(); keys.add(e.code);sync();}
+  });
+  window.addEventListener('keyup',e=>{keys.delete(e.code);sync();});
+  for(const b of buttons){
+    b.onpointerdown=e=>{
+      e.preventDefault(); b.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId,b.dataset.control); sync();
+    };
+    b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{pointers.delete(e.pointerId);sync();};
+  }
+  window.addEventListener('blur',clear);
+  document.addEventListener('visibilitychange',clear);
+  return held;
+}
+
+const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
+const car=initial(), trail=[];
+const input=controls(()=>{Object.assign(car,initial());trail.length=0;});
+const advance=clock(()=>{
+  step(car,input);
+  if(!trail.length||car.distance-trail.at(-1).distance>=.2){
+    trail.push({x:car.x,y:car.y,distance:car.distance,brake:input.has('brake')});
+    if(trail.length>200)trail.shift();
+  }
+});
+function draw(){
+  const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio,2);
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  }
+  const scale=Math.min(w/15,h/13,45);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle='#101b24';ctx.fillRect(0,0,w,h);
+  ctx.translate(w/2,h*.51);ctx.scale(scale,scale);
+  const cx=car.x+1.3*Math.sin(car.heading),cy=car.y+1.3*Math.cos(car.heading);
+  ctx.translate(-cx,cy);
+  for(const axis of [0,1]){
+    const origin=axis?-cy:cx,span=(axis?h:w)/scale/2;
+    for(let i=Math.floor(origin-span);i<=origin+span;i++){
+      ctx.fillStyle=i%5?'#1b2b36':'#304553';
+      if(axis)ctx.fillRect(cx-w/scale,i,2*w/scale,1/scale);
+      else ctx.fillRect(i,-cy-h/scale,1/scale,2*h/scale);
+    }
+  }
+  for(const point of trail){
+    ctx.fillStyle=point.brake?'#ff785e':'#76c5d8';
+    ctx.fillRect(point.x-.045,-point.y-.045,.09,.09);
+  }
+  ctx.translate(car.x,-car.y);ctx.rotate(car.heading);
+  for(const side of [-1,1]) for(const axle of [0,config.wheelbase]){
+    ctx.save();ctx.translate(.87*side,-axle);ctx.rotate(axle?car.steer:0);
+    ctx.fillStyle='#030609';ctx.fillRect(-.19,-.4,.38,.8);
+    ctx.fillStyle='#89a4b4';ctx.fillRect(-.04,-.31,.08,.62);ctx.restore();
+  }
+  ctx.fillStyle='#e1f1eb';ctx.fillRect(-.73,-3.25,1.46,3.9);
+  ctx.fillStyle='#bafd59';ctx.fillRect(-.73,-3.25,1.46,.65);
+  ctx.fillStyle='#223440';ctx.fillRect(-.55,-2.24,1.1,1.58);
+  ctx.fillStyle='#bafd59';ctx.beginPath();ctx.moveTo(0,-2);ctx.lineTo(.31,-1.37);
+  ctx.lineTo(-.31,-1.37);ctx.fill();
+  ctx.fillStyle=input.has('brake')?'#ff3928':'#924740';
+  ctx.fillRect(-.69,.46,1.38,.16);
+  document.querySelector('#speed').textContent=(Math.abs(car.speed)*3.6).toFixed(1);
+  document.querySelector('#gear').textContent=car.speed<0?'R':car.speed>0?'D':'N';
+  document.querySelector('#angle').textContent=(car.steer*180/Math.PI).toFixed(1)+'°';
+  document.querySelector('#stop').textContent=car.stop===null?'—':car.stop.toFixed(2)+' m';
+}
+let last;
+function frame(now){
+  if(last!==undefined&&!document.hidden)advance((now-last)/1000);
+  last=now;draw();requestAnimationFrame(frame);
+}
+document.addEventListener('visibilitychange',()=>{last=undefined;});
+requestAnimationFrame(frame);
+
+</script></html>

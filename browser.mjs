@@ -12,6 +12,21 @@ function check(){
    b.dispatchEvent(new PointerEvent('pointerdown',{pointerId:i}));
   }
   choose('free');$('manual').click();$('info').click();$('start').click();
+  verify(world&&renderer&&!surface.hidden&&THREE.REVISION==='160','WebGL unavailable');
+  const gl=renderer.getContext(),pixels=new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4);
+  for(let i=0;i<4;i++){
+   render(game);
+   if(i<3){
+    gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+    verify(new Set(new Uint32Array(pixels.buffer)).size>10&&gl.getError()===0,'blank '+i);
+    if(i<2){
+     const focus=new THREE.Vector3(0,.55,0).project(world.camera);
+     verify(Math.abs(focus.x)<.01&&Math.abs(focus.y)<.98&&Math.abs(focus.z)<1,'vehicle projection');
+    }
+   }else verify(surface.hidden,'overhead');
+   $('cam').click();
+  }
+  render(game);
   const controls=[...document.querySelectorAll('#hud button,#dash')].map(el=>el.getBoundingClientRect());
   verify(!controls.some((a,i)=>a.left<0||a.right>innerWidth||a.bottom>innerHeight||
    controls.slice(i+1).some(b=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top)),'controls overlap');
@@ -24,10 +39,10 @@ function check(){
   $('resume').click();$('reset').click();verify(game.cars[0].u===0,'reset');
   $('pause').click();$('back').click();
   for(const m of ['time','race']){
-   choose(m);$('assist').click();$('start').click();press('gas',1);
+   document.querySelector('[data-track="1"]').click();choose(m);$('assist').click();$('start').click();press('gas',1);
    let seen=false;
    for(let j=0;j<24000&&state==='play';j++){
-    tick();if(j%360===0){render(game);hud();if(game.ghost)seen=true}
+    tick();if(j%1800===0){render(game);hud();verify(!failed&&world,"renderer");if(game.ghost&&world.scene.children.at(-1).visible)seen=true}
    }
    verify(state==='done'&&Number.isFinite(record()),'finish '+m);
    if(m==='time')verify(seen,'ghost');
@@ -41,7 +56,7 @@ try{
  const file=dir+'/test.html';
  writeFileSync(file,readFileSync('index.html','utf8').replace('</script>', ';</script><script>('+check.toString()+')()</script>'));
  for(const size of ['360,740','820,390','1280,720']){
-  const r=spawnSync('google-chrome',['--headless','--window-size='+size,'--user-data-dir='+dir+'/profile','--dump-dom',pathToFileURL(file).href],{encoding:'utf8',timeout:45000});
+  const r=spawnSync('google-chrome',['--headless','--use-angle=swiftshader','--enable-unsafe-swiftshader','--window-size='+size,'--user-data-dir='+dir+'/profile','--dump-dom',pathToFileURL(file).href],{encoding:'utf8',timeout:90000,maxBuffer:4000000});
   if(!r.stdout?.includes('data-pass="ok"'))throw Error(size+' '+(r.stdout?.match(/data-failure="[^"]*/)?.[0]||r.error||r.stderr));
   console.log('PASS',size);
  }

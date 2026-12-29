@@ -9,7 +9,7 @@ function record(){
  return Infinity;
 }
 function menu(){
- clear();state='menu';mute();$('home').hidden=false;$('hud').hidden=$('cover').hidden=true;
+ clear();disposeWorld();state='menu';mute();$('home').hidden=false;$('hud').hidden=$('cover').hidden=true;
  const t=circuit(course);
  $('track').textContent=names[course];$('length').textContent=Math.round(t.length)+' m';
  $('route').setAttribute('d','M'+t.line.map(a=>a.x+','+a.y).join('L')+'Z');
@@ -43,7 +43,7 @@ function clear(){
  for(const b of document.querySelectorAll('[data-key]'))b.classList.remove('pressed');
 }
 function start(){
- clear();game=session(course,mode);game.path=[];game.frame=0;state='play';acc=0;last=null;engine();
+ clear();disposeWorld();game=session(course,mode);game.path=[];game.frame=0;state='play';acc=0;last=null;engine();
  $('home').hidden=$('cover').hidden=true;$('hud').hidden=false;$('stats').hidden=!details;
  render(game);hud();
 }
@@ -78,7 +78,7 @@ function reset(){
  game.invalid=true;clear();
 }
 $('start').onclick=$('retry').onclick=start;$('back').onclick=menu;
-$('cam').onclick=()=>near=!near;$('pause').onclick=()=>finish(false);
+$('cam').onclick=()=>changeView();$('pause').onclick=()=>finish(false);
 $('reset').onclick=reset;$('resume').onclick=()=>{if(state==='pause'){state='play';last=null;engine();$('cover').hidden=true}};
 const mapping={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',KeyX:'reverse'};
 window.addEventListener('keydown',e=>{
@@ -135,4 +135,4 @@ function frame(now){
  }
  requestAnimationFrame(frame);
 }
-menu();requestAnimationFrame(frame);
+

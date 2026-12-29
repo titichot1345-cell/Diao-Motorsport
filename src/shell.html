@@ -1,6 +1,6 @@
 <!doctype html><html lang="th"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>DIAO Motorsport · 01</title>
+<title>DIAO Motorsport · 3D</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#10161a;color:#f6f5ed;font:15px system-ui,sans-serif;overflow:hidden}
@@ -40,9 +40,9 @@ p{color:#bdc9cb;font-size:14px;line-height:1.6;margin:9px 0}
 @media(max-width:620px){section{grid-template-columns:1fr;gap:0}#dash{bottom:calc(7% + 115px)}#controls .row{gap:4px}#hud .row{gap:3px}#hud button:not([data-key]){padding:6px;font-size:12px}.data{font-size:12px}footer{flex-wrap:wrap}.go{flex:1}#stats{top:31%}}
 @media(max-height:490px){.screen{padding:10px 4vw}header{padding-bottom:5px}section{margin:5px 0;gap:3%}label{margin:5px 0}button{padding:6px;min-height:36px}p{margin:3px 0;font-size:12px}article{padding:10px}#dash{padding:5px;min-width:90px;bottom:4%}#dash strong{font-size:22px}#stats{font-size:10px}h1{font-size:24px}}
 </style>
-<canvas id="world"></canvas>
+<canvas id="view3" hidden></canvas><canvas id="world"></canvas>
 <div id="home" class="screen"><main>
-<header><h1><em>///</em> DIAO <span style="font-weight:400">MOTORSPORT</span></h1><small>TEST 01</small></header>
+<header><h1><em>///</em> DIAO <span style="font-weight:400">MOTORSPORT</span></h1><small>3D · 02</small></header>
 <section><article>
 <div class="split"><strong id="track"></strong><small id="length"></small></div>
 <svg viewBox="-226 -42 480 262" id="layout"><path id="route" fill="none" stroke="#d6e6e8" stroke-width="11" stroke-linejoin="round"/><path d="M0 -14V14" stroke="#ff6939" stroke-width="9"/><path d="M17 -9L34 -2L17 5Z" fill="#ff6939"/></svg>
@@ -57,7 +57,7 @@ p{color:#bdc9cb;font-size:14px;line-height:1.6;margin:9px 0}
 <div class="row"><button id="sound">เสียง</button><button id="info">ข้อมูลรถ</button></div>
 </div></section>
 <footer><p id="record"></p><button class="go" id="start">เริ่มขับ　 ↗</button></footer>
-<p>W เร่ง · S เบรก · A / D เลี้ยว · X ถอย · R ตั้งรถ · P พัก 　|　 มือถือแนะนำแนวนอน</p>
+<p>W เร่ง · S เบรก · A / D เลี้ยว · X ถอย · R ตั้งรถ · P พัก 　|　 มือถือแนะนำแนวนอน · Three.js</p>
 </main></div>
 <div id="hud" hidden>
 <div class="data" id="timing"></div>

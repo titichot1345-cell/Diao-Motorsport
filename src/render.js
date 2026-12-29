@@ -60,7 +60,10 @@ function createScene(g){
   strip(-7,7,0,0x414951);
   for(const side of [-1,1]){
    strip(side*6.74,side*6.91,.014,0xf0f0e5);
-   strip(side*7,side*7.8,.01,i%2?0xe75d43:0xe9e6d9);
+   for(const sign of [-1,1]){
+    const peak=side*7.4,foot=side*(7.4+sign*.4);
+    quad(edge(a,foot,.002),edge(a,peak,.045),edge(b,peak,.045),edge(b,foot,.002),i%2?0xe75d43:0xe9e6d9);
+   }
    strip(side*7.8,side*11,0,0x8e9787);
    if(i%2===0){
     block(i,side*11.15,.37,.32,.74,t.ds*2.28,i%8?0xe1e6e4:0x394552);
@@ -102,9 +105,9 @@ function createScene(g){
    piece(body,side*.58,.54,2.06,.55,.12,.06,0xff2719);
    for(const axle of [-1,1]){
     const pivot=new T.Group(),wheel=new T.Mesh(tyre,material(0x151c22,ghost));
-    pivot.position.set(side*.88,.34,axle*1.3);pivot.add(wheel);root.add(pivot);
+    pivot.position.set(side*trackWidth/2,radius,axle*1.3);pivot.add(wheel);root.add(pivot);
     piece(wheel,side*.18,0,0,.025,.4,.075,0xb8c2cd);
-    wheels.push({pivot,wheel,front:axle<0});
+    wheels.push({pivot,wheel,front:axle<0,index:(axle<0?0:2)+(side>0?1:0)});
    }
   }
   return {root,body,wheels};
@@ -112,11 +115,14 @@ function createScene(g){
  const fleet=g.cars.map(c=>model(c.id)),shadow=g.mode==='time'?model(1,true):null;
  function move(m,c){
   m.root.position.set(c.x,0,c.y);m.root.rotation.y=-PI/2-c.h;
-  m.body.rotation.z=clamp((c.ay||0)*.006,-.07,.07);
-  m.body.rotation.x=clamp((c.ax||0)*.005,-.06,.06);
+  m.body.position.y=c.z||0;
+  m.body.rotation.z=c.roll||0;
+  m.body.rotation.x=c.pitch||0;
   for(const o of m.wheels){
    o.pivot.rotation.y=o.front?-c.steer:0;
-   o.wheel.rotation.x=-(c.progress||0)/radius;
+   const wheel=c.wheels?.[o.index];
+   o.pivot.position.y=radius+(wheel?.road||0);
+   o.wheel.rotation.x=-(wheel?.spin??(c.progress||0)/radius);
   }
  }
  function update(){
@@ -126,14 +132,14 @@ function createScene(g){
    shadow.root.visible=!!g.ghost?.[i]&&!p.finished;
    if(shadow.root.visible){
     const a=g.ghost[i],b=g.ghost[i+1]||a,c={...a};
-    for(const k of ['x','y','h','steer'])c[k]+=(b[k]-a[k])*(f-i);
+    for(const k of ['x','y','h','steer','z','pitch','roll','progress'])c[k]+=(b[k]-a[k])*(f-i);
     move(shadow,c);
    }
   }
   const [back,up,lead]=[[7.6,3.45,9],[12,6.5,13],[-1.25,1.42,20]][view];
   const dx=cos(p.h),dz=sin(p.h);
   camera.aspect=width/height;camera.fov=width<height?78:61;camera.updateProjectionMatrix();
-  camera.position.set(p.x-back*dx,up,p.y-back*dz);
+  camera.position.set(p.x-back*dx,up+(view===2?p.z+1.25*p.pitch:0),p.y-back*dz);
   camera.lookAt(p.x+lead*dx,view===2?.42:.35,p.y+lead*dz);
   renderer.render(scene,camera);
  }

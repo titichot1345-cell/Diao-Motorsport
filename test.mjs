@@ -35,3 +35,21 @@ for(const id of [0,1]){
  for(let i=0;i<120*190&&!g.cars[0].finished;i++)simulate(g,command(g,1,true,false,false,true));
  assert.ok(g.cars[0].finished&&rank(g)<4);
 }
+
+const rig=session(0,'free'),body=rig.cars[0];
+const rest={angle:0,brake:0,gas:0};
+for(let j=0;j<120;j++)drive(body,rest,1.12,rig.t);
+assert.ok(Math.abs(body.z)<1e-9&&Math.abs(body.roll)<1e-9);
+body.offset=6.62;
+for(let j=0;j<60;j++)drive(body,rest,1.12,rig.t);
+assert.equal(body.wheels[0].road,0);
+assert.ok(body.wheels[1].road>.044&&body.z>.018&&body.roll>.02);
+assert.ok(body.wheels[1].mu<body.wheels[0].mu);
+body.offset=0;
+for(let j=0;j<360;j++)drive(body,rest,1.12,rig.t);
+assert.ok(Math.abs(body.roll)<.0001&&Math.abs(body.z)<.0001);
+for(let j=0;j<120;j++)drive(body,{...rest,gas:1},1.12);
+assert.ok(body.pitch>0&&body.wheels[2].load>body.wheels[0].load);
+for(let j=0;j<40;j++)drive(body,{...rest,brake:1},1.12);
+assert.ok(body.pitch<0&&body.wheels[2].load<body.wheels[0].load);
+console.log('PASS: independent kerb contacts, body settling, braking and acceleration load transfer');

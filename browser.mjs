@@ -38,6 +38,19 @@ function check(){
   window.dispatchEvent(new Event('blur'));verify(state==='pause'&&!active('gas'),'pause');
   $('resume').click();$('reset').click();verify(game.cars[0].u===0,'reset');
   $('pause').click();$('back').click();
+  $('drag').click();$('start').click();
+  const pad=$('slider'),box=pad.getBoundingClientRect();
+  verify(box.width>0&&box.right<button('reverse').getBoundingClientRect().left,'slider fit');
+  pad.setPointerCapture=()=>{};
+  press('gas',4);
+  const slide=(type,x)=>pad.dispatchEvent(new PointerEvent(type,{pointerId:3,clientX:box.left+box.width*x}));
+  slide('pointerdown',.68);verify(axis>.4&&axis<.6&&active('gas'),'analog steering');
+  for(let j=0;j<50;j++)tick();
+  verify(game.cars[0].steer>0,'steer right');
+  slide('pointermove',.1);verify(axis<-.9,'steer left');
+  slide('pointercancel',.1);verify(axis===0&&active('gas'),'cancel steering');
+  $('reset').click();verify(game.cars[0].pitch===0&&game.cars[0].roll===0,'reset suspension');
+  $('pause').click();$('back').click();
   for(const m of ['time','race']){
    document.querySelector('[data-track="1"]').click();choose(m);$('assist').click();$('start').click();press('gas',1);
    let seen=false;

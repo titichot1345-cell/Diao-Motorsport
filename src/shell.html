@@ -39,10 +39,18 @@ p{color:#bdc9cb;font-size:14px;line-height:1.6;margin:9px 0}
 #resume{width:100%;margin-bottom:10px}
 @media(max-width:620px){section{grid-template-columns:1fr;gap:0}#dash{bottom:calc(7% + 115px)}#controls .row{gap:4px}#hud .row{gap:3px}#hud button:not([data-key]){padding:6px;font-size:12px}.data{font-size:12px}footer{flex-wrap:wrap}.go{flex:1}#stats{top:31%}}
 @media(max-height:490px){.screen{padding:10px 4vw}header{padding-bottom:5px}section{margin:5px 0;gap:3%}label{margin:5px 0}button{padding:6px;min-height:36px}p{margin:3px 0;font-size:12px}article{padding:10px}#dash{padding:5px;min-width:90px;bottom:4%}#dash strong{font-size:22px}#stats{font-size:10px}h1{font-size:24px}}
+#slider{width:clamp(110px,24vw,204px);height:clamp(63px,18vh,115px);position:relative;touch-action:none;display:grid;place-items:center;background:#101b24ec;border:1px solid #728492;border-radius:12px}
+#slider:before{content:'';position:absolute;inset:49% 12px auto;height:3px;background:#82959f}
+#thumb{position:absolute;top:21%;bottom:21%;left:50%;width:25px;transform:translateX(-50%);border-radius:7px;background:#ff6939;border:2px solid #ffb698}
+#slider span{position:absolute;bottom:4px;color:#ecf1ef;font:700 11px monospace}
+#slider span:first-child{left:10px}#slider span:last-child{right:10px}
+#stats{line-height:1.25;pointer-events:none}
+@media(max-width:370px){#controls button{width:15vw;font-size:15px}#slider{width:33vw}}
+@media(max-height:490px){#stats{top:20%;padding:5px}}
 </style>
 <canvas id="view3" hidden></canvas><canvas id="world"></canvas>
 <div id="home" class="screen"><main>
-<header><h1><em>///</em> DIAO <span style="font-weight:400">MOTORSPORT</span></h1><small>3D · 02</small></header>
+<header><h1><em>///</em> DIAO <span style="font-weight:400">MOTORSPORT</span></h1><small>3D · 03</small></header>
 <section><article>
 <div class="split"><strong id="track"></strong><small id="length"></small></div>
 <svg viewBox="-226 -42 480 262" id="layout"><path id="route" fill="none" stroke="#d6e6e8" stroke-width="11" stroke-linejoin="round"/><path d="M0 -14V14" stroke="#ff6939" stroke-width="9"/><path d="M17 -9L34 -2L17 5Z" fill="#ff6939"/></svg>
@@ -53,7 +61,7 @@ p{color:#bdc9cb;font-size:14px;line-height:1.6;margin:9px 0}
 <p id="desc"></p>
 <label>02 / STEERING</label>
 <div class="row"><button id="assist">ช่วยเลี้ยว</button><button id="manual">เลี้ยวเอง</button></div>
-<p id="hint"></p>
+<div class="row" style="margin-top:6px"><button id="arrows">ปุ่มซ้ายขวา</button><button id="drag">ลากเลี้ยว</button></div><p id="hint"></p>
 <div class="row"><button id="sound">เสียง</button><button id="info">ข้อมูลรถ</button></div>
 </div></section>
 <footer><p id="record"></p><button class="go" id="start">เริ่มขับ　 ↗</button></footer>
@@ -64,7 +72,7 @@ p{color:#bdc9cb;font-size:14px;line-height:1.6;margin:9px 0}
 <div class="row"><button id="cam">กล้อง</button><button id="reset">ตั้งรถ</button><button id="pause">Ⅱ พัก</button></div>
 <div id="note" hidden></div><div id="stats" hidden></div>
 <div id="dash"></div>
-<div id="controls"><div class="row"><button data-key="left" aria-label="ซ้าย">◀</button><button data-key="right" aria-label="ขวา">▶</button></div>
+<div id="controls"><div id="slider" hidden><span>◀</span><i id="thumb"></i><span>▶</span></div><div id="arrowsPad" class="row"><button data-key="left" aria-label="ซ้าย">◀</button><button data-key="right" aria-label="ขวา">▶</button></div>
 <div class="row"><button data-key="reverse">ถอย</button><button data-key="brake">เบรก</button><button data-key="gas">เร่ง</button></div></div>
 </div>
 <div id="cover" class="screen" hidden><div id="dialog">

@@ -69,3 +69,28 @@ for(const dim of ['flat','full']){
 assert.equal(records.size,2);
 items.grid.click();items.start.click();
 assert.equal(run('rivals.length'),7);
+
+// Drive a complete lap, replay it after a restart, and check old and damaged saves.
+items.pause.click();items.back.click();items.solo.click();items.events.children[0].click();
+for(const dim of ['flat','full']){
+ items[dim].click();items.start.click();
+ run('count=0;keys.add("gas");for(let n=0;n<60000&&!laps;n++){keys.delete("left");keys.delete("right");if(Math.abs(player.x)>.008)keys.add(player.x>0?"left":"right");step(1/120)}');
+ assert.ok(run('laps===1&&trace&&recording.length===2'));
+ const key=run('trialKey'),save=JSON.parse(records.get(key));
+ items.restart.click();
+ assert.equal(run('trace.length'),save.path.length);
+ run('count=0;for(let i=0;i<360;i++)step(1/120);scene()');
+ assert.equal(run('ghostAt(3).d'),save.path[60]/100);
+ assert.ok(run('ghostAt(3).d>10&&player.s===0&&hit===0&&rivals.length===0'));
+ assert.match(items.time.innerHTML,/ตาม/);
+ if(dim==='full')assert.ok(run('stage.world.getObjectByName("PB Ghost").visible'));
+ items.pause.click();run('step(1/120)');assert.equal(run('lapTicks'),360);
+ items.back.click();items.ghost.click();items.start.click();
+ assert.equal(run('ghostAt(1)'),null);
+ items.pause.click();items.back.click();items.ghost.click();
+ for(const data of [save.times,{times:save.times,path:[0,-9000]}]){
+  records.set(key,JSON.stringify(data));items.start.click();
+  assert.equal(run('trace'),null);assert.equal(run('oldBest'),save.times[2]);
+  items.pause.click();items.back.click();
+ }
+}

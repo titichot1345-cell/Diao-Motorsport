@@ -33,7 +33,7 @@ function createScene(g){
  scene.add(new T.HemisphereLight(0xffffff,0x99aab7,1.95));
  const sun=new T.DirectionalLight(0xfff6df,2.05);
  sun.position.set(-6,10,3);scene.add(sun);
- const cube=new T.BoxGeometry(),tyre=new T.CylinderGeometry(.34,.34,.35,16);
+ const cube=new T.BoxGeometry(),tyre=new T.CylinderGeometry(radius,radius,.35,16);
  tyre.rotateZ(PI/2);
  const materials=new Map();
  function material(color,ghost=false){
@@ -43,15 +43,16 @@ function createScene(g){
  }
  const floor=new T.Mesh(new T.PlaneGeometry(1400,1400),material(0x63846c));
  floor.rotation.x=-PI/2;floor.position.y=-.035;scene.add(floor);
+ t.line.forEach((p,i)=>p.alt=elevation(t,i*t.ds));
  const vertices=[],shades=[],blocks=[];
  function quad(a,b,c,d,color){
   const rgb=new T.Color(color);
   for(const v of [a,b,c,a,c,d]){vertices.push(...v);shades.push(rgb.r,rgb.g,rgb.b)}
  }
- function edge(p,x,y){return [p.x-sin(p.h)*x,y,p.y+cos(p.h)*x]}
+ function edge(p,x,y){return [p.x-sin(p.h)*x,y+p.alt,p.y+cos(p.h)*x]}
  function block(i,x,y,w,h,d,color){
   const p=pose(t,i,x),m=new T.Matrix4().makeRotationY(-PI/2-p.h);
-  m.scale(new T.Vector3(w,h,d));m.setPosition(p.x,y,p.y);
+  m.scale(new T.Vector3(w,h,d));m.setPosition(p.x,y+elevation(t,i*t.ds),p.y);
   blocks.push([m,new T.Color(color)]);
  }
  for(let i=0;i<t.n;i++){
@@ -74,6 +75,11 @@ function createScene(g){
    strip(7.8,10.8,.02,0x505863);
    strip(7.85,8,.03,0xffb839);
    if(abs(i*t.ds-75)<1.5)strip(8,10.65,.04,0xfbc451);
+  }
+  if(t.id){
+   for(const side of [-1,1]){
+    quad(edge(a,side*11,0),edge(a,side*17,-a.alt-.04),edge(b,side*17,-b.alt-.04),edge(b,side*11,0),0x567663);
+   }
   }
   if(i%3===0)strip(-.055,.055,.012,0x9caab0);
   if(i===0){
@@ -110,23 +116,26 @@ function createScene(g){
    piece(body,side*.58,.54,2.06,.55,.12,.06,0xff2719);
    for(const axle of [-1,1]){
     const pivot=new T.Group(),wheel=new T.Mesh(tyre,material(0x151c22,ghost));
-    pivot.position.set(side*trackWidth/2,radius,axle*1.3);pivot.add(wheel);root.add(pivot);
+    pivot.position.set(side*(axle<0?.76:.775),radius,axle*wheelbase/2);pivot.add(wheel);body.add(pivot);
     piece(wheel,side*.18,0,0,.025,.4,.075,0xb8c2cd);
     wheels.push({pivot,wheel,front:axle<0,index:(axle<0?0:2)+(side>0?1:0)});
    }
   }
+  // Body pivots at the CG, not at the road.
+  body.children.forEach(part=>part.position.y-=.49);
   return {root,body,wheels};
  }
  const fleet=g.cars.map(c=>model(c.id)),shadow=(g.mode==='time'||g.mode==='duel')?model(1,true):null;
  function move(m,c){
   m.root.position.set(c.x,0,c.y);m.root.rotation.y=-PI/2-c.h;
-  m.body.position.y=c.z||0;
+  m.body.position.y=.49+(c.z||0);
+  m.body.rotation.order="XZY";
   m.body.rotation.z=c.roll||0;
   m.body.rotation.x=c.pitch||0;
   for(const o of m.wheels){
    o.pivot.rotation.y=o.front?-c.steer:0;
    const wheel=c.wheels?.[o.index];
-   o.pivot.position.y=radius+(wheel?.road||0);
+   o.pivot.position.y=radius-.49+clamp(wheel?.travel??0,-.105,.13);
    o.wheel.rotation.x=-(wheel?.spin??(c.progress||0)/radius);
   }
  }
@@ -144,8 +153,8 @@ function createScene(g){
   const [back,up,lead]=[[7.6,3.45,9],[12,6.5,13],[-1.25,1.42,20]][view];
   const dx=cos(p.h),dz=sin(p.h);
   camera.aspect=width/height;camera.fov=width<height?78:61;camera.updateProjectionMatrix();
-  camera.position.set(p.x-back*dx,up+(view===2?p.z+1.25*p.pitch:0),p.y-back*dz);
-  camera.lookAt(p.x+lead*dx,view===2?.42:.35,p.y+lead*dz);
+  camera.position.set(p.x-back*dx,up+(view===2?p.z+1.25*sin(p.pitch):elevation(t,p.progress-back)),p.y-back*dz);
+  camera.lookAt(p.x+lead*dx,elevation(t,p.progress+lead)+(view===2?.42:.35),p.y+lead*dz);
   scene.fog.far=260-125*(p.wet||0);
   scene.background.setHex(p.wet>.2?0x899eae:0xbad7ea);
   scene.fog.color.copy(scene.background);

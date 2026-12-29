@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 const run=vm.runInNewContext(fs.readFileSync('src/core.js','utf8')+`
-({vehicle,circuit,drive,command,session,simulate,rank,dt,contact})`,{});
+({vehicle,circuit,drive,command,session,simulate,rank,dt,contact,straight,fitTrace})`,{});
 const {drive,command,session,simulate,rank,dt,contact}=run;
 function sample(turn,seconds,reverse=false){
  const g=session(0,'free'),p=g.cars[0];p.h=0;
@@ -16,7 +16,7 @@ const c=sample(0,5);
 assert.ok(c.gear>1&&c.u>20);
 for(let i=0;i<1200;i++)drive(c,{brake:1,gas:0,angle:0},1.12);
 assert.equal(c.u,0);
-const d=sample(0,0),e=sample(0,0);e.x=2;d.u=10;contact(d,e);
+const d=sample(0,0),e=sample(0,0);e.x=3.95;d.u=10;contact(d,e);
 assert.ok(e.u>0&&d.u<10);
 for(const id of [0,1]){
  for(const mode of ['race','time']){
@@ -89,3 +89,44 @@ assert.ok(change(stick,1));assert.equal(stick.gear,2);
 assert.ok(!change(stick,1));stick.shift=0;stick.u=31;
 assert.ok(!change(stick,-1));stick.u=5;assert.ok(change(stick,-1));
 console.log('PASS: gear shift delay and downshift over-rev protection');
+
+{
+ const drop=session(0,'free').cars[0],cmd={gas:0,brake:0,angle:0};
+ Object.assign(drop,{z:3,u:4,v:1,r:.4,pitchRate:.25,rollRate:.6});
+ for(let i=0;i<24;i++)drive(drop,cmd,1.12);
+ assert.ok(drop.wheels.every(w=>w.load===0)&&Math.abs(drop.vz+9.81*.2)<.001);
+ assert.ok(drop.x>.5&&drop.y>.1&&drop.pitch>.01&&drop.roll>.05&&drop.h>.05);
+ for(let i=0;i<600;i++)drive(drop,cmd,1.12);
+ assert.ok(Math.abs(Math.hypot(...drop.q)-1)<1e-9&&drop.z>.25&&drop.z<.45&&Math.abs(drop.roll)>1.45);
+ const level=session(0,'free').cars[0];level.z=1;
+ for(let i=0;i<500;i++)drive(level,cmd,1.12);
+ assert.ok(Math.abs(level.z)<.005);
+ const a=session(0,'free').cars[0],b=session(0,'free').cars[0];
+ a.h=b.h=0;b.x=3.95;b.y=.6;b.z=2;a.u=12;contact(a,b);assert.equal(b.u,0);
+ b.z=.2;contact(a,b);assert.ok(b.u>0&&Math.abs(b.r)>.1&&Math.abs(a.pitchRate)>.1);
+ const roof=session(0,'free').cars[0];roof.z=1;roof.q=[0,1,0,0];
+ for(let i=0;i<500;i++)drive(roof,cmd,1.12);
+ assert.ok(roof.z>.1&&roof.z<.35&&roof.wheels.every(w=>w.load===0));
+ console.log('PASS 6DOF free flight, landing and roof');
+}
+{
+ const ref=run.straight(62*1.609344,.762,140);
+ console.log('GR86 targets vs model',ref.crossing,ref.speed.at(-1)/1.609344);
+ assert.ok(Math.abs(ref.crossing-6.9)<.05&&Math.abs(ref.speed.at(-1)/1.609344-134)<.25);
+ const artificial=run.straight(100,.71);
+ const csv=['time_s,speed_kmh'];
+ for(let i=0;i<1200;i+=12)csv.push([i/120,artificial.speed[i]].join(','));
+ const fit=run.fitTrace(csv.join('\n'));
+ assert.ok(Math.abs(fit.launch-.71)<.002&&fit.after<fit.before);
+ assert.throws(()=>run.fitTrace('time_s,speed_kmh\n0,0\n1,200'));
+ console.log('PASS synthetic CSV',fit);
+}
+{
+ const match=session(1,'online','change');
+ for(let i=0;i<180/dt&&!match.cars.some(c=>c.finished);i++){
+  match.remoteCmd=command(match,0,true,false,false,true,match.cars[1]);
+  simulate(match,command(match,0,true,false,false,true));
+ }
+ assert.ok(match.cars.some(c=>c.finished)&&match.cars.every(c=>c.lap>=1));
+ console.log('PASS two-driver physics');
+}

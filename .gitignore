@@ -3,3 +3,6 @@ dist/
 *.blend1
 *.tmp
 .DS_Store
+node_modules/
+test-output/
+package-lock.json

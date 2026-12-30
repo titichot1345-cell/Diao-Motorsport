@@ -46,3 +46,17 @@ jobs:
           name: DIAO-GT3-Web
           path: dist/
           retention-days: 5
+      - name: Run browser smoke test on built Web prototype
+        run: |
+          npm install --no-save --ignore-scripts playwright-core@1.62.1
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist > /tmp/gt3-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" || true' EXIT
+          node tests/web_smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: DIAO-GT3-Browser-Preview
+          path: test-output/
+          if-no-files-found: ignore
+          retention-days: 5

@@ -122,7 +122,16 @@ func _ready() -> void:
 	place(rival, 0.045, 2.0)
 	chase = Camera3D.new()
 	chase.current = true
+	chase.keep_aspect = Camera3D.KEEP_HEIGHT
 	chase.fov = 70.0
+	# Keep shaded geometry visible all the way to the edge on wider displays.
+	var daylight := Environment.new()
+	daylight.background_mode = Environment.BG_COLOR
+	daylight.background_color = Color("#698da8")
+	daylight.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	daylight.ambient_light_color = Color("#ccddee")
+	daylight.ambient_light_energy = 0.55
+	chase.environment = daylight
 	add_child(chase)
 	var interface := CanvasLayer.new()
 	add_child(interface)

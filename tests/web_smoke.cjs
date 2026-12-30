@@ -55,6 +55,7 @@ const fs = require('node:fs');
         await page.waitForFunction(() => !document.fullscreenElement);
         console.log('FULLSCREEN_TOGGLE_OK');
       }
+      const failures = [];
       for (const [width,height] of [[800,450],[390,844],[900,405],[844,390]]) {
         await page.setViewportSize({width,height});
         await page.waitForFunction(([w,h]) => {
@@ -89,7 +90,7 @@ const fs = require('node:fs');
           });
         }, png.toString('base64'));
         console.log('EDGE_COVERAGE',width,height,edges);
-        if (edges.some(value => value < 0.70)) throw Error('Black side bars');
+        if (edges.some(value => value < 0.95)) failures.push([width,height,edges]);
       }
       const rect = await canvas.boundingBox();
       const point = (x,id) => ({id,x:rect.width*x,y:rect.height*0.84});
@@ -103,6 +104,7 @@ const fs = require('node:fs');
       await driving;
       await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
       await page.screenshot({path:'test-output/mobile-driving.png'});
+      if (failures.length) throw Error('Edge coverage: '+JSON.stringify(failures));
       console.log('WEB_SMOKE_OK', rect);
     } finally {
       await page.screenshot({path:'test-output/final.png'});

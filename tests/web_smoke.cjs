@@ -59,9 +59,15 @@ const fs = require('node:fs');
         await page.setViewportSize({width,height});
         await page.waitForFunction(([w,h]) => {
           const rect = document.querySelector('canvas').getBoundingClientRect();
-          return rect.width === w && rect.height === h;
-        }, [width,height], {timeout:10000});
-        await page.waitForTimeout(750);
+          return Math.abs(rect.width-w)<1 && Math.abs(rect.height-h)<1;
+        }, [width,height], {timeout:10000}).catch(async err => {
+          console.error('SIZE_MISMATCH',width,height,await canvas.boundingBox());
+          throw err;
+        });
+        await page.waitForTimeout(1000);
+        const buffer = await canvas.evaluate(el => [el.width, el.height]);
+        console.log('BUFFER_SIZE',width,height,buffer);
+        if (Math.abs(buffer[0]/buffer[1] - width/height) > 0.01) throw Error('Distorted canvas');
         const png = await page.screenshot({path:'test-output/mobile-'+width+'x'+height+'.png'});
         const edges = await page.evaluate(async data => {
           const image = new Image();

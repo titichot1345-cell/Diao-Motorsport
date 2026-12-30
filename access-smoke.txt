@@ -1,1 +1,1 @@
-GitHub connector smoke test v1
+GitHub connector smoke test v2

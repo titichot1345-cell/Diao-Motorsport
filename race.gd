@@ -130,20 +130,41 @@ func _ready() -> void:
 	hud.position = Vector2(20, 16)
 	hud.add_theme_font_size_override("font_size", 22)
 	interface.add_child(hud)
-	var bar := HBoxContainer.new()
-	interface.add_child(bar)
-	bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	bar.offset_top = -76
-	bar.offset_bottom = -8
-	for label: String in ["Left", "Right", "Throttle", "Brake", "Reset"]:
+	var panel := Control.new()
+	interface.add_child(panel)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for caption in ["LEFT", "RIGHT", "GAS", "BRAKE", "RESET"]:
 		var button := Button.new()
-		button.text = label
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.text = caption
 		button.focus_mode = Control.FOCUS_NONE
 		button.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bar.add_child(button)
+		button.add_theme_font_size_override("font_size", 21)
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color("#ce101c28")
+		style.set_corner_radius_all(18)
+		style.set_border_width_all(2)
+		style.border_color = Color("#57ddcc") if caption != "BRAKE" else Color("#ff9165")
+		button.add_theme_stylebox_override("normal", style)
+		panel.add_child(button)
 		controls.append(button)
+	panel.resized.connect(layout_controls.bind(panel))
+	layout_controls(panel)
 	update_camera(1.0)
+
+func layout_controls(panel: Control) -> void:
+	var w := panel.size.x
+	var h := panel.size.y
+	var width := minf(138.0, w * 0.185)
+	var height := minf(112.0, h * 0.24)
+	var margin := w * 0.045
+	var row := h - height - h * 0.06
+	var positions := [margin, margin + width + 12, w - margin - width, w - margin - 2 * width - 12]
+	for i in range(4):
+		controls[i].size = Vector2(width, height)
+		controls[i].position = Vector2(positions[i], row)
+	controls[4].size = Vector2(108, 56)
+	controls[4].position = Vector2(w - margin - 108, 20)
 
 func map_touch(index: int, position: Vector2, pressed: bool) -> void:
 	touches.erase(index)
@@ -162,7 +183,13 @@ func _input(event: InputEvent) -> void:
 		map_touch(event.index,event.position,event.pressed)
 	elif event is InputEventScreenDrag:
 		if touches.has(event.index):
-			map_touch(event.index,event.position,true)
+			var side := 0 if touches[event.index] < 2 else 2
+			for i in range(side, side + 2):
+				if controls[i].get_global_rect().has_point(event.position):
+					touches[event.index] = i
+					return
+			if absf(event.position.y - controls[side].get_global_rect().get_center().y) > 80:
+				touches.erase(event.index)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		map_touch(-1,event.position,event.pressed)
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
@@ -199,6 +226,13 @@ func update_camera(weight: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	tick += 1
+	for i in range(4):
+		controls[i].modulate = Color(1.5, 2.2, 2.0) if i in touches.values() else Color.WHITE
+	if OS.has_feature("web") and tick == 5:
+		print("DIAO_READY")
+	if OS.has_feature("web") and tick % 30 == 0 and not has_meta("touch_verified") and player.speed > 0.5 and touches.size() >= 2:
+		set_meta("touch_verified", true)
+		print("DIAO_MULTITOUCH_DRIVE")
 	if not finished:
 		race_time += delta
 		var steer := float(control(KEY_LEFT, KEY_A, 0)) - float(control(KEY_RIGHT, KEY_D, 1))
@@ -210,7 +244,7 @@ func _physics_process(delta: float) -> void:
 	show_driver(player)
 	show_driver(rival)
 	update_camera(1.0 - exp(-7.0 * delta))
-	hud.text = "DIAO  /  GT3\n%03d km/h   G%d   %s   %.1f s\nFuel %.1f L   Tyres %.0f%%   Best %s\nWASD / arrows · R reset/restart" % [
+	hud.text = "DIAO  /  GT3\n%03d km/h   G%d   %s   %.1f s\nFuel %.1f L   Tyres %.0f%%   Best %s" % [
 		roundi(player.speed * 3.6), player.gear,
 		"FINISH" if finished else "Lap %d/%d" % [player.laps + 1, RACE_LAPS],
 		race_time, player.fuel_litres, 100.0 * (1.0-player.tyre_wear),

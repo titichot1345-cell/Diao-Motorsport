@@ -78,7 +78,7 @@ func tint_body(node: Node, color: Color) -> void:
 		if mesh_node.mesh != null:
 			for i in range(mesh_node.mesh.get_surface_count()):
 				var surface := mesh_node.mesh.surface_get_material(i)
-				if surface != null and surface.resource_name == "Teal":
+				if surface != null and surface.resource_name == "Fang Lime":
 					var copy := surface.duplicate() as StandardMaterial3D
 					copy.albedo_color = color
 					mesh_node.set_surface_override_material(i,copy)
@@ -114,7 +114,7 @@ func _ready() -> void:
 	add_child(sun)
 	sun.rotation_degrees = Vector3(-55, -25, 0)
 	sun.light_energy = 1.4
-	player.visual = build_car(Color("#21bdae"))
+	player.visual = build_car(Color("#65ef12"))
 	rival.visual = build_car(Color("#ef6840"))
 	player.visual.set_meta("car_role","player")
 	rival.visual.set_meta("car_role","rival")

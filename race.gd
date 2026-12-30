@@ -157,14 +157,25 @@ func layout_controls(panel: Control) -> void:
 	var h := panel.size.y
 	var width := minf(138.0, w * 0.185)
 	var height := minf(112.0, h * 0.24)
-	var margin := w * 0.045
-	var row := h - height - h * 0.06
+	touches.clear()
+	var safe := Vector4.ZERO
+	if OS.has_feature("web"):
+		var raw = JavaScriptBridge.eval("window.diaoInsets ? window.diaoInsets() : '0,0,0,0'", true)
+		if raw is String:
+			var values := str(raw).split_floats(",")
+			if values.size() == 4:
+				var units := w / maxf(1.0, float(JavaScriptBridge.eval("window.innerWidth", true)))
+				safe = Vector4(values[0], values[1], values[2], values[3]) * units
+	var margin := maxf(w * 0.045, maxf(safe.x, safe.z) + 12.0)
+	hud.position = Vector2(maxf(20, safe.x + 12), maxf(16, safe.y + 8))
+	width = minf(width, (w - 2 * margin - 48) / 4)
+	var row := h - height - maxf(h * 0.06, safe.w + 12)
 	var positions := [margin, margin + width + 12, w - margin - width, w - margin - 2 * width - 12]
 	for i in range(4):
 		controls[i].size = Vector2(width, height)
 		controls[i].position = Vector2(positions[i], row)
 	controls[4].size = Vector2(108, 56)
-	controls[4].position = Vector2(w - margin - 108, 20)
+	controls[4].position = Vector2(w - margin - 108, maxf(20, safe.y + 8))
 
 func map_touch(index: int, position: Vector2, pressed: bool) -> void:
 	touches.erase(index)

@@ -12,9 +12,15 @@ const fs = require('node:fs');
     page.on('pageerror', e=>errors.push(e.message));
     page.on('console', m=>{if(m.type()==='error' && !m.text().includes('favicon.ico')) errors.push(m.text()); else if(m.type()==='log') logs.push(m.text());});
     await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});
-    await page.waitForFunction(()=>document.querySelector('canvas') && document.getElementById('status')?.style.display==='none',undefined,{timeout:45000});
+    fs.mkdirSync('test-output',{recursive:true});
+    try { await page.waitForFunction(()=>document.querySelector('canvas') && !document.getElementById('status'),undefined,{timeout:45000}); }
+    catch(error) {
+      await page.screenshot({path:'test-output/web-failure.png'}).catch(()=>{});
+      console.error(JSON.stringify({errors,logs,status:await page.locator('#status').innerText().catch(()=>null)}));
+      throw error;
+    }
     await page.waitForTimeout(1200);
-    const state=await page.evaluate(()=>({width:document.querySelector('canvas').width,height:document.querySelector('canvas').height,status:document.getElementById('status').style.display}));
+    const state=await page.evaluate(()=>({width:document.querySelector('canvas').width,height:document.querySelector('canvas').height,status:document.getElementById('status')?'present':'removed'}));
     if(state.width < 300 || state.height < 200) throw new Error('Canvas is too small: '+JSON.stringify(state));
     fs.mkdirSync('test-output',{recursive:true});
     await page.screenshot({path:'test-output/web-preview.png'});

@@ -6,6 +6,7 @@ const ROAD_HALF_WIDTH := Sim.ROAD_HALF_WIDTH
 const SEGMENTS := 128
 const RACE_LAPS := Sim.RACE_LAPS
 
+var board := preload("res://leaderboard.gd").new()
 var player := Sim.Driver.new()
 var rival := Sim.Driver.new()
 var original_model: PackedScene
@@ -170,6 +171,7 @@ func _ready() -> void:
 	hud.position = Vector2(20, 16)
 	hud.add_theme_font_size_override("font_size", 22)
 	interface.add_child(hud)
+	interface.add_child(board)
 	var panel := Control.new()
 	interface.add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -219,6 +221,12 @@ func layout_controls(panel: Control) -> void:
 
 func map_touch(index: int, position: Vector2, pressed: bool) -> void:
 	touches.erase(index)
+	if pressed and finished and index >= 0:
+		for button in [board.refresh, board.submit]:
+			if button.get_global_rect().has_point(position):
+				if not button.disabled:
+					button.pressed.emit()
+				return
 	if not pressed:
 		return
 	for i in range(controls.size()):
@@ -252,6 +260,7 @@ func _notification(what: int) -> void:
 
 func reset_player() -> void:
 	if finished:
+		board.restart()
 		player = Sim.Driver.new()
 		rival = Sim.Driver.new()
 		for child in get_children():
@@ -265,6 +274,7 @@ func reset_player() -> void:
 		race_time = 0.0
 		finished = false
 	else:
+		board.eligible = false
 		Sim.reset_car(player,-2.0)
 
 func control(key: Key, alternate: Key, button: int) -> bool:
@@ -289,9 +299,12 @@ func _physics_process(delta: float) -> void:
 		var steer := float(control(KEY_LEFT, KEY_A, 0)) - float(control(KEY_RIGHT, KEY_D, 1))
 		var throttle := float(smoke or control(KEY_UP, KEY_W, 2))
 		var brake := float(control(KEY_DOWN, KEY_S, 3))
+		board.record(steer, throttle, brake)
 		Sim.simulate(player, steer, throttle, brake, delta)
 		Sim.drive_ai(rival,2.0,delta)
 		finished = player.laps >= RACE_LAPS
+		if finished:
+			board.finish_run()
 	show_driver(player)
 	show_driver(rival)
 	update_camera(1.0 - exp(-7.0 * delta))

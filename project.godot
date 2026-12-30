@@ -1,0 +1,18 @@
+config_version=5
+
+[application]
+config/name="Diao Motorsport — GT3 Prototype"
+run/main_scene="res://race.tscn"
+
+[display]
+window/size/viewport_width=960
+window/size/viewport_height=540
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.20, 0.33, 0.43, 1)
+
+[input_devices]
+pointing/emulate_mouse_from_touch=false

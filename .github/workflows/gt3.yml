@@ -1,0 +1,48 @@
+name: GT3 validation
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  game:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GODOT_VERSION: 4.8-stable
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download verified Godot editor
+        run: |
+          curl --fail --location --retry 3 -o /tmp/godot.zip "https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION/Godot_v$GODOT_VERSION"_linux.x86_64.zip
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  /tmp/godot.zip" | sha256sum -c -
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x "/tmp/godot/Godot_v$GODOT_VERSION"_linux.x86_64
+          echo "/tmp/godot" >> "$GITHUB_PATH"
+          ln -s "/tmp/godot/Godot_v$GODOT_VERSION"_linux.x86_64 /tmp/godot/godot
+      - name: Import original car model and validate game
+        run: |
+          godot --headless --editor --import --quit
+          godot --headless --script res://tests/sim_test.gd
+          godot --headless --script res://tests/scene_test.gd
+          godot --headless -- --smoke
+      - name: Download verified Godot Web export templates
+        run: |
+          curl --fail --location --retry 3 -o /tmp/godot-templates.tpz "https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION/Godot_v$GODOT_VERSION"_export_templates.tpz
+          echo "b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78  /tmp/godot-templates.tpz" | sha256sum -c -
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.8.stable"
+          unzip -j /tmp/godot-templates.tpz 'templates/web*.zip' -d "$HOME/.local/share/godot/export_templates/4.8.stable"
+      - name: Build Web prototype
+        run: |
+          mkdir -p dist
+          godot --headless --export-release Web dist/index.html
+          test -s dist/index.html
+          test -s dist/index.wasm
+          test -s dist/index.pck
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DIAO-GT3-Web
+          path: dist/
+          retention-days: 5

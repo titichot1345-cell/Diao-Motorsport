@@ -1,0 +1,5 @@
+.godot/
+dist/
+*.blend1
+*.tmp
+.DS_Store

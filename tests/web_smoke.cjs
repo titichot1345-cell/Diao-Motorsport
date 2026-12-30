@@ -69,6 +69,7 @@ const fs = require('node:fs');
         console.log('BUFFER_SIZE',width,height,buffer);
         if (Math.abs(buffer[0]/buffer[1] - width/height) > 0.01) throw Error('Distorted canvas');
         const png = await page.screenshot({path:'test-output/mobile-'+width+'x'+height+'.png'});
+        // Black pillarboxing would cover the entire column. Dark scene geometry may cross it.
         const edges = await page.evaluate(async data => {
           const image = new Image();
           image.src = 'data:image/png;base64,' + data;
@@ -82,13 +83,13 @@ const fs = require('node:fs');
             const pixels = ctx.getImageData(x,0,1,image.height).data;
             let lit = 0;
             for (let i=0;i<pixels.length;i+=4) {
-              if (pixels[i]+pixels[i+1]+pixels[i+2] > 30) lit++;
+              if (pixels[i]+pixels[i+1]+pixels[i+2] > 3) lit++;
             }
             return lit/image.height;
           });
         }, png.toString('base64'));
         console.log('EDGE_COVERAGE',width,height,edges);
-        if (edges.some(value => value < 0.95)) throw Error('Black side bars');
+        if (edges.some(value => value < 0.70)) throw Error('Black side bars');
       }
       const rect = await canvas.boundingBox();
       const point = (x,id) => ({id,x:rect.width*x,y:rect.height*0.84});

@@ -69,6 +69,26 @@ func build_car(color: Color) -> Node3D:
 	add_child(body)
 	var model := original_model.instantiate() as Node3D
 	body.add_child(model)
+	# A feathered contact patch keeps the underbody grounded on the flat track.
+	var shade := MeshInstance3D.new()
+	var patch := PlaneMesh.new()
+	patch.size = Vector2(2.85, 5.95)
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.57, 1.0])
+	ramp.colors = PackedColorArray([Color(0,0,0,0.83), Color(0,0,0,0.66), Color.TRANSPARENT])
+	var mask := GradientTexture2D.new()
+	mask.gradient = ramp
+	mask.fill = GradientTexture2D.FILL_RADIAL
+	mask.fill_from = Vector2(0.5, 0.5)
+	mask.fill_to = Vector2(1.0, 0.5)
+	var shade_material := StandardMaterial3D.new()
+	shade_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	shade_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	shade_material.albedo_texture = mask
+	patch.material = shade_material
+	shade.mesh = patch
+	shade.position.y = 0.035
+	body.add_child(shade)
 	tint_body(model, color)
 	return body
 
@@ -81,6 +101,8 @@ func tint_body(node: Node, color: Color) -> void:
 				if surface != null and surface.resource_name == "Fang Lime":
 					var copy := surface.duplicate() as StandardMaterial3D
 					copy.albedo_color = color
+					copy.roughness = 0.22
+					copy.metallic = 0.24
 					mesh_node.set_surface_override_material(i,copy)
 	for child in node.get_children():
 		tint_body(child,color)
@@ -126,7 +148,16 @@ func _ready() -> void:
 	chase.fov = 70.0
 	# Keep shaded geometry visible all the way to the edge on wider displays.
 	var daylight := Environment.new()
-	daylight.background_mode = Environment.BG_COLOR
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color("#407bb7")
+	sky_material.sky_horizon_color = Color("#dce8ee")
+	sky_material.ground_horizon_color = Color("#acbcc6")
+	sky_material.ground_bottom_color = Color("#222933")
+	var sky := Sky.new()
+	sky.sky_material = sky_material
+	daylight.sky = sky
+	daylight.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	daylight.background_mode = Environment.BG_SKY
 	daylight.background_color = Color("#698da8")
 	daylight.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	daylight.ambient_light_color = Color("#ccddee")
@@ -241,8 +272,8 @@ func control(key: Key, alternate: Key, button: int) -> bool:
 
 func update_camera(weight: float) -> void:
 	var direction := Vector3(sin(player.heading), 0, cos(player.heading))
-	chase.position = chase.position.lerp(player.location - direction * 8.5 + Vector3.UP * 4.5, weight)
-	chase.look_at(player.location + direction * 5.0 + Vector3.UP, Vector3.UP)
+	chase.position = chase.position.lerp(player.location - direction * 7.25 + Vector3.UP * 3.45, weight)
+	chase.look_at(player.location + direction * 4.2 + Vector3.UP * 0.75, Vector3.UP)
 
 func _physics_process(delta: float) -> void:
 	tick += 1
